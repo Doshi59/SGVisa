@@ -21,7 +21,7 @@ Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/`
 
 ### Research
 
-The source review queue contains ten visitor entries for the UK, US, Canada, New Zealand and Singapore across Visa Guide and Travel Essentials. They are waiting for the owner to review. The app can queue research and generate an AI research brief to copy into an approved tool. Research results are entered with a cited source for review. The approval decision requires the verified owner. Approved content ages out automatically and the owner can withdraw it earlier. An AI provider, scheduled crawling and purchase of services are outside this development setup.
+See DEVELOPMENT-REPORT.md for verified research coverage and test results. The team workspace accepts dated research snapshots and queues their contents for human review. The app can queue research and generate an AI research brief to copy into an approved tool. Research results are entered with a cited source for review. The approval decision requires the verified owner. Approved content ages out automatically and the owner can withdraw it earlier. An AI provider, scheduled crawling and purchase of services are outside this development setup.
 
 ## Verification
 

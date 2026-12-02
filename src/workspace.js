@@ -101,7 +101,8 @@ function research(data, owner, controls) {
         '<p>Open the source and check it supports the guidance before approving.</p><div class="row">' +
         (row.status === 'review' ? action('Approve guidance', 'publish') + action('Reject', 'reject') : action('Withdraw guidance', 'reject')) + '</div>' + subStatus() + '</form>' : '') + '</article>';
   });
-  return panel('Research queue', jobs) + panel('Submit sourced guidance', draft) + panel('Guidance review', review);
+  const bulk = startForm('research-import') + field('Research snapshot (JSON)', '<input type="file" name="snapshot" accept="application/json,.json" required>') + '<div>' + action('Import for review') + '</div>' + subStatus() + '</form>';
+  return panel('Bulk research import', bulk) + panel('Research queue', jobs) + panel('Submit sourced guidance', draft) + panel('Guidance review', review);
 }
 
 export function workspace(role, data, controls) {
@@ -114,12 +115,16 @@ export function workspace(role, data, controls) {
   if (owner || role === 'staff') body += crm(data, owner);
   if (owner || role === 'researcher') body += research(data, owner, controls);
   if (owner) body += team(data);
+  const n = data.page;
+  if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="?page=' + (n-1) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="?page=' + (n+1) + '">Next page</a>' : '') + '</nav>';
   return body;
 }
 
 async function load(db, role) {
+  const page = Math.max(1, Math.min(100000, parseInt(new URL(location.href).searchParams.get('page'), 10) || 1));
+  const offset = (page - 1) * 25;
   const queries = {};
-  const tail = (table, fields = '*', order = 'created_at') => db.from(table).select(fields).order(order, { ascending: false }).limit(100);
+  const tail = (table, fields = '*', order = 'created_at') => db.from(table).select(fields).order(order, { ascending: false }).order('id').range(offset, offset + 25);
   if (role === 'super_admin' || role === 'staff') {
     queries.enquiries = tail('enquiries');
     queries.cases = tail('visa_cases');
@@ -127,14 +132,15 @@ async function load(db, role) {
   if (role === 'super_admin' || role === 'researcher') {
     queries.jobs = tail('research_jobs');
     queries.knowledge = db.from('knowledge').select(knowledgeFields)
-      .order('checked_on', { ascending: false }).limit(100);
+      .order('checked_on', { ascending: false }).order('country_code').order('id').range(offset, offset + 25);
   }
   if (role === 'super_admin') {
     queries.team = db.from('team_members').select('user_id,role,active,display_name').order('display_name').limit(100);
     queries.invitations = tail('staff_invitations');
   }
   const entries = await Promise.all(Object.entries(queries).map(async ([name, query]) => [name, await result(query)]));
-  return { ready: true, ...Object.fromEntries(entries) };
+  const more = entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
+  return { ready: true, page, more, ...Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)])) };
 }
 
 async function updateRow(db, table, fields, id) {
@@ -145,6 +151,12 @@ async function submit(db, task, data) {
   const id = data.get('id');
   const context = { country_code: data.get('country'), purpose: data.get('purpose'), module: data.get('module') };
   switch (task) {
+    case 'research-import': {
+      const file = data.get('snapshot');
+      if (!file || file.size > 1500000) throw new Error('Choose a JSON snapshot below 1.5 MB.');
+      const batch = JSON.parse(await file.text());
+      return result(db.rpc('hub_import_research', { batch }));
+    }
     case 'invite-create':
       return result(db.rpc('hub_create_invitation', { p_email: data.get('email'), p_name: data.get('name'),
         p_role: data.get('role'), p_designation: data.get('designation') }));

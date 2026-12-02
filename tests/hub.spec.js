@@ -109,3 +109,13 @@ test('owner sees CRM, review and invitations and approval sends the correct deci
   await page.getByRole('button', { name: 'Approve guidance' }).click();
   await expect(page.getByRole('button', { name: 'Withdraw guidance' })).toBeVisible();
 });
+test('owner can submit a research snapshot for human review', async ({ page }) => {
+  await signIn(page, await mockProject(page, 'super_admin'));
+  await page.goto('/workspace/');
+  const batch = [{ code: 'CA', checked_on: '2026-12-03', drafts: [] }];
+  await page.getByLabel('Research snapshot (JSON)').setInputFiles({ name: 'batch.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(batch)) });
+  const sent = page.waitForRequest(request => request.url().endsWith('/rpc/hub_import_research'));
+  await page.getByRole('button', { name: 'Import for review' }).click();
+  expect((await sent).postDataJSON()).toEqual({ batch });
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+});

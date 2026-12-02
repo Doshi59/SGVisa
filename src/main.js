@@ -120,7 +120,7 @@ function render() {
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
-  if (account && page.pathname === '/account/') loadCases();
+  if (account && page.pathname === '/account/') { loadCases(); loadSavedTrips(); }
 }
 
 function guidanceCards(items) {
@@ -213,6 +213,18 @@ async function saveChecklist(checkbox) {
     element.querySelector('#checklist-progress').textContent = element.querySelectorAll('[data-task]:checked').length + ' of ' + total + ' completed';
     status.textContent = 'Could not save the change. Please try again.';
   } finally { controls.forEach(input => { input.disabled = false; }); }
+}
+
+async function loadSavedTrips() {
+  const section = document.createElement('section');
+  section.className = 'panel';
+  section.innerHTML = '<h2>My saved checklists</h2><div role="status">Loading…</div>';
+  document.querySelector('#main').append(section);
+  const target = section.lastElementChild;
+  try {
+    const rows = await result(db.from('checklists').select('country_code,purpose').eq('user_id', account.id).order('country_code').order('purpose'));
+    target.innerHTML = rows.length ? '<ul>' + rows.map(row => '<li><a href="' + e(pathFor('travel', row.country_code) + '?purpose=' + encodeURIComponent(row.purpose)) + '">' + e(directory.find(x => x.code === row.country_code)?.name || row.country_code) + ' · ' + e(row.purpose) + '</a></li>').join('') + '</ul>' : 'No saved checklists yet.';
+  } catch { target.textContent = 'Saved checklists are temporarily unavailable.'; }
 }
 
 async function loadCases() {

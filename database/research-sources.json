@@ -1,0 +1,522 @@
+[
+  [
+    "US",
+    "visa",
+    "Business",
+    "Temporary business visits",
+    "The US Department of State lists conferences and business conventions among temporary business visitor activities. Check the B visitor category and consular instructions against the activities you plan.",
+    "https://travel.state.gov/content/travel/en/us-visas/business.html"
+  ],
+  [
+    "CA",
+    "visa",
+    "Business",
+    "Business meetings and conferences",
+    "IRCC supplies separate instructions for business visitors attending meetings and conferences. Ask the organiser whether the event is registered and whether its event code belongs in your application.",
+    "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/business/visitors-events-conferences.html"
+  ],
+  [
+    "AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH",
+    "visa",
+    null,
+    "Short visits to the Schengen area",
+    "The EU delegation to India describes the short-stay Schengen route for ordinary Indian passport holders and the conditions for multiple-entry visas. Check the consulate responsible for your main destination and whether any existing residence permit changes the application you need.",
+    "https://www.eeas.europa.eu/delegations/india/india-benefit-new-cascade-visa-regime_en"
+  ],
+  [
+    "BL MF PM WF GP MQ GF RE YT NC PF",
+    "visa",
+    null,
+    "French overseas short-stay visa check",
+    "France-Visas treats overseas destinations separately from European France. Check the territory in the visa wizard and read the conditional waivers for Indian nationals, including the issuing authority and validity of any existing visa.",
+    "https://www.france-visas.gouv.fr/en/web/france-visas/visa-de-court-sejour"
+  ],
+  [
+    "AX",
+    "travel",
+    null,
+    "Travelling across the Åland tax border",
+    "Åland has separate customs clearance rules when crossing its tax border. Review the traveller import guidance before carrying goods from mainland Finland or another EU country.",
+    "https://www.norden.org/en/info-norden/customs-regulations-aland"
+  ],
+  [
+    "BV",
+    "travel",
+    null,
+    "Helicopter access to Bouvet Island",
+    "The Norwegian Polar Institute identifies helicopter landings as a restricted activity. Obtain its guidance on special permission when an expedition would need a helicopter to reach the island.",
+    "https://npolar.no/en/regulations-bouvetoya-nature-reserve/"
+  ],
+  [
+    "IO",
+    "visa",
+    null,
+    "Access permits for the British Indian Ocean Territory",
+    "The territorial administration restricts access and requires advance permission. Its visiting-vessel guidance explains the immigration permit and separate mooring requirements.",
+    "https://www.biot.gov.io/visiting/permits/"
+  ],
+  [
+    "BQ AW CW SX",
+    "visa",
+    null,
+    "Check the Caribbean Kingdom visa exemptions",
+    "The Dutch government's checker covers Aruba, Curaçao, St Maarten, Bonaire, Saba and St Eustatius. Check your passport, residence documents and the rules specific to transit or cruise itineraries.",
+    "https://www.netherlandsworldwide.nl/caribbean-visa/visa-needed-caribbean"
+  ],
+  [
+    "CX CC NF",
+    "travel",
+    null,
+    "International airport arrival formalities",
+    "Airservices Australia lists this island's airport among the external-territory airports for international arrivals. Check the airport-specific immigration, biosecurity and customs arrangements for your flight.",
+    "https://www.airservicesaustralia.com/aip/current/aip/complete_03SEP2026.pdf"
+  ],
+  [
+    "FO",
+    "visa",
+    null,
+    "Visa territorial validity for the Faroe Islands",
+    "The Faroese government says travellers subject to a visa requirement need a short-stay visa valid for the islands. Check that the visa covers the Faroes before booking a connecting route through Denmark.",
+    "https://www.government.fo/en/foreign-relations/representations-of-the-faroe-islands-abroad/the-representation-of-the-faroe-islands-in-london/residence-and-work-permits"
+  ],
+  [
+    "TF",
+    "travel",
+    null,
+    "Access to the French Southern districts",
+    "TAAF describes exceptional authorisation for yachts seeking to anchor around Crozet, Kerguelen, Saint-Paul and Amsterdam. Landing and movement ashore are subject to district-level permission.",
+    "https://taaf.fr/acceder-aux-territoires/demandes-dactivites-et-dacces/acces-et-mouillage-dans-les-australes/"
+  ],
+  [
+    "GG JE IM",
+    "visa",
+    null,
+    "UK immigration permission and the Crown Dependencies",
+    "UK government guidance explains that UK permission to enter or stay and its attached conditions also apply in the Crown Dependencies. Check the rules for the actual direction of travel, especially if the itinerary goes through Ireland.",
+    "https://www.gov.uk/guidance/travelling-between-the-uk-and-ireland-isle-of-man-guernsey-or-jersey"
+  ],
+  [
+    "HM",
+    "travel",
+    null,
+    "Environmental permits for Heard and McDonald Islands",
+    "The Australian Antarctic Program requires advance assessment for proposed activities in the territory and marine reserve. Its permit guidance sets out the submission timetable and narrow exceptions.",
+    "https://www.antarctica.gov.au/antarctic-operations/stations-and-field-locations/heard-island/protection-and-management/permits/"
+  ],
+  [
+    "HK",
+    "visa",
+    null,
+    "Pre-arrival registration for Indian visitors",
+    "Hong Kong Immigration provides a pre-arrival registration service specifically for Indian nationals. Check the eligibility and exemption sections against your passport and trip before completing registration.",
+    "https://www.immd.gov.hk/eng/services/visas/pre-arrival_registration_for_indian_nationals.html"
+  ],
+  [
+    "PS",
+    "travel",
+    null,
+    "Regional warnings for travel to Palestine",
+    "The UK Foreign Office distinguishes areas subject to different travel warnings and reports that border crossings can close. Review the current regional map and crossing information before travel.",
+    "https://www.gov.uk/foreign-travel-advice/palestine"
+  ],
+  [
+    "PN",
+    "visa",
+    null,
+    "Short visits by sea to Pitcairn",
+    "Pitcairn's short-term visitor procedure covers certain stays of up to 14 days when the visitor arrives and departs on the same vessel. Check the health, insurance, character and financial requirements and the exceptions requiring prior approval.",
+    "https://www.government.pn/immigration"
+  ],
+  [
+    "GS",
+    "visa",
+    null,
+    "South Georgia entry permits",
+    "The territorial government distinguishes visitor and work permits, with exemptions for certain categories. Check the entry control order and the operator's arrangements before your voyage.",
+    "https://gov.gs/entry-control-order-permit-application/"
+  ],
+  [
+    "SH",
+    "visa",
+    null,
+    "Entry permission for St Helena Island",
+    "St Helena identifies separate categories for automatic entry, exemptions and permits. Use the island-specific process for your visit. Ascension has separate entry requirements.",
+    "https://www.sainthelena.gov.sh/st-helena/entry-requirements/"
+  ],
+  [
+    "SJ",
+    "visa",
+    null,
+    "Svalbard itineraries through mainland Norway",
+    "The Governor of Svalbard explains that transit through mainland Norway can require a Schengen visa even though Svalbard itself has no visa requirement. Check whether the return journey needs another entry. This guidance covers Svalbard only.",
+    "https://www.sysselmesteren.no/en/visas-and-immigration"
+  ],
+  [
+    "UM",
+    "travel",
+    null,
+    "Baker Island refuge access",
+    "For the Baker Island component of the US Outlying Islands, the US Fish and Wildlife Service restricts entry to compatible activities covered by a special use permit. Other islands have separate authorities and access rules.",
+    "https://www.fws.gov/locations/baker-island-national-wildlife-refuge"
+  ],
+  [
+    "VA",
+    "travel",
+    null,
+    "Access to the Vatican Museums",
+    "Vatican City State identifies Viale Vaticano as the entrance for the Vatican Museums. Plan the museum approach separately from a visit to St Peter’s Square.",
+    "https://www.vaticanstate.va/en/state-and-government/general-informations/geography.html"
+  ],
+  [
+    "EH",
+    "travel",
+    null,
+    "Regional warnings for Western Sahara",
+    "The UK Foreign Office advises against travel in specified areas of Western Sahara. Consult its regional map and the guidance around the Berm before planning an overland route.",
+    "https://www.gov.uk/foreign-travel-advice/western-sahara"
+  ],
+  [
+    "AF",
+    "visa",
+    null,
+    "Visitor application guidance for Afghanistan",
+    "The Afghan foreign ministry provides an electronic consular application form. Check which visa category, consular office and travel restrictions apply before starting an application.",
+    "https://embassy.mfa.gov.af/en/visa-services-types-of-visas/"
+  ],
+  [
+    "DZ",
+    "visa",
+    null,
+    "Visitor application guidance for Algeria",
+    "The foreign ministry’s entry-visa checklist includes passport copies, photographs and travel insurance with repatriation assistance. Check the additional evidence required for your type of visit.",
+    "https://www.mfa.gov.dz/services-for-foreigners/entry-visa-to-algeria"
+  ],
+  [
+    "AS",
+    "visa",
+    null,
+    "Visitor application guidance for American Samoa",
+    "American Samoa operates local visitor permits. Its Legal Affairs office describes a local sponsor process for travellers outside the applicable waiver categories. Check eligibility before booking.",
+    "https://legalaffairs.as.gov/visitor-visa-home"
+  ],
+  [
+    "AD",
+    "visa",
+    null,
+    "Visitor application guidance for Andorra",
+    "Andorra publishes tourist visa information through its foreign ministry. Check both the Andorran visit and the permissions needed to enter and return through the neighbouring country.",
+    "https://www.govern.ad/en/ministries-and-secretaries-of-state/ministry-of-foreign-affairs/the-ministry/bilateral-and-consular-affairs/consular-affairs/tourist-visas?delta=4&start=19"
+  ],
+  [
+    "AI",
+    "visa",
+    null,
+    "Visitor application guidance for Anguilla",
+    "Anguilla lists an electronic entry clearance application and consular options. Check the applicable route and obtain required clearance before travel.",
+    "https://www.gov.ai/index.php/service/immigration-labour-visas-travel"
+  ],
+  [
+    "BA",
+    "visa",
+    null,
+    "Visitor application guidance for Bosnia & Herzegovina",
+    "The Bosnian foreign ministry provides an India-specific visa table. Use the ordinary passport row and the listed consular office for your application.",
+    "https://mvp.gov.ba/en/org_cmd57sdlc000nn43u2rk8pgsd_638884258079851240"
+  ],
+  [
+    "BN",
+    "visa",
+    null,
+    "Visitor application guidance for Brunei",
+    "Brunei’s High Commission in India separates its instructions by passport category. Check the ordinary-passport section and the documents required for your visit.",
+    "https://www.mfa.gov.bn/india-newdelhi/SitePages/consularservices.aspx"
+  ],
+  [
+    "KY",
+    "visa",
+    null,
+    "Visitor application guidance for Cayman Islands",
+    "Cayman Islands Customs and Border Control provides its visitor visa application procedure. Check the nationality rules and prepare the documents for the applicable application channel.",
+    "https://otp.gov.ky/web/cbc/travel/visas-extensions/visitors-visas/visitor-visa-application"
+  ],
+  [
+    "CN",
+    "visa",
+    null,
+    "Visitor application guidance for China",
+    "The Chinese Embassy in India describes online application review followed by passport and document submission after notification. Check the instructions for the consulate responsible for your residence.",
+    "https://in.china-embassy.gov.cn/eng/lsfw/qz/202408/t20240820_11476941.htm"
+  ],
+  [
+    "CY",
+    "visa",
+    null,
+    "Visitor application guidance for Cyprus",
+    "The Cyprus High Commission in New Delhi lists proof of accommodation for tourist visa applications and additional consent documentation where applicable to minors.",
+    "https://www.gov.cy/mfa-highcomnewdelhi/en/consular-services/visa-information/"
+  ],
+  [
+    "DM",
+    "visa",
+    null,
+    "Visitor application guidance for Dominica",
+    "Dominica publishes a visitor visa application procedure through its government portal. Check its document and submission instructions before applying.",
+    "https://www.dominica.gov.dm/services/passports-and-travel-documents-non-nationals/how-do-i-apply-for-a-visitor-s-visa"
+  ],
+  [
+    "SZ",
+    "visa",
+    null,
+    "Visitor application guidance for Eswatini",
+    "Eswatini's eVisa portal separates application guidance from fee exemptions for specified official travellers. Use the requirements for the actual purpose of your visit.",
+    "https://evisa.gov.sz/VisaApplicationGuidelines"
+  ],
+  [
+    "FK",
+    "visa",
+    null,
+    "Visitor application guidance for Falkland Islands",
+    "Falkland Islands Customs and Immigration publishes a visitor visa nationality list and application forms. Check your passport against that list before departure.",
+    "https://www.gov.fk/customs/new-visa-nationality-list-for-visitors-to-the-falkland-islands/"
+  ],
+  [
+    "GM",
+    "visa",
+    null,
+    "Visitor application guidance for Gambia",
+    "The Gambia Immigration Department identifies diplomatic missions and other authorised channels for visas. Confirm the channel available for your passport and intended crossing.",
+    "https://gid.gov.gm/entry-requirements/"
+  ],
+  [
+    "GI",
+    "visa",
+    null,
+    "Visitor application guidance for Gibraltar",
+    "Gibraltar’s government has issued a technical notice on visa arrangements and Schengen external border crossings. Consult that notice for the route and date of travel.",
+    "https://www.gibraltar.gov.gi/press-releases/technical-notice-reminder-concerning-visa-arrangements-5582026-12201"
+  ],
+  [
+    "GY",
+    "visa",
+    null,
+    "Visitor application guidance for Guyana",
+    "Guyana’s government visitor visa portal describes a local sponsor and supporting uploads, including a passport biodata page and photograph.",
+    "https://portal.gov.gy/services/SVC-A59EC2"
+  ],
+  [
+    "LS",
+    "visa",
+    null,
+    "Visitor application guidance for Lesotho",
+    "Lesotho’s government distinguishes tourist entry visa documents from business and official visit requirements. Check the tourist checklist and any independent transit permission.",
+    "https://www.gov.ls/eservice/format-for-non-citizens-service-delivery-charter/"
+  ],
+  [
+    "MX",
+    "visa",
+    null,
+    "Visitor application guidance for Mexico",
+    "The Mexican Embassy in India lists separate instructions for visitors and for visitors undertaking paid activities. Choose the category for your activities before assembling supporting documents.",
+    "https://embamex.sre.gob.mx/india/en/consulares/visas"
+  ],
+  [
+    "ME",
+    "visa",
+    null,
+    "Visitor application guidance for Montenegro",
+    "Montenegro’s India guidance describes conditional entry for holders of specified valid visas or residence permits. Check the issuing country, validity and permitted duration before relying on an exemption.",
+    "https://www.gov.me/en/diplomatic-missions/embassies-and-consulates-of-montenegro/india"
+  ],
+  [
+    "NR",
+    "visa",
+    null,
+    "Visitor application guidance for Nauru",
+    "Nauru's government directs visitors to its immigration authority for visa requirements. Confirm the required arrangements directly before booking onward transport.",
+    "https://naoero.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx"
+  ],
+  [
+    "PK",
+    "visa",
+    null,
+    "Visitor application guidance for Pakistan",
+    "Pakistan's immigration authority publishes separate instructions for Indian nationals, including distinct visitor and organised tourism routes. Check the specific category and permitted itinerary.",
+    "https://www.dgip.gov.pk/visa/indians.php"
+  ],
+  [
+    "PG",
+    "visa",
+    null,
+    "Visitor application guidance for Papua New Guinea",
+    "Papua New Guinea's immigration authority lists a passport, visa and digital arrival card among visitor entry documents. Check each document separately before departure.",
+    "https://icsa.gov.pg/travel/entry-requirements"
+  ],
+  [
+    "PE",
+    "visa",
+    null,
+    "Visitor application guidance for Peru",
+    "Peru's consular office in New Delhi describes the tourist visa for recreational travel. Check the applicable nationality rules and the documents needed at that office.",
+    "https://www.consulado.pe/es/nuevadelhi/tramite/Paginas/Issuance-of-Tourist-Visa.aspx"
+  ],
+  [
+    "RS",
+    "visa",
+    null,
+    "Visitor application guidance for Serbia",
+    "Serbia's foreign ministry explains situations involving visas or residence permits in a second passport. Check eligibility and the validity of both documents before relying on this procedure.",
+    "https://mfa.gov.rs/en/citizens/travel-serbia/visa-requirements"
+  ],
+  [
+    "SB",
+    "visa",
+    null,
+    "Visitor application guidance for Solomon Islands",
+    "Solomon Islands Immigration describes its tourist visa for leisure and sightseeing and provides a separate extension procedure. Review the requirements for your intended stay.",
+    "https://immigration.gov.sb/visitor-visa-tourist/"
+  ],
+  [
+    "KR",
+    "visa",
+    null,
+    "Visitor application guidance for South Korea",
+    "The Korea Tourism Organization's India guide identifies consular jurisdictions. Check the office responsible for your passport or residence before submitting a visa application.",
+    "https://english.visitkorea.or.kr/svc/contents/contentsView.do?dataSetId=12&menuSn=745&vcontsId=1593778"
+  ],
+  [
+    "TO",
+    "visa",
+    null,
+    "Visitor application guidance for Tonga",
+    "Tonga's embassy describes visitor visa purposes, including leisure and short family visits. Check its documentary requirements for the purpose you will declare.",
+    "https://www.tongaembassycn.gov.to/en/going-to-tonga-en/visas-en/visitors-visa-en"
+  ],
+  [
+    "TM",
+    "visa",
+    null,
+    "Visitor application guidance for Turkmenistan",
+    "Turkmenistan's embassy in New Delhi provides consular visa application instructions. Check its application requirements and consular availability before submitting documents.",
+    "https://india.tmembassy.gov.tm/consular-services/viza-application-of-turkmenistan"
+  ],
+  [
+    "TC",
+    "visa",
+    null,
+    "Visitor application guidance for Turks & Caicos Islands",
+    "Turks and Caicos publishes a visitor visa document checklist, including passport validity and additional evidence for certain applicants. Check the current list before applying.",
+    "https://passports.gov.tc/bordercontrol/services/visa"
+  ],
+  [
+    "UY",
+    "visa",
+    null,
+    "Visitor application guidance for Uruguay",
+    "Uruguay's Interior Ministry table distinguishes ordinary passports and includes a conditional provision for Indian electronic passport holders with specified third-country visas. Verify every condition in the India row and its footnotes.",
+    "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision"
+  ],
+  [
+    "VE",
+    "visa",
+    null,
+    "Visitor application guidance for Venezuela",
+    "The Embassy of India in Caracas provides Venezuela visa guidance specifically for Indian passport holders. Read the ordinary passport instructions separately from those for official travel.",
+    "https://www.eoicaracas.gov.in/visa-requirements-indians.php"
+  ],
+  [
+    "IL",
+    "travel",
+    null,
+    "Arrival customs declaration",
+    "Israel's Tax Authority explains the red and green customs channels. Check what you must declare before choosing a channel on arrival.",
+    "https://www.gov.il/en/pages/guide-tourist-customs"
+  ],
+  [
+    "TL",
+    "travel",
+    null,
+    "Arrival customs declaration",
+    "Timor-Leste Customs requires arriving travellers to complete a customs arrival declaration. Review the goods and currency instructions before submitting it.",
+    "https://customs.gov.tl/travelers/declaring-good-on-arrival/"
+  ],
+  [
+    "US",
+    "visa",
+    "Student",
+    "Choosing a US student visa category",
+    "The State Department distinguishes academic and vocational study routes. Check the programme and school documentation before applying, including for distance learning with a required US campus component.",
+    "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html"
+  ],
+  [
+    "US",
+    "visa",
+    "Work",
+    "Temporary worker petitions",
+    "Some temporary work visa routes require a petition approved by US Citizenship and Immigration Services before the consular application. Petition approval and the visa decision are separate steps.",
+    "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html"
+  ],
+  [
+    "US",
+    "visa",
+    "Medical",
+    "Supporting a medical visit",
+    "A consular officer may request a local diagnosis explaining the proposed US treatment. Review the medical treatment section for evidence from the treating provider and financial arrangements.",
+    "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html"
+  ],
+  [
+    "US",
+    "visa",
+    "Transit",
+    "Connecting through the United States",
+    "The C visa category covers immediate and continuous transit to another country, subject to exceptions. Check whether an existing visa covers your itinerary and whether your plans include a separate visit.",
+    "https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/transit.html"
+  ],
+  [
+    "US",
+    "visa",
+    "Family / Dependent",
+    "Family-based immigrant visa sponsorship",
+    "The State Department distinguishes immediate-relative and family-preference immigrant visa categories. Check the sponsoring relative's status and the qualifying family relationship.",
+    "https://travel.state.gov/content/travel/en/us-visas/immigrate/family-immigration.html"
+  ],
+  [
+    "CA",
+    "visa",
+    "Student",
+    "Study permit evidence",
+    "IRCC lists acceptance and provincial or territorial attestation documents and the circumstances in which exceptions apply. Check the section for your programme and situation.",
+    "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents.html"
+  ],
+  [
+    "CA",
+    "visa",
+    "Work",
+    "Employer-specific work permits",
+    "IRCC explains that an employer-specific permit carries conditions and that the employer must complete steps before the worker applies. Check which employer documents apply to the position.",
+    "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employer-specific.html"
+  ],
+  [
+    "CA",
+    "visa",
+    "Transit",
+    "Connecting at a Canadian airport",
+    "IRCC's transit visa guidance distinguishes short international air connections, visiting Canada, and holders of existing visitor visas. Check the itinerary, duration and exemptions together.",
+    "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/transit/transit-visa/eligibility.html"
+  ],
+  [
+    "CA",
+    "visa",
+    "Family / Dependent",
+    "Sponsoring a partner or dependent child",
+    "IRCC sets out which family relationships qualify for permanent-residence sponsorship. Check the relationship, dependency and declaration requirements for everyone included in the application.",
+    "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship/spouse-partner-children/who-you-can-sponsor.html"
+  ],
+  [
+    "CA",
+    "travel",
+    "Medical",
+    "Paying for medical care as a visitor",
+    "IRCC advises visitors to arrange insurance because Canada does not cover their hospital or medical services. Confirm the scope of coverage with the insurer before travelling.",
+    "https://www.ircc.canada.ca/english/helpcentre/answer.asp?qnum=424&top=16"
+  ]
+]
