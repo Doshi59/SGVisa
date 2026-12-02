@@ -518,5 +518,621 @@
     "Paying for medical care as a visitor",
     "IRCC advises visitors to arrange insurance because Canada does not cover their hospital or medical services. Confirm the scope of coverage with the insurer before travelling.",
     "https://www.ircc.canada.ca/english/helpcentre/answer.asp?qnum=424&top=16"
+  ],
+  [
+    "AQ",
+    "visa",
+    "Tourist / Visitor",
+    "Antarctic expedition permits",
+    "The Antarctic Treaty Secretariat directs visitors to the national authority responsible for authorising their expedition. Ask the operator which authority covers the voyage and verify permission before departure. Transit countries have their own entry rules.",
+    "https://www.ats.aq/devAS/e/Ats/NationalCompetentAuthorities"
+  ],
+  [
+    "AX",
+    "visa",
+    "Tourist / Visitor",
+    "Visa check for travel via Finland",
+    "Finland's foreign ministry provides an ordinary-passport visa and accepted-document lookup. For a journey to Åland through Finland, use the India entry and check any transit through a second Schengen state.",
+    "https://um.fi/visa-requirement-and-travel-documents-accepted-by-finland/-/asset_publisher/Obdz8bMcFgrI/content/intia-matkustusasiakirjat-suomeen/385107"
+  ],
+  [
+    "BD",
+    "visa",
+    "Tourist / Visitor",
+    "Applying for a tourist visa from India",
+    "The Bangladesh High Commission in New Delhi says ordinary Indian visitors generally need a visa. Complete the application, print it and follow the designated mission's current submission instructions.",
+    "https://bdhcdelhi.org/faqs.php"
+  ],
+  [
+    "BM",
+    "visa",
+    "Tourist / Visitor",
+    "Bermuda and multiple re-entry visas",
+    "Bermuda uses a list of nationalities that must present a qualifying multiple re-entry visa for the UK, US or Canada. Check the current order, the visa's re-entry rights and remaining validity against both legs of your journey.",
+    "https://www.gov.bm/articles/bermuda-entry-visas"
+  ],
+  [
+    "BO",
+    "visa",
+    "Tourist / Visitor",
+    "Bolivian consular visa procedure",
+    "Bolivia issues visitor visas through its consulates and embassies. Identify the relevant consular post and passport category before assuming a visa can be obtained at the border.",
+    "https://consulados.cancilleria.gob.bo/tramites/"
+  ],
+  [
+    "BR",
+    "visa",
+    "Tourist / Visitor",
+    "Booking a Brazilian visa appointment in New Delhi",
+    "Brazil's embassy uses e-consular for visa scheduling. Tourist applicants should follow that system. The embassy limits its walk-in exceptions to specified official categories.",
+    "https://ec-novadelhi.itamaraty.gov.br/"
+  ],
+  [
+    "BS",
+    "visa",
+    "Tourist / Visitor",
+    "Checking the Bahamas passport table",
+    "The Bahamian government's nationality table lists an Indian passport under visa-required visitors. Check separately with the mission for exemptions based on other visas or residence permits before deciding whether to apply.",
+    "https://www.bahamas.gov.bs/wps/wcm/connect/e2027533-6c36-4a64-8c33-23da63da3a53/Visa%2BRequirements%2Bfor%2BVisitors%2BTravelling%2Bto%2BThe%2BBahamas.pdf?MOD=AJPERES#page=4"
+  ],
+  [
+    "BV",
+    "visa",
+    "Tourist / Visitor",
+    "Permission to land on Bouvetøya",
+    "The Norwegian Polar Institute distinguishes landing or staying in the reserve from access by helicopter. Helicopter landing requires special authorisation. Reserve permissions do not settle immigration requirements in the expedition's transit countries.",
+    "https://npolar.no/en/regulations-bouvetoya-nature-reserve/"
+  ],
+  [
+    "BZ",
+    "visa",
+    "Tourist / Visitor",
+    "Belize visa nationality check",
+    "Belize Immigration lists India among visa-required nationalities. Review its separate document-based exemptions before travelling with a third-country visa or residence card.",
+    "https://immigration.gov.bz/visa/visa-who-qualify/?50976b45_page=1"
+  ],
+  [
+    "CC",
+    "visa",
+    "Tourist / Visitor",
+    "Arrival from mainland Australia or overseas",
+    "Australian territorial guidance distinguishes a domestic journey from the mainland from arrival directly from abroad. Confirm international passport and visa requirements for the actual route to the Cocos (Keeling) Islands.",
+    "https://www.infrastructure.gov.au/territories-regions-cities/territories/indian-ocean-territories/cocos-keeling-islands/travel-information"
+  ],
+  [
+    "CD",
+    "visa",
+    "Tourist / Visitor",
+    "DR Congo tourist visa application in India",
+    "The Congolese mission in India publishes a tourist visa procedure separate from official and diplomatic visas. Prepare the documents for a private visit and verify the submission arrangements with that mission.",
+    "https://www.ambardc-india.com/get-a-visa"
+  ],
+  [
+    "CG",
+    "visa",
+    "Tourist / Visitor",
+    "Republic of the Congo electronic visa",
+    "The interior ministry provides an electronic visa process for submitting an application, tracking its progress and downloading the issued document. This is the Republic of the Congo, whose capital is Brazzaville.",
+    "https://interieur.gouv.cg/e-services/evisa"
+  ],
+  [
+    "CO",
+    "visa",
+    "Tourist / Visitor",
+    "Colombian entry rules for ordinary Indian passports",
+    "Colombia's foreign ministry lists India and conditional treatment for holders of certain US or Schengen visas. Verify the precise remaining-validity requirement and document type before relying on an exemption.",
+    "https://www.cancilleria.gov.co/sites/default/files/FOTOS2025/Lista-Paises-exigen-visa-mayo-2026.pdf#page=5"
+  ],
+  [
+    "CR",
+    "visa",
+    "Tourist / Visitor",
+    "Costa Rican consular visa application",
+    "Costa Rica's immigration authority explains how to request a consular visa and address the request to a consul. Check whether your ordinary passport and existing visas put you in the consular category before filing.",
+    "https://www.migracion.go.cr/Documentos%20compartidos/Visas/Visa%20Consular.pdf#page=1"
+  ],
+  [
+    "CX",
+    "visa",
+    "Tourist / Visitor",
+    "Christmas Island international entry",
+    "Australian territorial guidance distinguishes arrival from within Australia and arrival from another country. For an international arrival, check the passport and Australian visa required for your itinerary.",
+    "https://www.infrastructure.gov.au/territories-regions/territories/indian-ocean-territories-christmas-island-and-cocos-keeling-islands/christmas-island/christmas-island-travel-information"
+  ],
+  [
+    "EC",
+    "visa",
+    "Tourist / Visitor",
+    "Extending an Ecuador tourist stay",
+    "Ecuador publishes a temporary visitor extension procedure for travellers approaching the end of their initial tourist permission. It is a stay-extension process and does not establish permission to enter Ecuador in the first place.",
+    "https://www.gob.ec/sites/default/files/sign/procedure-MREMH-008-30-05-2025030306066-18151106-signed.pdf#page=1"
+  ],
+  [
+    "EH",
+    "visa",
+    "Tourist / Visitor",
+    "Border processing for Western Sahara",
+    "The UK Foreign Office describes Moroccan border processing and advises checking the passport stamp on arrival. Its nationality-specific rules cover British passports. Seek confirmation from the relevant Moroccan consulate for an Indian passport and the planned crossing.",
+    "https://www.gov.uk/foreign-travel-advice/western-sahara/entry-requirements"
+  ],
+  [
+    "FM",
+    "visa",
+    "Tourist / Visitor",
+    "Micronesian entry permit documentation",
+    "The FSM entry permit form asks for the purpose of entry, places to be visited, duration and expected carrier. Check with Immigration which visitor permission applies before using the form.",
+    "https://visit-micronesia.fm/wp-content/uploads/2021/11/permit.pdf#page=2"
+  ],
+  [
+    "GL",
+    "visa",
+    "Tourist / Visitor",
+    "Greenland and third-country residence documents",
+    "Danish immigration guidance distinguishes different Schengen residence documents. A long-stay visa issued by a Schengen country other than Denmark does not on its own cover Greenland. Check the exact document and itinerary.",
+    "https://www.nyidanmark.dk/en-GB/News-Front-Page/2026/03/New-access-to-entry-to-the-Faroe-Islands-and-Greenland-for-third-country-nationals"
+  ],
+  [
+    "GN",
+    "visa",
+    "Tourist / Visitor",
+    "Guinea electronic visa procedure",
+    "Guinea's border police provide an electronic visa service. Check the tourist category and retain the authorisation and supporting documents required at your intended entry point.",
+    "https://www.paf.gov.gn/visa/"
+  ],
+  [
+    "GT",
+    "visa",
+    "Tourist / Visitor",
+    "Guatemala's consular visa categories",
+    "Guatemala's foreign ministry distinguishes visa categories by nationality and lists conditional exemptions for certain category B travellers with qualifying third-country visas. Verify that both the nationality category and document match.",
+    "https://www.minex.gob.gt/din/26-visas-para-extranjeros"
+  ],
+  [
+    "GU",
+    "visa",
+    "Tourist / Visitor",
+    "Guam-CNMI travel authorisation eligibility",
+    "US Customs and Border Protection restricts the Guam-CNMI waiver process to qualifying travellers. Check the participating passport jurisdictions before applying for the electronic authorisation. An itinerary to Guam alone does not establish eligibility.",
+    "https://g-cnmi-eta.cbp.dhs.gov/faq?answerToDisplay=Who+is+eligible+to+submit+an+application%3F&focusedTopic=About+G-CNMI+ETA+and+The+G-CNMI+Visa+Waiver+Program&lang=en"
+  ],
+  [
+    "HM",
+    "visa",
+    "Tourist / Visitor",
+    "Heard Island entry permit",
+    "Australia requires a territory permit for entry to Heard Island and McDonald Islands except in narrowly defined circumstances such as emergencies. Coordinate entry permission and environmental approval before arranging an expedition.",
+    "https://www.antarctica.gov.au/antarctic-operations/stations-and-field-locations/heard-island/protection-and-management/permits/"
+  ],
+  [
+    "HN",
+    "visa",
+    "Tourist / Visitor",
+    "Booking a Honduran consular appointment",
+    "Honduras operates an official overseas consular appointment system. Scheduling is free. Confirm the visa category and supporting documents with the competent Honduran consulate before booking.",
+    "https://asuntosconsulares.inm.gob.hn/Login/"
+  ],
+  [
+    "IE",
+    "visa",
+    "Tourist / Visitor",
+    "Irish short-stay tourist application",
+    "Irish Immigration identifies the short-stay C visit route for tourism. Check whether a British-Irish Visa Scheme endorsement applies to your document and itinerary before relying on a UK visa for the Irish leg.",
+    "https://www.irishimmigration.ie/coming-to-visit-ireland/frequently-asked-questions/"
+  ],
+  [
+    "IN",
+    "visa",
+    "Tourist / Visitor",
+    "Returning to India as an Indian citizen",
+    "An Indian citizen returning home travels on an Indian travel document. If your passport is lost abroad and you need to return urgently, Passport Seva directs you to the Indian mission for an emergency certificate or passport assistance.",
+    "https://services1.passportindia.gov.in/psp/FaqLostDamagedPassports"
+  ],
+  [
+    "IQ",
+    "visa",
+    "Tourist / Visitor",
+    "Iraq electronic visa categories",
+    "Iraq's official electronic visa service provides visa types and application guidance. Select the category for your purpose and confirm the authorisation covers the planned port and region of entry.",
+    "https://evisa.iq/en"
+  ],
+  [
+    "IR",
+    "visa",
+    "Tourist / Visitor",
+    "Suspension of Iran's waiver for Indian nationals",
+    "India's Ministry of External Affairs publishes a specific advisory about suspension of Iran's visa waiver for Indian nationals. Check that advisory and current travel warnings before making arrangements under an earlier waiver.",
+    "https://www.mea.gov.in/iran-travel-advisory.htm"
+  ],
+  [
+    "KP",
+    "visa",
+    "Tourist / Visitor",
+    "North Korean tourist entry arrangements",
+    "The UK Foreign Office describes tourism as normally organised through tours. Before paying a tour operator, confirm whether the border and tourist route are available for an Indian passport and where the DPRK mission requires the visa application.",
+    "https://www.gov.uk/foreign-travel-advice/north-korea/entry-requirements"
+  ],
+  [
+    "KW",
+    "visa",
+    "Tourist / Visitor",
+    "Kuwait Ministry of Interior tourist visa",
+    "Kuwait's Ministry of Interior provides a tourist visa category for leisure visits. Check eligibility in the ministry portal using the actual passport and residence details before relying on any third-country document.",
+    "https://kuwaitvisa.moi.gov.kw/"
+  ],
+  [
+    "LB",
+    "visa",
+    "Tourist / Visitor",
+    "Lebanese General Security entry categories",
+    "Lebanese General Security distinguishes passport-specific exemptions and conditions for tourist entry. Use its nationality category and any prior-authorisation requirement applicable to your Indian passport.",
+    "https://general-security.gov.lb/en/posts/38"
+  ],
+  [
+    "LR",
+    "visa",
+    "Tourist / Visitor",
+    "Liberian tourist visa documentation",
+    "Liberia's embassy publishes tourist and visiting visa requirements, including passport validity beyond the planned stay. Confirm the competent mission for residents of India before using another post's form or fee schedule.",
+    "https://embassyofliberia.be/visiting-tourism-2/"
+  ],
+  [
+    "LY",
+    "visa",
+    "Tourist / Visitor",
+    "Libyan consular visitor visa",
+    "Libya's consular guidance lists a single-entry visitor visa and additional documentation for minors. Confirm territorial jurisdiction and prior authorisation with the mission handling applications from India before submission.",
+    "https://embassies.foreign.gov.ly/consgb/2025/01/visa-application/"
+  ],
+  [
+    "MC",
+    "visa",
+    "Tourist / Visitor",
+    "Short visits to Monaco",
+    "France-Visas states that a visa-required traveller whose main short-stay destination is Monaco applies through the competent French representation in the country of residence. The resulting short-stay visa covers Monaco and the Schengen area.",
+    "https://france-visas.gouv.fr/web/france-visas/monaco1"
+  ],
+  [
+    "MH",
+    "visa",
+    "Tourist / Visitor",
+    "Entry evidence for the Marshall Islands",
+    "The Marshall Islands embassy lists passport validity, sufficient funds and an onward or return ticket among visitor requirements. Confirm whether your passport requires prior visa approval before arranging transport.",
+    "https://www.rmiembassyus.org/consular"
+  ],
+  [
+    "MK",
+    "visa",
+    "Tourist / Visitor",
+    "North Macedonian short-stay exemptions",
+    "North Macedonia's visa policy distinguishes short-stay exemptions based on qualifying residence documents. Have the responsible mission check your exact permit, validity and proposed duration before relying on an exemption.",
+    "https://portal.mdt.gov.mk/post-body-files/izvestai-regulativa-file-jAiJ.pdf#page=48"
+  ],
+  [
+    "ML",
+    "visa",
+    "Tourist / Visitor",
+    "Malian visa applications in India",
+    "The Embassy of Mali in New Delhi publishes its revised visa application procedure. Use its current document list and submission channel when applying from India.",
+    "https://maliembassy.co.in/documents-required"
+  ],
+  [
+    "MO",
+    "visa",
+    "Tourist / Visitor",
+    "Macao visitor entry clearance",
+    "Macao's Public Security Police distinguishes visa exemption, advance visas and entry permits at checkpoints. Check your Indian passport category, document validity and onward arrangements against the non-resident entry rules.",
+    "https://www.gov.mo/en/services/ps-1474/ps-1474b/?noredirect=en_US"
+  ],
+  [
+    "MP",
+    "visa",
+    "Tourist / Visitor",
+    "Northern Mariana Islands waiver eligibility",
+    "US Customs and Border Protection maintains a distinct Guam-CNMI travel authorisation. Eligibility depends on the passport and itinerary. Verify eligibility before using the waiver or arrange the applicable US visitor visa.",
+    "https://g-cnmi-eta.cbp.dhs.gov/faq"
+  ],
+  [
+    "NE",
+    "visa",
+    "Tourist / Visitor",
+    "Niger entry documentation",
+    "Niger's foreign ministry sets out passport and entry-document requirements for foreign visitors. Confirm the visa procedure with its consular authority before travelling to the border.",
+    "https://diplomatie.gouv.ne/index.php/services-aux-usagers/entree-au-niger?tmpl=component"
+  ],
+  [
+    "NF",
+    "visa",
+    "Tourist / Visitor",
+    "Norfolk Island arrival route",
+    "Australian government guidance distinguishes travel from mainland Australia from arrival on an international flight. Check documentation for the actual route and ensure your Australian immigration permission covers the journey.",
+    "https://www.infrastructure.gov.au/territories-regions-cities/territories/norfolk-island/travel-information"
+  ],
+  [
+    "NI",
+    "visa",
+    "Tourist / Visitor",
+    "Nicaraguan visa classification",
+    "Nicaragua's official gazette distinguishes visa classes and the consular authorities that issue them under the Central American arrangements. Confirm the class for your ordinary Indian passport and any prior clearance before travel.",
+    "https://www.pgr.gob.ni/PDF/2024/GACETA/GACETA_29_11_2024.pdf#page=5"
+  ],
+  [
+    "NU",
+    "visa",
+    "Tourist / Visitor",
+    "Niue temporary visitor permits",
+    "Niue's Immigration Act provides for temporary permit applications upon arrival unless an exception applies. Check pre-travel arrangements, passport eligibility and any transit requirements separately with Immigration.",
+    "https://mof.gov.nu/wp-content/uploads/2026/10/Immigration-Act-2011.pdf#page=9"
+  ],
+  [
+    "PA",
+    "visa",
+    "Tourist / Visitor",
+    "Panama ordinary-passport visa schedule",
+    "Panama's migration authority lists India in its ordinary-passport visa table. Verify any separate exemption based on an existing visa or residence permit with the consulate before applying or travelling.",
+    "https://www.migracion.gob.pa/wp-content/uploads/2026/09/Nacionales-que-requieren-Visa-de-Acuerdo-a-Pasaporte-ordinario.pdf#page=3"
+  ],
+  [
+    "PR",
+    "visa",
+    "Tourist / Visitor",
+    "US immigration rules for Puerto Rico",
+    "Puerto Rico's Department of State explains that US federal immigration rules apply in the territory. For arrival from abroad, check US visitor visa requirements for your passport and distinguish that journey from a domestic connection.",
+    "https://www.statedepartment.pr.gov/foreigners"
+  ],
+  [
+    "PS",
+    "visa",
+    "Tourist / Visitor",
+    "West Bank and Gaza entry authorities",
+    "Entry procedures depend on the crossing, destination and purpose. The UK Foreign Office links to the Israeli procedure for foreign nationals entering the West Bank. Confirm route-specific permissions and current crossing availability directly before travel.",
+    "https://www.gov.uk/foreign-travel-advice/palestine/entry-requirements"
+  ],
+  [
+    "PW",
+    "visa",
+    "Tourist / Visitor",
+    "Palau tourist admission and onward travel",
+    "Palau Immigration describes tourist admission on arrival for eligible short-term visitors and requires evidence of onward travel. Check nationality-specific pre-clearance and the latest notice before relying on arrival processing.",
+    "https://bcbp.pw/?page_id=165"
+  ],
+  [
+    "PY",
+    "visa",
+    "Tourist / Visitor",
+    "Paraguay nationality and passport categories",
+    "Paraguay's foreign ministry publishes nationality lists and passport-category qualifications. Verify that the India entry applies to an ordinary passport and the intended activity before treating any exemption as applicable.",
+    "https://www.mre.gov.py/visas-new/"
+  ],
+  [
+    "SD",
+    "visa",
+    "Tourist / Visitor",
+    "Sudanese entry visa approval",
+    "Sudan's embassy describes an entry visa process involving approval from the foreign ministry. Confirm the competent mission, service availability and current travel advisories before submitting a passport or planning travel.",
+    "https://sudanembassy.org/entry-visa/"
+  ],
+  [
+    "SM",
+    "visa",
+    "Tourist / Visitor",
+    "San Marino via Italy",
+    "San Marino's tourism authority directs travellers to the visa valid for entry into Italy. Plan the Italian and Schengen legs of the itinerary. A souvenir passport stamp is separate from immigration permission.",
+    "https://www.visitsanmarino.com/pub2/VisitSM/en/contenuto/About-San-Marino/FORMALITA--DI-FRONTIERA.html"
+  ],
+  [
+    "SO",
+    "visa",
+    "Tourist / Visitor",
+    "Somali electronic travel authorisation",
+    "Somalia's Immigration and Citizenship Agency publishes an electronic authorisation system for entry. Check that its process covers your intended airport and region and review current travel warnings before applying.",
+    "https://immigration.gov.so/news/somalia-launches-e-visa-etas-system"
+  ],
+  [
+    "SV",
+    "visa",
+    "Tourist / Visitor",
+    "El Salvador and Central American visa categories",
+    "El Salvador's foreign ministry explains the shared CA-4 visa framework and nationality categories. Check whether an ordinary Indian passport needs consular or prior authorisation for the itinerary.",
+    "https://rree.gob.sv/visas-para-extranjeros/"
+  ],
+  [
+    "TD",
+    "visa",
+    "Tourist / Visitor",
+    "Chadian electronic visa channel",
+    "Chad's official gazette provides for processing specified visa categories through its electronic visa platform, with approval from the responsible authority. Confirm the applicable category and retain the issued decision before travel.",
+    "https://journalofficiel.gouv.td/storage/v1/object/public/archiva/journaux/2025/11/1764341988840-lxjz5cgawd.pdf#page=5"
+  ],
+  [
+    "TF",
+    "visa",
+    "Tourist / Visitor",
+    "Landing authorisation for the French Southern districts",
+    "TAAF strictly controls yacht access and anchoring around Crozet, Kerguelen, Saint-Paul and Amsterdam. An exceptional access request and permission for movement ashore are separate from permission to enter metropolitan France.",
+    "https://taaf.fr/acceder-aux-territoires/demandes-dactivites-et-dacces/acces-et-mouillage-dans-les-australes/"
+  ],
+  [
+    "TK",
+    "visa",
+    "Tourist / Visitor",
+    "Tokelau immigration permits",
+    "Tokelau's immigration regulations govern entry permits. Identify the applicable permit and obtain confirmation for the sea journey before arranging transit through Samoa.",
+    "https://www.legislation.govt.nz/secondary-legislation/pco-drafted/1991/117/en/latest/"
+  ],
+  [
+    "TN",
+    "visa",
+    "Tourist / Visitor",
+    "Tunisian consular visa applications",
+    "Tunisia's official e-consular service provides its visa request procedure. Check the applicable mission and documentary requirements for an individual tourist visit before relying on an organised-tour arrangement.",
+    "https://www.econsulat.tn/fr/services-de-chancellerie/demande-visa"
+  ],
+  [
+    "UM",
+    "visa",
+    "Tourist / Visitor",
+    "Island-specific US refuge authorisation",
+    "The US Fish and Wildlife Service restricts entry to Baker Island National Wildlife Refuge to activities covered by a special use permit. A US visitor visa alone does not authorise access to this refuge. Check the administering authority for other outlying islands.",
+    "https://www.fws.gov/locations/baker-island-national-wildlife-refuge"
+  ],
+  [
+    "VA",
+    "visa",
+    "Tourist / Visitor",
+    "Visitor access through Italy",
+    "The Holy See distinguishes public visitor access to St Peter's Basilica and the museums from access to restricted Vatican areas. A visit through Rome also requires the appropriate Italian or Schengen entry permission for the traveller.",
+    "https://www.vatican.va/news_services/or/or_quo/interviste/2008/133q08a1.html"
+  ],
+  [
+    "VC",
+    "visa",
+    "Tourist / Visitor",
+    "Saint Vincent visitor and transit visas",
+    "The foreign ministry publishes the nationalities to which entry visa requirements apply and describes a separate transit visa. Check both your nationality and whether the itinerary involves entering the country.",
+    "https://foreign.gov.vc/foreign/index.php/visas"
+  ],
+  [
+    "VG",
+    "visa",
+    "Tourist / Visitor",
+    "British Virgin Islands visa exemption documents",
+    "The BVI tourism authority describes a conditional exemption for business and tourist visitors who hold qualifying UK, US or Canadian visas. Check visa type, validity, purpose and remaining stay against the full programme.",
+    "https://www.bvitourism.com/travel/visas?updatelang=yes"
+  ],
+  [
+    "VI",
+    "visa",
+    "Tourist / Visitor",
+    "International arrival in the US Virgin Islands",
+    "US Virgin Islands domestic travel guidance for US citizens does not establish admission rights for an Indian visitor. Check US federal visitor visa requirements and carry the documents for international admission, particularly when arriving from the British Virgin Islands.",
+    "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html"
+  ],
+  [
+    "YE",
+    "visa",
+    "Tourist / Visitor",
+    "Yemeni consular entry permission",
+    "Yemeni authorities control entry. UK government guidance directs its travellers to a Yemeni mission for visas and advises against all travel. An Indian traveller must confirm consular jurisdiction, entry point and current availability with the Yemeni authorities.",
+    "https://www.gov.uk/foreign-travel-advice/yemen/entry-requirements"
+  ],
+  [
+    "BL",
+    "travel",
+    "Tourist / Visitor",
+    "Saint-Barthélemy customs allowances",
+    "French Customs identifies Saint-Barthélemy as a collectivity with fiscal autonomy. Check the traveller allowances for the place of departure and goods carried rather than applying mainland French limits.",
+    "https://www.douane.gouv.fr/fiche/vous-voyagez-aux-antilles"
+  ],
+  [
+    "BQ",
+    "travel",
+    "Tourist / Visitor",
+    "Arrival declarations in the Caribbean Netherlands",
+    "Caribbean Netherlands Customs requires travellers to declare goods carried on arrival. Check the rules for Bonaire, Saba or Sint Eustatius and the applicable personal allowances before choosing a channel.",
+    "https://english.belastingdienst-cn.nl/topics/customs-business/import-transit-and-export/importing-and-unloading-goods/customs-formalities"
+  ],
+  [
+    "FO",
+    "travel",
+    "Tourist / Visitor",
+    "Getting to the Faroes by air or sea",
+    "The official destination guide lists flight and ferry options. Check the operating route for your season and allow time for connections between international arrival and onward island transport.",
+    "https://visitfaroeislands.com/en/plan-your-stay/getting-here"
+  ],
+  [
+    "GG",
+    "travel",
+    "Tourist / Visitor",
+    "Guernsey customs and vehicle planning",
+    "Visit Guernsey advises visitors to check customs allowances and licensing before bringing a caravan. Confirm these arrangements for the vehicle and goods you intend to bring.",
+    "https://www.visitguernsey.com/planning/useful-information/travelling-to-guernsey/"
+  ],
+  [
+    "GS",
+    "travel",
+    "Tourist / Visitor",
+    "South Georgia landing biosecurity",
+    "South Georgia's biosecurity handbook describes clothing inspection and boot washing before landings. Follow the expedition operator's supervised cleaning procedures for each shore visit.",
+    "https://www.gov.gs/wp-content/uploads/2024/06/Biosecurity_Handbook_May-2024_FINAL.pdf#page=11"
+  ],
+  [
+    "IM",
+    "travel",
+    "Tourist / Visitor",
+    "Isle of Man passenger customs allowances",
+    "The Isle of Man publishes separate arrival guidance depending on where the journey began. Check what must be declared and whether tax or duty is due before bringing goods ashore.",
+    "https://www.gov.im/categories/tax-vat-and-your-money/customs-and-excise/arriving-and-leaving-the-island/"
+  ],
+  [
+    "IO",
+    "travel",
+    "Tourist / Visitor",
+    "British Indian Ocean Territory transport limits",
+    "The territorial administration identifies no commercial flights and limits yacht permissions to safe passage through the Outer Islands. Confirm clearance before including a stop on a sailing itinerary.",
+    "https://www.biot.gov.io/visiting/"
+  ],
+  [
+    "JE",
+    "travel",
+    "Tourist / Visitor",
+    "Restricted items on arrival in Jersey",
+    "Jersey publishes controls on restricted imports. Check the goods you plan to carry and arrange any required licence before travelling.",
+    "https://www.gov.je/travel/informationadvice/importsexports/pages/imports.aspx"
+  ],
+  [
+    "KN",
+    "travel",
+    "Tourist / Visitor",
+    "Official Saint Kitts and Nevis arrival channels",
+    "The government identifies its official travel authorisation portal and e-Border mobile app. Check the requirements for each traveller and use the official service when providing passport details.",
+    "https://sknis.gov.kn/2025/06/12/government-of-saint-kitts-and-nevis-warns-against-unofficial-travel-authorisation-sites-entry-documentation-may-only-be-obtained-through-official-channels/"
+  ],
+  [
+    "MF",
+    "travel",
+    "Tourist / Visitor",
+    "French Saint-Martin customs rules",
+    "French Customs describes separate fiscal arrangements for French Saint-Martin. Check allowances for the French side and the actual route rather than relying on Dutch Sint Maarten guidance.",
+    "https://www.douane.gouv.fr/fiche/vous-voyagez-aux-antilles"
+  ],
+  [
+    "PM",
+    "travel",
+    "Tourist / Visitor",
+    "Boarding the Saint-Pierre ferry",
+    "SPM Ferries checks travel documents before boarding and lists different reporting locations in Saint-Pierre and Fortune. Check the terminal, reporting time and required identity documents for your sailing.",
+    "https://www.spm-ferries.fr/en/get-ready-for-your-trip/boarding-and-crossing/"
+  ],
+  [
+    "PN",
+    "travel",
+    "Tourist / Visitor",
+    "Pitcairn arrival documents and insurance",
+    "Pitcairn's government describes health, insurance and financial capacity requirements for short visits by sea. Have documentation ready for the combined immigration and biosecurity declaration.",
+    "https://www.government.pn/immigration"
+  ],
+  [
+    "SH",
+    "travel",
+    "Tourist / Visitor",
+    "Medical and evacuation cover for St Helena",
+    "St Helena's official visitor guidance requires evidence of adequate medical or travel insurance, including evacuation cover where applicable. Check the policy wording and carry proof.",
+    "https://evisa.sainthelena.gov.sh/faq"
+  ],
+  [
+    "SJ",
+    "travel",
+    "Tourist / Visitor",
+    "Safety outside Svalbard settlements",
+    "The Governor's excursion guidance addresses the risks of travel outside the settlements. Check current polar bear precautions and equipment requirements with the operator before leaving a settlement. These arrangements cover Svalbard specifically.",
+    "https://www.sysselmesteren.no/contentassets/8059401e70f444a780e03d84f1f6e6f2/folder_sysselmannen_svalbard_a5_engelsk.pdf#page=5"
+  ],
+  [
+    "WF",
+    "travel",
+    "Tourist / Visitor",
+    "Medical evacuation from Wallis and Futuna",
+    "UK Foreign Office health guidance highlights insurance for treatment and unexpected medical evacuation. Ask the insurer which islands, transfers and evacuation destinations the policy covers.",
+    "https://www.gov.uk/foreign-travel-advice/wallis-and-futuna/health"
   ]
 ]

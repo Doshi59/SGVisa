@@ -4,9 +4,9 @@
 
 ## Research coverage
 
-The review queue contains 440 drafts. All 249 countries and territories have at least one sourced entry. Visa research covers 187 destinations, travel research covers 234, and 172 have both. No guidance is public. The 77 missing destination/module pairs have individual tourist research jobs in the staff workspace. Country coverage does not establish eligibility or full coverage of every travel purpose.
+The review queue contains 517 drafts. All 249 countries and territories have at least one sourced entry. Visa and travel research each cover 249 destinations. No guidance is public. The final 62 visa and 15 travel entries have been submitted for human review. Some cover permits, return travel or consular procedures rather than a definitive visa eligibility decision. Country coverage does not establish eligibility or full coverage of every travel purpose.
 
-The new snapshot contains 430 drafts. It supplements the ten existing drafts. US and Canadian research includes tourism, business, study, work, family and transit. Additional topics include medical visits or medical costs. The source check date is distinct from the date of any advisory or legal change. Some records concern one island, a particular port, a particular passport or a particular route. Reviewers should preserve those conditions.
+The new snapshot contains 507 drafts. It supplements the ten existing drafts. US and Canadian research includes tourism, business, study, work, family and transit. Additional topics include medical visits or medical costs. The source check date is distinct from the date of any advisory or legal change. Some records concern one island, a particular port, a particular passport or a particular route. Reviewers should preserve those conditions.
 
 The batch uses the Indian Ministry of External Affairs ordinary-passport facility tables and destination or consular sources. Canadian safety advisories are identified as advice to Canadian travellers. They are used as travel context only. The bulk importer always submits guidance for human review. A repeated unchanged import added zero duplicate records.
 
