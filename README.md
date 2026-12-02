@@ -1,1 +1,30 @@
-# SGVisa
+# SG Global Visa & Travel Hub
+
+Shiksha Guide’s visa and travel preparation hub for Indian passport holders. This is the development branch. Production release is owner-controlled.
+
+## Local development
+
+1. Use Node.js 22 or newer. Run `npm ci`.
+2. Copy `.env.example` to `.env.local` and add the enabled **publishable** key from the SG-Visa-Hub project. Never add a service-role or secret key to a Vite environment variable. The public directory and browser checklist also work without a Supabase connection.
+3. Run `npm run dev` for local development, or `npm run build` and `npm run preview` to exercise the build.
+4. Leave `VITE_SITE_URL` blank for development previews. Set it to the final HTTPS origin when the owner prepares a production build. The sitemap contains the public top-level routes. Private pages and destination pages with limited indexable content carry noindex metadata.
+
+## Supabase
+
+Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, then `research_editorial_timezone.sql`. Check migration history first on an existing database.
+
+### Email delivery and team access
+
+- Configure Supabase Auth with a mail sender authorised for staff and public visitor addresses. The built-in sender has restricted recipients. Use the organisation's existing provider if available. Check both the sign-up confirmation and magic link templates for an email code using `{{ .Token }}`. If using a sign-in link during setup, allowlist the actual account redirect URL in Supabase and keep the exact environment origin in the test.
+- On the first successful sign-in by `chirag@shikshaguide.in`, the verified account becomes the Super Admin. Staff and researcher access require an invitation created by this owner. The workspace creates a seven-day link for the owner to share privately. Staff sign in with the exact verified email and accept the link. An invitation can be revoked from the workspace. The recipient’s public account is independent of its team access.
+- Invite and review operations are checked in the database. Only assigned staff can see their leads and update the stage of their cases. Only the owner can assign an enquiry or case. Visitors can read their own cases and save their own checklist. Enquiry submission uses a verified email and explicit consent.
+
+### Research
+
+The source review queue contains ten visitor entries for the UK, US, Canada, New Zealand and Singapore across Visa Guide and Travel Essentials. They are waiting for the owner to review. The app can queue research and generate an AI research brief to copy into an approved tool. Research results are entered with a cited source for review. The approval decision requires the verified owner. Approved content ages out automatically and the owner can withdraw it earlier. An AI provider, scheduled crawling and purchase of services are outside this development setup.
+
+## Verification
+
+- `npm run build` checks the bundle and prerenders the public directory and metadata.
+- With the local publishable-key configuration, run `npx playwright install chromium`, then `npm run test:browser`. The browser tests use stubbed Auth/CRM/approval responses for deterministic checks and avoid mailing anyone.
+- Run `database/test_hub_workflows.sql` on an isolated database that has no existing account for the owner email. The checks simulate confirmed/unconfirmed identities, test permissions against the actual schema, then roll back. A separate inbox check is required to verify real mail delivery and first sign-in before launch.

@@ -1,0 +1,179 @@
+import { result, knowledgeFields } from './client.js';
+import { directory, escape as e, safeSource, moduleNames } from './shared.js';
+
+const enquiryStatuses = { new: 'New', contacted: 'Contacted', converted: 'Converted', closed: 'Closed' };
+const stages = { assessment: 'Assessment', documents: 'Documents', submitted: 'Submitted', decision: 'Decision', closed: 'Closed' };
+const jobStatuses = { queued: 'Queued', researching: 'Researching', ready: 'Ready for review', closed: 'Closed' };
+const options = (values, active) => Object.entries(values).map(([value, label]) =>
+  '<option value="' + e(value) + '"' + (value === active ? ' selected' : '') + '>' + e(label) + '</option>').join('');
+const destination = code => directory.find(item => item.code === code)?.name || code || 'Undecided';
+const date = value => e(value?.slice(0, 10));
+const subStatus = () => '<p class="status" role="status"></p>';
+const startForm = task => '<form class="stack" data-task-form="' + task + '">';
+const action = (name, value = '') => '<button class="primary" type="submit" name="decision" value="' + e(value) + '">' + e(name) + '</button>';
+const hidden = (name, value) => '<input type="hidden" name="' + name + '" value="' + e(value) + '">';
+const field = (label, html) => '<label class="field">' + label + html + '</label>';
+const select = (name, values) => '<select name="' + name + '">' + values + '</select>';
+const empty = (label, rows, card) => rows.length ? rows.map(card).join('') : '<p>' + label + '</p>';
+const panel = (title, html) => '<section class="panel"><h2>' + title + '</h2>' + html + '</section>';
+
+function memberOptions(team, active) {
+  const available = Object.fromEntries(team.filter(member => member.role === 'staff' && member.active)
+    .map(member => [member.user_id, member.display_name || 'Staff']));
+  if (active && !available[active]) available[active] = 'Inactive or unavailable assignee';
+  return options({ '': 'Unassigned', ...available }, active || '');
+}
+
+function crm(data, owner) {
+  const enquiries = empty('No enquiries yet.', data.enquiries, row => '<article class="panel"><h3>' + e(row.name) + '</h3>' +
+    '<p class="private-info">' + e(row.email) + ' · ' + e(destination(row.country_code)) + ' · ' + e(row.purpose) +
+    '</p><p class="private-info">' + e(row.message) + '</p><p>' + e(enquiryStatuses[row.status]) + ' · ' + date(row.created_at) + '</p>' +
+    (owner ? startForm('enquiry-update') + hidden('id', row.id) +
+      field('Enquiry status', select('status', options(enquiryStatuses, row.status))) +
+      field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) +
+      '<div>' + action('Save enquiry') + '</div>' + subStatus() + '</form>' +
+      (row.status !== 'converted' ? startForm('case-open') + hidden('id', row.id) +
+        '<div>' + action('Open visa case') + '</div>' + subStatus() + '</form>' : '') : '') + '</article>');
+  const cases = empty('No visa cases yet.', data.cases, row => {
+    const lead = data.enquiries.find(item => item.id === row.enquiry_id);
+    return '<article class="panel"><h3>' + e(lead?.name || 'Case ' + row.id.slice(0, 8)) + '</h3><p>' +
+      e(destination(lead?.country_code)) + ' · ' + date(row.created_at) + '</p>' + startForm('case-update') + hidden('id', row.id) +
+      field('Case stage', select('stage', options(stages, row.stage))) + (owner ?
+        field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) : '') +
+      '<div>' + action('Save case') + '</div>' + subStatus() + '</form></article>';
+  });
+  return panel('CRM enquiries', enquiries) + panel('Visa cases', cases);
+}
+
+function team(data) {
+  return panel('Team invitations', '<p>Share the link privately with the invited staff member. It expires after seven days, and acceptance requires the same verified email.</p>' +
+    startForm('invite-create') +
+    field('Staff email', '<input name="email" type="email" maxlength="254" required>') +
+    field('Full name', '<input name="name" maxlength="150" required>') +
+    field('Designation', '<input name="designation" maxlength="150">') +
+    field('Role', select('role', options({ staff: 'Staff', researcher: 'Researcher' }))) +
+    '<div>' + action('Create invitation') + '</div>' + subStatus() + '</form>' +
+    empty('No staff invitations yet.', data.invitations, row => {
+      const expired = ['pending', 'sent'].includes(row.status) && Date.parse(row.expires_at) <= Date.now();
+      const link = new URL('/account/', location.origin);
+      link.searchParams.set('invite', row.id);
+      return '<article class="panel"><h3>' + e(row.display_name) + '</h3><p class="private-info">' + e(row.email) +
+        ' · ' + e(row.role) + ' · ' + e(expired ? 'expired' : row.status) + ' · Expires ' + date(row.expires_at) + '</p>' +
+        (['pending', 'sent'].includes(row.status) && !expired
+          ? '<div class="row"><input readonly aria-label="Staff invitation link" value="' + e(link.href) + '"><button type="button" data-copy>Copy link</button></div>' : '') +
+        (row.status !== 'revoked' && !expired ? startForm('invite-revoke') + hidden('id', row.id) +
+          '<div>' + action(row.status === 'accepted' ? 'Revoke team access' : 'Revoke invitation') + '</div>' +
+          subStatus() + '</form>' : '') + '</article>';
+    }));
+}
+
+function research(data, owner, controls) {
+  const selection = field('Destination', select('country', controls.countryOptions())) +
+    field('Purpose', select('purpose', controls.purposeOptions('Tourist / Visitor'))) +
+    field('Module', select('module', options(moduleNames)));
+  const jobs = startForm('job-create') + selection + '<div>' + action('Queue research') + '</div>' + subStatus() + '</form>' +
+    empty('No research jobs yet.', data.jobs, row => {
+      const prompt = ['Research ' + moduleNames[row.module] + ' for ordinary Indian passport holders.',
+        'Destination: ' + destination(row.country_code) + '. Travel purpose: ' + row.purpose + '.',
+        'Use only primary immigration, embassy, airport, airline or government sources appropriate to the claim.',
+        'Provide the exact source URLs, the source check date, what is confirmed and any limitations or unresolved questions.',
+        'Avoid assuming fees, processing times, eligibility or entry permission where the official source does not support it.',
+        'Treat your output as a draft for human review.'].join(' ');
+      return '<article class="panel"><h3>' + e(destination(row.country_code)) + ' · ' + e(row.purpose) + '</h3><p>' +
+        e(moduleNames[row.module]) + ' · ' + date(row.created_at) + '</p><div class="row"><input readonly aria-label="AI research brief" value="' +
+        e(prompt) + '"><button type="button" data-copy>Copy AI research brief</button></div>' +
+        startForm('job-update') + hidden('id', row.id) + field('Research status', select('status', options(jobStatuses, row.status))) +
+        '<div>' + action('Update research job') + '</div>' + subStatus() + '</form></article>';
+    });
+  const draft = '<p>Check the source yourself. Include who the guidance applies to and which circumstances need separate verification.</p>' +
+    startForm('draft') + selection + field('Title', '<input name="title" maxlength="160" required>') +
+    field('Guidance', '<textarea name="content" maxlength="8000" required></textarea>') +
+    field('Official source URL', '<input name="source" type="url" maxlength="2048" required placeholder="https://">') +
+    field('Source checked on', '<input name="checked" type="date" required>') +
+    '<div>' + action('Submit for human review') + '</div>' + subStatus() + '</form>';
+  const review = empty('No guidance submitted yet.', data.knowledge, row => {
+    const source = safeSource(row.source_url);
+    return '<article class="panel"><h3>' + e(row.title) + '</h3><p>' +
+      e(destination(row.country_code)) + ' · ' + e(row.purpose) + ' · ' + e(moduleNames[row.module]) + ' · ' + e(row.status) +
+      '</p><p class="prose">' + e(row.content) + '</p><p>Source checked ' + date(row.checked_on) + ' · ' +
+      (source ? '<a href="' + e(source) + '" target="_blank" rel="noreferrer">Open cited source</a>' : 'Source link unavailable') + '</p>' +
+      ((owner && (row.status === 'review' || row.status === 'published')) ? startForm('review') + hidden('id', row.id) +
+        '<p>Open the source and check it supports the guidance before approving.</p><div class="row">' +
+        (row.status === 'review' ? action('Approve guidance', 'publish') + action('Reject', 'reject') : action('Withdraw guidance', 'reject')) + '</div>' + subStatus() + '</form>' : '') + '</article>';
+  });
+  return panel('Research queue', jobs) + panel('Submit sourced guidance', draft) + panel('Guidance review', review);
+}
+
+export function workspace(role, data, controls) {
+  if (role === 'visitor') return '<h1>Team workspace</h1><p>Sign in with your authorised team email.</p><a class="button" href="/account/">Sign in or check your account</a>';
+  let body = '<h1>Team workspace</h1><p>' + e({ super_admin: 'Super Admin', staff: 'Staff', researcher: 'Researcher' }[role]) +
+    '</p><p id="workspace-status" class="status" role="status"></p>';
+  if (data.error) return body + '<p role="alert">' + e(data.error) + '</p>';
+  if (!data.ready) return body + '<p>Loading workspace…</p>';
+  const owner = role === 'super_admin';
+  if (owner || role === 'staff') body += crm(data, owner);
+  if (owner || role === 'researcher') body += research(data, owner, controls);
+  if (owner) body += team(data);
+  return body;
+}
+
+async function load(db, role) {
+  const queries = {};
+  const tail = (table, fields = '*', order = 'created_at') => db.from(table).select(fields).order(order, { ascending: false }).limit(100);
+  if (role === 'super_admin' || role === 'staff') {
+    queries.enquiries = tail('enquiries');
+    queries.cases = tail('visa_cases');
+  }
+  if (role === 'super_admin' || role === 'researcher') {
+    queries.jobs = tail('research_jobs');
+    queries.knowledge = db.from('knowledge').select(knowledgeFields)
+      .order('checked_on', { ascending: false }).limit(100);
+  }
+  if (role === 'super_admin') {
+    queries.team = db.from('team_members').select('user_id,role,active,display_name').order('display_name').limit(100);
+    queries.invitations = tail('staff_invitations');
+  }
+  const entries = await Promise.all(Object.entries(queries).map(async ([name, query]) => [name, await result(query)]));
+  return { ready: true, ...Object.fromEntries(entries) };
+}
+
+async function updateRow(db, table, fields, id) {
+  await result(db.from(table).update(fields).eq('id', id).select('id').single());
+}
+
+async function submit(db, task, data) {
+  const id = data.get('id');
+  const context = { country_code: data.get('country'), purpose: data.get('purpose'), module: data.get('module') };
+  switch (task) {
+    case 'invite-create':
+      return result(db.rpc('hub_create_invitation', { p_email: data.get('email'), p_name: data.get('name'),
+        p_role: data.get('role'), p_designation: data.get('designation') }));
+    case 'invite-revoke':
+      return result(db.rpc('hub_revoke_invitation', { p_id: id }));
+    case 'enquiry-update':
+      return updateRow(db, 'enquiries', { status: data.get('status'), assigned_to: data.get('assignee') || null }, id);
+    case 'case-open':
+      return result(db.rpc('hub_open_case', { p_enquiry: id }));
+    case 'case-update': {
+      const fields = { stage: data.get('stage') };
+      if (data.has('assignee')) fields.assigned_to = data.get('assignee') || null;
+      return updateRow(db, 'visa_cases', fields, id);
+    }
+    case 'job-create':
+      return result(db.from('research_jobs').insert(context));
+    case 'job-update':
+      return updateRow(db, 'research_jobs', { status: data.get('status') }, id);
+    case 'draft': {
+      const source = safeSource(data.get('source'));
+      if (!source) throw new Error('Use the HTTPS address of the official source.');
+      return result(db.from('knowledge').insert({ ...context, title: data.get('title').trim(),
+        content: data.get('content').trim(), source_url: source, status: 'review', checked_on: data.get('checked') }));
+    }
+    case 'review':
+      return result(db.rpc('hub_review_knowledge', { p_id: id, p_publish: data.get('decision') === 'publish' }));
+    default:
+      throw new Error('This action is unavailable.');
+  }
+}
+
+export const handleWorkspace = { load, submit };

@@ -1,0 +1,74 @@
+import { regions } from './destinations.js';
+
+export const purposes = ['Student', 'Tourist / Visitor', 'Business', 'Work', 'Family / Dependent',
+  'Permanent Residency', 'Medical', 'Transit'];
+export const nav = [
+  ['Home', '/'], ['About Us', '/about/'], ['Services', '/services/'], ['Visa Guide', '/visa-guide/'],
+  ['Travel Essentials', '/travel-essentials/'], ['Insights', '/insights/'], ['Contact Us', '/contact/']
+];
+
+const names = new Intl.DisplayNames(['en-GB'], { type: 'region' });
+export const directory = Object.entries(regions).flatMap(([region, codes]) =>
+  codes.split(' ').map(code => ({ code, name: names.of(code), region }))
+).sort((a, b) => a.name.localeCompare(b.name));
+
+export const modules = { visa: '/visa-guide/', travel: '/travel-essentials/' };
+export const moduleNames = { visa: 'Visa Guide', travel: 'Travel Essentials' };
+
+export function pathFor(module, code = '') {
+  return modules[module] + (code ? code.toLowerCase() + '/' : '');
+}
+
+export const escape = (input = '') => String(input ?? '').replace(/[&<>"']/g, value =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[value]
+);
+
+export function safeSource(input) {
+  try {
+    const url = new URL(input);
+    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+  } catch {}
+  return '';
+}
+
+export function pageFor(inputPath) {
+  const pathname = inputPath === '/' ? '/' : inputPath.replace(/\/+$/, '') + '/';
+  const module = Object.keys(modules).find(key => pathname.startsWith(modules[key]));
+  const code = module ? pathname.slice(modules[module].length).replace(/\/$/, '').toUpperCase() : '';
+  const destination = code ? directory.find(item => item.code === code) : undefined;
+  const label = Object.fromEntries(nav.map(([name, path]) => [path, name]))[pathname];
+  const missing = !label && !destination && !['/account/', '/workspace/'].includes(pathname);
+  const heading = missing ? 'Page not found' : destination ? destination.name + ' ' + moduleNames[module] :
+    label || (pathname === '/account/' ? 'Your account' : 'Team workspace');
+  const description = destination
+    ? (module === 'visa' ? 'Browse reviewed visa guidance for ' : 'Plan documents, baggage and arrival for ') +
+      destination.name + ' as an Indian passport holder.'
+    : ({
+      '/': 'Explore the worldwide destination directory, visa guidance and practical travel checklists for Indian passport holders.',
+      '/visa-guide/': 'Browse official-source visa guidance by destination and purpose of travel for Indian passport holders.',
+      '/travel-essentials/': 'Create a practical international travel checklist for documents, baggage, departure and arrival.',
+      '/about/': 'Learn about Shiksha Guide and its Global Visa & Travel Hub.',
+      '/services/': 'Explore Shiksha Guide support for visas, documentation and travel preparation.',
+      '/insights/': 'See recent visa and travel guidance checked against official sources and approved by Shiksha Guide.',
+      '/contact/': 'Contact Shiksha Guide for visa guidance and travel preparation.'
+    })[pathname] || 'Shiksha Guide Global Visa & Travel Hub.';
+  return { pathname, module, destination, heading, description, missing, private: pathname === '/account/' || pathname === '/workspace/' };
+}
+
+export const checklistGroups = {
+  'Documents': ['Passport', 'Applicable visa or travel authorization', 'Flight itinerary', 'Accommodation details', 'Emergency contacts'],
+  'Cabin baggage': ['Essential documents', 'Phone and charger', 'Permitted essential medicines', 'Spare clothing'],
+  'Check-in baggage': ['Weather-appropriate clothing', 'Footwear', 'Permitted toiletries'],
+  'Before departure': ['Confirm airline baggage rules', 'Check transit and entry rules', 'Check customs restrictions'],
+  'After arrival': ['Arrange local transport', 'Confirm accommodation', 'Review applicable reporting obligations'],
+};
+export const checklistExtras = {
+  'Student': ['Admission documents', 'Institution reporting instructions'],
+  'Business': ['Meeting itinerary', 'Business invitation if applicable'],
+  'Work': ['Employment documents', 'Employer reporting instructions'],
+  'Tourist / Visitor': ['Travel itinerary', 'Return or onward travel details if applicable'],
+  'Family / Dependent': ['Host contact details', 'Relationship documents if applicable'],
+  'Permanent Residency': ['Immigration approval documents', 'Settlement arrangements'],
+  'Medical': ['Treatment appointment details', 'Relevant medical documents'],
+  'Transit': ['Onward itinerary', 'Transit authorization if applicable'],
+};
