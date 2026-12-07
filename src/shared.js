@@ -3,7 +3,7 @@ import { regions } from './destinations.js';
 export const purposes = ['Student', 'Tourist / Visitor', 'Business', 'Work', 'Family / Dependent',
   'Permanent Residency', 'Medical', 'Transit'];
 export const nav = [
-  ['Home', '/'], ['About Us', '/about/'], ['Services', '/services/'], ['Visa Guide', '/visa-guide/'],
+  ['Home', '/'], ['About Us', '/about/'], ['Services', '/services/'], ['Visa Finder', '/visa-finder/'], ['Visa Guide', '/visa-guide/'],
   ['Travel Essentials', '/travel-essentials/'], ['Insights', '/insights/'], ['Contact Us', '/contact/']
 ];
 
@@ -45,6 +45,7 @@ export function pageFor(inputPath) {
       destination.name + ' as an Indian passport holder.'
     : ({
       '/': 'Explore the worldwide destination directory, visa guidance and practical travel checklists for Indian passport holders.',
+      '/visa-finder/': 'Find destination visa guidance and travel preparation checklists for Indian passport holders by country, region and travel purpose.',
       '/visa-guide/': 'Browse official-source visa guidance by destination and purpose of travel for Indian passport holders.',
       '/travel-essentials/': 'Create a practical international travel checklist for documents, baggage, departure and arrival.',
       '/about/': 'Learn about Shiksha Guide and its Global Visa & Travel Hub.',
