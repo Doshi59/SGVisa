@@ -34,7 +34,7 @@ test('mobile navigation has no horizontal overflow', async ({ page }) => {
   }
 });
 
-async function mockProject(page, role) {
+async function mockProject(page, role, extra) {
   const owner = role === 'super_admin';
   const email = owner ? 'chirag@shikshaguide.in' : 'example@example.test';
   const id = owner ? ownerId : visitorId;
@@ -52,6 +52,8 @@ async function mockProject(page, role) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
+    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity']
+      .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
     if (path === '/rest/v1/rpc/hub_claim_access') return reply(role);
@@ -146,4 +148,80 @@ test('visa finder fits a small mobile viewport', async ({ page }) => {
   await page.goto('/visa-finder/');
   await expect(page.getByRole('heading', { name: 'Find visa and travel guidance' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test('owner can filter enquiries, log an offline lead and track an assigned case', async ({ page }) => {
+  const caseId = '10000000-0000-4000-8000-000000000010';
+  const leadId = '10000000-0000-4000-8000-000000000011';
+  const taskId = '10000000-0000-4000-8000-000000000012';
+  const created = '2026-12-03T05:00:00Z';
+  const lead = { id: leadId, name: 'Test Applicant', email: 'applicant@example.test',
+    country_code: 'GB', purpose: 'Tourist / Visitor', status: 'new', created_at: created };
+  const visaCase = { id: caseId, enquiry_id: leadId, stage: 'documents', created_at: created };
+  let note;
+  let task;
+  let manual;
+  let filter;
+  const email = await mockProject(page, 'super_admin', async (route, path, method) => {
+    const url = new URL(route.request().url());
+    const reply = json => route.fulfill({ json });
+    if (method === 'HEAD') return route.fulfill({ status: 200, headers: { 'Content-Range': '*/0' } });
+    if (path === '/rest/v1/enquiries') {
+      if (url.searchParams.has('or')) filter = url.searchParams.get('or');
+      return reply([lead]);
+    }
+    if (path === '/rest/v1/visa_cases') return reply([visaCase]);
+    if (path === '/rest/v1/rpc/hub_log_enquiry') {
+      manual = route.request().postDataJSON();
+      return reply(leadId);
+    }
+    if (path === '/rest/v1/hub_case_tasks') {
+      if (method === 'POST') {
+        task = { id: taskId, ...route.request().postDataJSON(), completed_at: null };
+        return route.fulfill({ status: 201, body: '' });
+      }
+      if (method === 'PATCH') {
+        task.completed_at = route.request().postDataJSON().completed_at;
+        return reply({ id: taskId });
+      }
+      return reply(task && (!url.searchParams.has('completed_at') || task.completed_at === null) ? [task] : []);
+    }
+    if (path === '/rest/v1/hub_case_notes') {
+      if (method === 'POST') {
+        note = { ...route.request().postDataJSON(), created_by: ownerId, created_at: created, id: taskId };
+        return route.fulfill({ status: 201, body: '' });
+      }
+      return reply(note ? [note] : []);
+    }
+    if (path === '/rest/v1/hub_case_activity') return reply([{ id: taskId, action: 'opened',
+      actor_id: ownerId, created_at: created }]);
+  });
+  await signIn(page, email);
+  await page.goto('/workspace/');
+  await page.getByLabel('Search enquiries').fill('test applicant');
+  await page.getByRole('button', { name: 'Filter enquiries' }).click();
+  await expect(page).toHaveURL(/search=test\+applicant/);
+  await expect(page.getByRole('heading', { name: 'CRM reports' })).toBeVisible();
+  expect(filter).toContain('test applicant');
+  await page.getByText('Log an enquiry received elsewhere').click();
+  await page.getByLabel('Customer name').fill('Offline Applicant');
+  await page.getByLabel('Customer email').fill('offline@example.test');
+  await page.getByLabel('Lead source').selectOption('whatsapp');
+  await page.getByLabel('The customer agreed').check();
+  await page.getByRole('button', { name: 'Log enquiry' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  expect(manual).toMatchObject({ p_source: 'whatsapp', p_consent: true, p_email: 'offline@example.test' });
+  await page.getByRole('link', { name: 'Open case workspace' }).click();
+  const details = page.locator('#case-workspace');
+  await expect(details.getByText(/Case opened · You/)).toBeVisible();
+  await details.getByLabel('Task', { exact: true }).fill('Check documents');
+  await details.getByLabel('Due date').fill('2026-12-31');
+  await details.getByRole('button', { name: 'Add task' }).click();
+  await expect(details.getByText('Check documents')).toBeVisible();
+  expect(task).toMatchObject({ case_id: caseId, due_on: '2026-12-31' });
+  await details.getByRole('button', { name: 'Mark complete' }).click();
+  await expect(details.getByText(/Completed/)).toBeVisible();
+  await details.getByLabel('Note', { exact: true }).fill('Customer confirmed the appointment');
+  await details.getByRole('button', { name: 'Add note' }).click();
+  await expect(details.getByText('Customer confirmed the appointment')).toBeVisible();
 });

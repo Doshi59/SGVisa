@@ -67,3 +67,9 @@ textarea{min-height:6rem;resize:vertical}
 .finder-actions{display:flex;gap:.45rem;flex-wrap:wrap}
 .finder-actions .button{font-size:.82rem;min-height:2.5rem;flex:1;justify-content:center;text-align:center}
 @media(max-width:740px){.finder-filters{grid-template-columns:1fr}}
+
+.crm-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.75rem}
+.crm-metrics div,.crm-list li{border:1px solid var(--border);border-radius:.6rem;padding:.75rem}
+.crm-metrics dd{font-size:1.5rem;font-weight:700;margin:0}
+.crm-list{padding:0;list-style:none;display:grid;gap:.5rem}
+#case-workspace{scroll-margin-top:5rem;overflow-wrap:anywhere}

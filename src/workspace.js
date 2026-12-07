@@ -1,7 +1,10 @@
 import { result, knowledgeFields } from './client.js';
 import { directory, escape as e, safeSource, moduleNames } from './shared.js';
 
+import { crmFilters, workspaceLink, loadCrm, enquirySearch, dashboard, caseWorkspace } from './crm.js';
+
 const enquiryStatuses = { new: 'New', contacted: 'Contacted', converted: 'Converted', closed: 'Closed' };
+const enquirySources = { phone: 'Phone', whatsapp: 'WhatsApp', email: 'Email', referral: 'Referral', walk_in: 'Walk-in', other: 'Other' };
 const stages = { assessment: 'Assessment', documents: 'Documents', submitted: 'Submitted', decision: 'Decision', closed: 'Closed' };
 const jobStatuses = { queued: 'Queued', researching: 'Researching', ready: 'Ready for review', closed: 'Closed' };
 const options = (values, active) => Object.entries(values).map(([value, label]) =>
@@ -24,25 +27,40 @@ function memberOptions(team, active) {
   return options({ '': 'Unassigned', ...available }, active || '');
 }
 
-function crm(data, owner) {
-  const enquiries = empty('No enquiries yet.', data.enquiries, row => '<article class="panel"><h3>' + e(row.name) + '</h3>' +
+function crm(data, owner, controls) {
+  const manual = owner && !data.crm.pendingMigration ? '<details><summary>Log an enquiry received elsewhere</summary>' +
+    startForm('enquiry-create') + field('Customer name', '<input name="name" maxlength="150" required>') +
+    field('Customer email', '<input name="email" maxlength="254" type="email" required>') +
+    field('Lead source', select('source', options(enquirySources))) +
+    field('Destination', select('country', '<option value="">Undecided</option>' + controls.countryOptions())) +
+    field('Purpose', select('purpose', controls.purposeOptions('Tourist / Visitor'))) +
+    field('Enquiry summary', '<textarea name="message" maxlength="3000"></textarea>') +
+    '<label><input type="checkbox" name="consent" required> The customer agreed to be contacted about this enquiry.</label>' +
+    '<div>' + action('Log enquiry') + '</div>' + subStatus() + '</form></details>' : '';
+  const staffStatuses = { new: 'New', contacted: 'Contacted', closed: 'Closed' };
+  const enquiries = empty('No matching enquiries.', data.enquiries, row => '<article class="panel"><h3>' + e(row.name) + '</h3>' +
     '<p class="private-info">' + e(row.email) + ' · ' + e(destination(row.country_code)) + ' · ' + e(row.purpose) +
-    '</p><p class="private-info">' + e(row.message) + '</p><p>' + e(enquiryStatuses[row.status]) + ' · ' + date(row.created_at) + '</p>' +
-    (owner ? startForm('enquiry-update') + hidden('id', row.id) +
-      field('Enquiry status', select('status', options(enquiryStatuses, row.status))) +
-      field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) +
-      '<div>' + action('Save enquiry') + '</div>' + subStatus() + '</form>' +
-      (row.status !== 'converted' ? startForm('case-open') + hidden('id', row.id) +
-        '<div>' + action('Open visa case') + '</div>' + subStatus() + '</form>' : '') : '') + '</article>');
+    '</p><p class="private-info">' + e(row.message) + '</p><p>' + e(enquiryStatuses[row.status]) + ' · ' + e(enquirySources[row.source] || 'Website') + ' · ' + date(row.created_at) + '</p>' +
+    (owner || (!data.crm.pendingMigration && row.status !== 'converted') ? startForm('enquiry-update') + hidden('id', row.id) +
+      (row.status === 'converted' ? hidden('status', 'converted') :
+        field('Enquiry status', select('status', options(staffStatuses, row.status)))) +
+      (owner ? field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) : '') +
+      '<div>' + action('Save enquiry') + '</div>' + subStatus() + '</form>' : '') +
+    (owner && !['converted', 'closed'].includes(row.status) ? startForm('case-open') + hidden('id', row.id) +
+      '<div>' + action('Open visa case') + '</div>' + subStatus() + '</form>' : '') + '</article>');
   const cases = empty('No visa cases yet.', data.cases, row => {
-    const lead = data.enquiries.find(item => item.id === row.enquiry_id);
+    const lead = data.crm.caseLeads.find(item => item.id === row.enquiry_id);
     return '<article class="panel"><h3>' + e(lead?.name || 'Case ' + row.id.slice(0, 8)) + '</h3><p>' +
-      e(destination(lead?.country_code)) + ' · ' + date(row.created_at) + '</p>' + startForm('case-update') + hidden('id', row.id) +
+      e(destination(lead?.country_code)) + ' · ' + date(row.created_at) + '</p><p><a href="' +
+      workspaceLink({ case: row.id }) + '#case-workspace">Open case workspace</a></p>' +
+      startForm('case-update') + hidden('id', row.id) +
       field('Case stage', select('stage', options(stages, row.stage))) + (owner ?
         field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) : '') +
       '<div>' + action('Save case') + '</div>' + subStatus() + '</form></article>';
   });
-  return panel('CRM enquiries', enquiries) + panel('Visa cases', cases);
+  return caseWorkspace({ ...data.crm, team: data.team }, data.filters, stages, destination) +
+    dashboard(data.crm, data.filters) +
+    panel('CRM enquiries', manual + enquirySearch(data.filters, enquiryStatuses) + enquiries) + panel('Visa cases', cases);
 }
 
 function team(data) {
@@ -112,15 +130,16 @@ export function workspace(role, data, controls) {
   if (data.error) return body + '<p role="alert">' + e(data.error) + '</p>';
   if (!data.ready) return body + '<p>Loading workspace…</p>';
   const owner = role === 'super_admin';
-  if (owner || role === 'staff') body += crm(data, owner);
+  if (owner || role === 'staff') body += crm(data, owner, controls);
   if (owner || role === 'researcher') body += research(data, owner, controls);
   if (owner) body += team(data);
   const n = data.page;
-  if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="?page=' + (n-1) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="?page=' + (n+1) + '">Next page</a>' : '') + '</nav>';
+  if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="' + workspaceLink({ page: n - 1 }) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="' + workspaceLink({ page: n + 1 }) + '">Next page</a>' : '') + '</nav>';
   return body;
 }
 
-async function load(db, role) {
+async function load(db, role, viewer) {
+  const filters = crmFilters();
   const page = Math.max(1, Math.min(100000, parseInt(new URL(location.href).searchParams.get('page'), 10) || 1));
   const offset = (page - 1) * 25;
   const queries = {};
@@ -128,6 +147,15 @@ async function load(db, role) {
   if (role === 'super_admin' || role === 'staff') {
     queries.enquiries = tail('enquiries');
     queries.cases = tail('visa_cases');
+    if (role === 'staff') {
+      queries.enquiries.eq('assigned_to', viewer);
+      queries.cases.eq('assigned_to', viewer);
+    }
+    if (Object.hasOwn(enquiryStatuses, filters.status)) queries.enquiries.eq('status', filters.status);
+    if (filters.search) {
+      const pattern = '"*' + filters.search + '*"';
+      queries.enquiries.or(['name', 'email', 'purpose'].map(column => column + '.ilike.' + pattern).join(','));
+    }
   }
   if (role === 'super_admin' || role === 'researcher') {
     queries.jobs = tail('research_jobs');
@@ -140,7 +168,9 @@ async function load(db, role) {
   }
   const entries = await Promise.all(Object.entries(queries).map(async ([name, query]) => [name, await result(query)]));
   const more = entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
-  return { ready: true, page, more, ...Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)])) };
+  const data = Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)]));
+  if (data.cases) data.crm = await loadCrm(db, filters, data.cases, viewer, role === 'super_admin');
+  return { ready: true, page, more, filters, ...data };
 }
 
 async function updateRow(db, table, fields, id) {
@@ -162,8 +192,21 @@ async function submit(db, task, data) {
         p_role: data.get('role'), p_designation: data.get('designation') }));
     case 'invite-revoke':
       return result(db.rpc('hub_revoke_invitation', { p_id: id }));
-    case 'enquiry-update':
-      return updateRow(db, 'enquiries', { status: data.get('status'), assigned_to: data.get('assignee') || null }, id);
+    case 'enquiry-create':
+      return result(db.rpc('hub_log_enquiry', { p_name: data.get('name'), p_email: data.get('email').trim(),
+        p_country: data.get('country'), p_purpose: data.get('purpose'), p_message: data.get('message'),
+        p_source: data.get('source'), p_consent: data.has('consent') }));
+    case 'enquiry-update': {
+      const fields = { status: data.get('status') };
+      if (data.has('assignee')) fields.assigned_to = data.get('assignee') || null;
+      return updateRow(db, 'enquiries', fields, id);
+    }
+    case 'task-create':
+      return result(db.from('hub_case_tasks').insert({ case_id: data.get('case'), title: data.get('title').trim(), due_on: data.get('due') }));
+    case 'task-complete':
+      return updateRow(db, 'hub_case_tasks', { completed_at: new Date().toISOString() }, id);
+    case 'note-create':
+      return result(db.from('hub_case_notes').insert({ case_id: data.get('case'), body: data.get('body').trim() }));
     case 'case-open':
       return result(db.rpc('hub_open_case', { p_enquiry: id }));
     case 'case-update': {

@@ -1,0 +1,190 @@
+import { result } from './client.js';
+import { escape as e } from './shared.js';
+
+const missingSchema = new Set(['42P01', 'PGRST205']);
+const actor = (id, data) => id === data.viewer ? 'You' :
+  data.team?.find(member => member.user_id === id)?.display_name || (id ? 'Team member' : 'System');
+const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', dateStyle: 'short' });
+const time = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+const indiaDate = value => {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(value);
+  return ['year', 'month', 'day'].map(part => parts.find(item => item.type === part).value).join('-');
+};
+const dateLabel = value => time.format(new Date(value));
+const calendarDay = value => day.format(new Date(value + 'T00:00:00+05:30'));
+const periods = {
+  daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
+  quarterly: 'Quarterly', annual: 'Annual', custom: 'Custom dates'
+};
+const validDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') &&
+  !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export function crmFilters() {
+  const params = new URL(location.href).searchParams;
+  const search = (params.get('search') || '').replace(/[^\p{L}\p{N}\p{M}@.+ -]/gu, ' ').trim().slice(0, 120);
+  const status = params.get('status') || '';
+  const caseId = params.get('case') || '';
+  const period = Object.hasOwn(periods, params.get('period')) ? params.get('period') : 'monthly';
+  return { search, status, caseId: uuidPattern.test(caseId) ? caseId : '', period,
+    from: params.get('from') || '', to: params.get('to') || '' };
+}
+
+export function workspaceLink(changes) {
+  const url = new URL(location.href);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  return e(url.pathname + url.search);
+}
+
+function range(filters) {
+  const today = indiaDate(new Date());
+  const start = new Date(today + 'T00:00:00Z');
+  const end = new Date(start);
+  const shiftDay = (date, days) => date.setUTCDate(date.getUTCDate() + days);
+  switch (filters.period) {
+    case 'daily':
+      shiftDay(end, 1);
+      break;
+    case 'weekly': {
+      const sinceMonday = (start.getUTCDay() + 6) % 7;
+      shiftDay(start, -sinceMonday);
+      shiftDay(end, 7 - sinceMonday);
+      break;
+    }
+    case 'monthly':
+    case 'quarterly':
+    case 'annual': {
+      const span = { monthly: 1, quarterly: 3, annual: 12 }[filters.period];
+      const firstMonth = Math.floor(start.getUTCMonth() / span) * span;
+      start.setUTCMonth(firstMonth, 1);
+      end.setUTCMonth(firstMonth + span, 1);
+      break;
+    }
+    case 'custom':
+      if (!validDay(filters.from) || !validDay(filters.to) || filters.from > filters.to) return null;
+      start.setTime(Date.parse(filters.from));
+      end.setTime(Date.parse(filters.to));
+      shiftDay(end, 1);
+      break;
+  }
+  return {
+    from: start.toISOString().slice(0, 10) + 'T00:00:00+05:30',
+    until: end.toISOString().slice(0, 10) + 'T00:00:00+05:30',
+    today,
+  };
+}
+
+export async function loadCrm(db, filters, cases, viewer, owner) {
+  let selected = null;
+  if (filters.caseId) {
+    const query = db.from('visa_cases').select('*').eq('id', filters.caseId);
+    if (!owner) query.eq('assigned_to', viewer);
+    selected = await result(query.maybeSingle());
+  }
+  const allCases = selected ? [...cases, selected] : cases;
+  const ids = [...new Set(allCases.map(row => row.enquiry_id).filter(Boolean))];
+  const caseLeads = ids.length ? await result(db.from('enquiries')
+    .select('id,name,country_code,purpose').in('id', ids)) : [];
+  const response = await db.from('hub_case_tasks').select('id', { count: 'exact', head: true }).is('completed_at', null);
+  if (response.error && missingSchema.has(response.error.code)) {
+    return { caseLeads, viewer, selected, pendingMigration: true };
+  }
+  if (response.error) throw new Error(response.error.message);
+  const queues = await result(db.from('hub_case_tasks').select('id,case_id,title,due_on')
+    .is('completed_at', null).order('due_on').order('id').limit(20));
+  const interval = range(filters);
+  const details = selected ? Promise.all([
+    result(db.from('hub_case_tasks').select('id,title,due_on,completed_at').eq('case_id', selected.id)
+      .order('completed_at', { nullsFirst: true }).order('due_on').order('id').limit(30)),
+    result(db.from('hub_case_notes').select('id,body,created_by,created_at').eq('case_id', selected.id)
+      .order('created_at', { ascending: false }).order('id').limit(30)),
+    result(db.from('hub_case_activity').select('id,action,from_stage,to_stage,actor_id,created_at').eq('case_id', selected.id)
+      .order('created_at', { ascending: false }).order('id').limit(30)),
+  ]) : Promise.resolve([[], [], []]);
+  const reports = interval ? Promise.all([
+    count(db, 'enquiries', 'created_at', interval, owner ? null : viewer),
+    count(db, 'visa_cases', 'created_at', interval, owner ? null : viewer),
+    count(db, 'hub_case_activity', 'created_at', interval, null, query => query.eq('action', 'stage')),
+    count(db, 'hub_case_tasks', 'completed_at', interval),
+  ]) : Promise.resolve(null);
+  const [[tasks, notes, history], metrics] = await Promise.all([details, reports]);
+  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, openTasks: response.count };
+}
+
+async function count(db, table, column, interval, assignee, refine = query => query) {
+  let query = db.from(table).select('id', { count: 'exact', head: true })
+    .gte(column, interval.from).lt(column, interval.until);
+  if (assignee) query = query.eq('assigned_to', assignee);
+  const { count: total, error } = await refine(query);
+  if (error) throw new Error(error.message);
+  return total ?? 0;
+}
+
+export function enquirySearch(filters, statuses) {
+  return '<form method="get" action="/workspace/" class="row" data-workspace-filter>' +
+    '<label class="field">Search enquiries<input name="search" type="search" maxlength="120" value="' + e(filters.search) + '"></label>' +
+    '<label class="field">Enquiry filter<select name="status"><option value="">All statuses</option>' +
+    Object.entries(statuses).map(([value, label]) => '<option value="' + value + '"' +
+      (filters.status === value ? ' selected' : '') + '>' + e(label) + '</option>').join('') +
+    '</select></label><button type="submit">Filter enquiries</button>' +
+    '<a href="' + workspaceLink({ search: '', status: '', page: '' }) + '">Clear filters</a></form>';
+}
+
+export function dashboard(data, filters) {
+  if (data.pendingMigration) return '<p>Follow-ups, case activity and reports require the CRM database update.</p>';
+  const { queues, metrics, openTasks } = data;
+  const today = indiaDate(new Date());
+  const labels = ['Enquiries received', 'Cases opened', 'Case stage changes', 'Tasks completed'];
+  return '<section class="panel"><h2>CRM reports</h2><form class="row" method="get" action="/workspace/" data-workspace-filter>' +
+    '<label class="field">Report period<select name="period">' + Object.entries(periods).map(([key, label]) =>
+      '<option value="' + key + '"' + (key === filters.period ? ' selected' : '') + '>' + label + '</option>').join('') +
+    '</select></label><label class="field">Custom start<input type="date" name="from" value="' +
+    e(validDay(filters.from) ? filters.from : '') + '"></label><label class="field">Custom end<input type="date" name="to" value="' +
+    e(validDay(filters.to) ? filters.to : '') + '"></label><button type="submit">Show report</button></form>' +
+    (metrics ? '<dl class="crm-metrics">' + metrics.map((total, i) => '<div><dt>' + labels[i] + '</dt><dd>' +
+      total + '</dd></div>').join('') + '</dl>' : '<p>Enter a valid custom date range.</p>') +
+    '</section><section class="panel"><h2>Open follow-ups</h2><p>' + (openTasks ?? 0) + ' open' +
+    (queues.length < openTasks ? ' · Showing the next ' + queues.length + ' by due date' : '') + '</p>' +
+    (queues.length ? '<ul>' + queues.map(task => '<li><a href="' + workspaceLink({ case: task.case_id }) + '#case-workspace">' +
+      e(task.title) + '</a> · ' + e(calendarDay(task.due_on)) + (task.due_on < today ? ' · Overdue' : '') + '</li>').join('') + '</ul>' :
+      '<p>No open follow-ups.</p>') + '</section>';
+}
+
+const caseForm = (task, caseId, fields, button) => '<form class="stack" data-task-form="' + task +
+  '"><input type="hidden" name="case" value="' + e(caseId) + '">' + fields + '<div><button class="primary" type="submit">' +
+  button + '</button></div><p class="status" role="status"></p></form>';
+
+export function caseWorkspace(data, filters, stages, destination) {
+  if (!filters.caseId) return '';
+  const row = data.selected;
+  const lead = data.caseLeads.find(item => item.id === row?.enquiry_id);
+  const body = !row ? '<p>This case is unavailable to your account.</p>' :
+    '<h3>' + e(lead?.name || 'Case ' + row.id.slice(0, 8)) + '</h3><p>' +
+    e(destination(lead?.country_code)) + ' · ' + e(lead?.purpose || 'Purpose unavailable') + ' · ' + e(stages[row.stage]) +
+    '</p><p class="muted">Case reference ' + e(row.id) + '</p>' + (data.pendingMigration ?
+      '<p>The CRM database update is required to record follow-ups and notes.</p>' :
+      '<h3>Follow-up tasks</h3>' + caseForm('task-create', row.id,
+        '<label class="field">Task<input name="title" maxlength="160" required></label>' +
+        '<label class="field">Due date<input name="due" type="date" required></label>', 'Add task') +
+      (data.tasks.length ? '<ul class="crm-list">' + data.tasks.map(task => '<li><strong>' + e(task.title) + '</strong> · ' +
+        e(calendarDay(task.due_on)) + (task.completed_at ? ' · Completed ' + e(dateLabel(task.completed_at)) :
+          caseForm('task-complete', row.id, '<input type="hidden" name="id" value="' + e(task.id) + '">', 'Mark complete')) + '</li>').join('') + '</ul>' :
+        '<p>No follow-up tasks recorded.</p>') +
+      '<h3>Internal notes</h3>' + caseForm('note-create', row.id,
+        '<label class="field">Note<textarea name="body" maxlength="2000" required></textarea></label>', 'Add note') +
+      (data.notes.length ? '<ul class="crm-list">' + data.notes.map(note => '<li><p class="prose">' + e(note.body) +
+        '</p><small>' + e(actor(note.created_by, data)) + ' · ' + e(dateLabel(note.created_at)) + '</small></li>').join('') + '</ul>' :
+        '<p>No internal notes recorded.</p>') +
+      '<h3>Case activity</h3>' +
+      (data.history.length ? '<ul class="crm-list">' + data.history.map(event => '<li>' +
+        e(event.action === 'opened' ? 'Case opened' : event.action === 'assignment' ? 'Assignment updated' :
+          stages[event.from_stage] + ' → ' + stages[event.to_stage]) + ' · ' + e(actor(event.actor_id, data)) +
+        ' · ' + e(dateLabel(event.created_at)) + '</li>').join('') + '</ul>' : '<p>No activity recorded yet.</p>'));
+  return '<section class="panel" id="case-workspace"><h2>Case workspace</h2><a href="' +
+    workspaceLink({ case: '' }) + '">Back to CRM list</a>' + body + '</section>';
+}

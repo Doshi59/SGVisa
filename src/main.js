@@ -271,7 +271,7 @@ async function userChanged(session) {
 async function refreshWorkspace() {
   const current = account;
   try {
-    const data = await handleWorkspace.load(db, role);
+    const data = await handleWorkspace.load(db, role, current.id);
     if (account !== current) return;
     workspaceState = data;
   } catch {
@@ -330,12 +330,25 @@ app.addEventListener('click', async ({ target }) => {
   }
 });
 app.addEventListener('submit', async event => {
-  event.preventDefault();
   const form = event.target;
+  if (form.matches('[data-workspace-filter]')) {
+    event.preventDefault();
+    const url = new URL(location.href);
+    for (const [key, value] of new FormData(form)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    url.searchParams.delete('page');
+    url.hash = '';
+    location.assign(url);
+    return;
+  }
+  event.preventDefault();
   const data = new FormData(form, event.submitter);
-  const submit = form.querySelector('button[type=submit],button:not([type])');
+  const submit = event.submitter || form.querySelector('button[type=submit],button:not([type])');
   const status = form.querySelector('[role=status]') || document.querySelector('#auth-status');
-  if (!submit || !status) return;
+  if (!submit || !status || form.dataset.pending === 'true') return;
+  form.dataset.pending = 'true';
   submit.disabled = true;
   status.classList.remove('error');
   try {
@@ -357,12 +370,16 @@ app.addEventListener('submit', async event => {
     } else {
       await handleWorkspace.submit(db, form.dataset.taskForm, data);
       await refreshWorkspace();
-      document.querySelector('#workspace-status').textContent = 'Changes saved.';
+      const message = document.querySelector('#workspace-status');
+      if (message) message.textContent = 'Changes saved.';
     }
   } catch (error) {
     status.classList.add('error');
     status.textContent = error.message;
-  } finally { submit.disabled = false; }
+  } finally {
+    delete form.dataset.pending;
+    submit.disabled = false;
+  }
 });
 
 document.title = (page.pathname === '/' ? 'Global Visa & Travel Hub' : page.heading) + ' | Shiksha Guide';

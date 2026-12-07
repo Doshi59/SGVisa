@@ -11,13 +11,19 @@ Shiksha Guide’s visa and travel preparation hub for Indian passport holders. T
 
 ## Supabase
 
-Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, then `research_editorial_timezone.sql`. Check migration history first on an existing database.
+Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, `research_editorial_timezone.sql`, `bulk_research_review.sql`, then `crm_operations.sql`. Check migration history first on an existing database.
 
 ### Email delivery and team access
 
 - Configure Supabase Auth with a mail sender authorised for staff and public visitor addresses. The built-in sender has restricted recipients. Use the organisation's existing provider if available. Check both the sign-up confirmation and magic link templates for an email code using `{{ .Token }}`. If using a sign-in link during setup, allowlist the actual account redirect URL in Supabase and keep the exact environment origin in the test.
 - On the first successful sign-in by `chirag@shikshaguide.in`, the verified account becomes the Super Admin. Staff and researcher access require an invitation created by this owner. The workspace creates a seven-day link for the owner to share privately. Staff sign in with the exact verified email and accept the link. An invitation can be revoked from the workspace. The recipient’s public account is independent of its team access.
 - Invite and review operations are checked in the database. Only assigned staff can see their leads and update the stage of their cases. Only the owner can assign an enquiry or case. Visitors can read their own cases and save their own checklist. Enquiry submission uses a verified email and explicit consent.
+
+### CRM operations
+
+The workspace supports searchable enquiries, owner-entered enquiries received through other channels, assigned-staff status updates, case follow-ups, private notes, an activity history, and reports using India time. An offline enquiry does not confer access to a visitor account. It requires recorded contact consent before it can be saved.
+
+On an existing database, apply the pending CRM migration before enabling the expanded workspace. Existing cases retain their stages. Activity starts when the migration is applied. Notes and tasks are available to the current assigned staff member and the verified owner. They are kept out of the visitor account.
 
 ### Research
 
@@ -27,4 +33,4 @@ See DEVELOPMENT-REPORT.md for verified research coverage and test results. The t
 
 - `npm run build` checks the bundle and prerenders the public directory and metadata.
 - With the local publishable-key configuration, run `npx playwright install chromium`, then `npm run test:browser`. The browser tests use stubbed Auth/CRM/approval responses for deterministic checks and avoid mailing anyone.
-- Run `database/test_hub_workflows.sql` on an isolated database that has no existing account for the owner email. The checks simulate confirmed/unconfirmed identities, test permissions against the actual schema, then roll back. A separate inbox check is required to verify real mail delivery and first sign-in before launch.
+- Run `database/test_hub_workflows.sql` on an isolated database that has no existing account for the owner email. The checks simulate confirmed/unconfirmed identities, test permissions against the actual schema, then roll back. Run `database/test_crm_operations.sql` on the same isolated setup after applying `crm_operations.sql`. A separate inbox check is required to verify real mail delivery and first sign-in before launch.
