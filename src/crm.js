@@ -1,5 +1,6 @@
 import { result } from './client.js';
 import { escape as e } from './shared.js';
+import { applicationFields } from './applications.js';
 
 const missingSchema = new Set(['42P01', 'PGRST205']);
 const actor = (id, data) => id === data.viewer ? 'You' :
@@ -112,8 +113,10 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
     count(db, 'hub_case_activity', 'created_at', interval, null, query => query.eq('action', 'stage')),
     count(db, 'hub_case_tasks', 'completed_at', interval),
   ]) : Promise.resolve(null);
-  const [[tasks, notes, history], metrics] = await Promise.all([details, reports]);
-  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, openTasks: response.count };
+  const applicationQuery = selected ? db.from('hub_application_details').select('*').eq('case_id', selected.id).maybeSingle() : null;
+  const [[tasks, notes, history], metrics, application] = await Promise.all([details, reports, applicationQuery]);
+  if (application?.error && !missingSchema.has(application.error.code)) throw new Error(application.error.message);
+  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, openTasks: response.count };
 }
 
 async function count(db, table, column, interval, assignee, refine = query => query) {
@@ -168,6 +171,8 @@ export function caseWorkspace(data, filters, stages, destination) {
     e(destination(lead?.country_code)) + ' · ' + e(lead?.purpose || 'Purpose unavailable') + ' · ' + e(stages[row.stage]) +
     '</p><p class="muted">Case reference ' + e(row.id) + '</p>' + (data.pendingMigration ?
       '<p>The CRM database update is required to record follow-ups and notes.</p>' :
+      (data.application && !data.application.error ? caseForm('application-save', row.id,
+        applicationFields(data.application.data), 'Save application details') : '') +
       '<h3>Follow-up tasks</h3>' + caseForm('task-create', row.id,
         '<label class="field">Task<input name="title" maxlength="160" required></label>' +
         '<label class="field">Due date<input name="due" type="date" required></label>', 'Add task') +
@@ -183,6 +188,7 @@ export function caseWorkspace(data, filters, stages, destination) {
       '<h3>Case activity</h3>' +
       (data.history.length ? '<ul class="crm-list">' + data.history.map(event => '<li>' +
         e(event.action === 'opened' ? 'Case opened' : event.action === 'assignment' ? 'Assignment updated' :
+          event.action === 'application' ? 'Application details updated' :
           stages[event.from_stage] + ' → ' + stages[event.to_stage]) + ' · ' + e(actor(event.actor_id, data)) +
         ' · ' + e(dateLabel(event.created_at)) + '</li>').join('') + '</ul>' : '<p>No activity recorded yet.</p>'));
   return '<section class="panel" id="case-workspace"><h2>Case workspace</h2><a href="' +

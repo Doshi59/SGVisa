@@ -37,6 +37,23 @@ begin
     and completed_by=auth.uid() and completed_at=now()) then raise exception 'Completion attribution failed'; end if;
   if (select count(*) from public.hub_case_activity where case_id=current_setting('crmtest.case')::uuid) <> 2
     then raise exception 'Missing case history'; end if;
+
+  if public.hub_save_application(current_setting('crmtest.case')::uuid,0,
+      '{"passport_country":"IN","official_reference":"SG-TEST","readiness":"ready_for_review"}') <> 1
+    then raise exception 'Application details were not saved'; end if;
+  begin
+    perform public.hub_save_application(current_setting('crmtest.case')::uuid,0,'{}');
+    raise exception 'Application details accepted a stale version';
+  exception when serialization_failure then null;
+  end;
+  begin
+    perform public.hub_save_application(current_setting('crmtest.case')::uuid,1,
+      '{"decision_outcome":"approved"}');
+    raise exception 'Application accepted an undated decision';
+  exception when check_violation then null;
+  end;
+  if not exists (select 1 from public.hub_case_activity where action='application'
+    and case_id=current_setting('crmtest.case')::uuid) then raise exception 'Missing application audit event'; end if;
   update public.enquiries set status='contacted' where id=current_setting('crmtest.manual')::uuid;
   if not found then raise exception 'Assigned staff cannot progress enquiry'; end if;
   update public.enquiries set status='closed' where id=current_setting('crmtest.lead')::uuid;
@@ -69,6 +86,14 @@ begin
       or exists(select 1 from public.hub_case_notes where case_id=current_setting('crmtest.case')::uuid)
       or exists(select 1 from public.hub_case_activity where case_id=current_setting('crmtest.case')::uuid)
     then raise exception 'Case data leaked to an unauthorized role'; end if;
+
+    if exists(select 1 from public.hub_application_details where case_id=current_setting('crmtest.case')::uuid)
+      then raise exception 'Application details leaked to an unauthorized role'; end if;
+    begin
+      perform public.hub_save_application(current_setting('crmtest.case')::uuid,1,'{}');
+      raise exception 'An unauthorized role edited application details';
+    exception when insufficient_privilege then null;
+    end;
     begin
       insert into public.hub_case_notes(case_id,body)
         values(current_setting('crmtest.case')::uuid,'Forbidden');
@@ -93,6 +118,8 @@ begin
   if has_table_privilege(current_user,'public.hub_case_tasks','select')
     or has_table_privilege(current_user,'public.hub_case_notes','select')
     or has_table_privilege(current_user,'public.hub_case_activity','select')
+    or has_table_privilege(current_user,'public.hub_application_details','select')
+    or has_function_privilege(current_user,'public.hub_save_application(uuid,integer,jsonb)','execute')
     or has_function_privilege(current_user,'public.hub_log_enquiry(text,text,text,text,text,text,boolean)','execute')
   then raise exception 'Anonymous CRM privileges detected'; end if;
 end $$;

@@ -52,7 +52,7 @@ async function mockProject(page, role, extra) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
-    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity']
+    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
@@ -161,6 +161,7 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   let note;
   let task;
   let manual;
+  let application;
   let filter;
   const email = await mockProject(page, 'super_admin', async (route, path, method) => {
     const url = new URL(route.request().url());
@@ -193,6 +194,13 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
       }
       return reply(note ? [note] : []);
     }
+    if (path === '/rest/v1/rpc/hub_save_application') {
+      const { p_details, p_version } = route.request().postDataJSON();
+      expect(p_version).toBe(application?.version ?? 0);
+      application = { ...p_details, version: p_version + 1 };
+      return reply(application.version);
+    }
+    if (path === '/rest/v1/hub_application_details') return reply(application ? [application] : []);
     if (path === '/rest/v1/hub_case_activity') return reply([{ id: taskId, action: 'opened',
       actor_id: ownerId, created_at: created }]);
   });
@@ -214,6 +222,12 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   await page.getByRole('link', { name: 'Open case workspace' }).click();
   const details = page.locator('#case-workspace');
   await expect(details.getByText(/Case opened · You/)).toBeVisible();
+  await details.getByLabel('Passport country').selectOption('IN');
+  await details.getByLabel('Official application reference').fill('TEST-GB-1');
+  await details.getByRole('button', { name: 'Save application details' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  await expect(details.getByLabel('Official application reference')).toHaveValue('TEST-GB-1');
+  expect(application).toMatchObject({ passport_country: 'IN', official_reference: 'TEST-GB-1', version: 1 });
   await details.getByLabel('Task', { exact: true }).fill('Check documents');
   await details.getByLabel('Due date').fill('2026-12-31');
   await details.getByRole('button', { name: 'Add task' }).click();

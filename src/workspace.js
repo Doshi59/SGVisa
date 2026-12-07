@@ -1,6 +1,7 @@
 import { result, knowledgeFields } from './client.js';
 import { directory, escape as e, safeSource, moduleNames } from './shared.js';
 
+import { applicationPayload } from './applications.js';
 import { crmFilters, workspaceLink, loadCrm, enquirySearch, dashboard, caseWorkspace } from './crm.js';
 
 const enquiryStatuses = { new: 'New', contacted: 'Contacted', converted: 'Converted', closed: 'Closed' };
@@ -201,6 +202,8 @@ async function submit(db, task, data) {
       if (data.has('assignee')) fields.assigned_to = data.get('assignee') || null;
       return updateRow(db, 'enquiries', fields, id);
     }
+    case 'application-save':
+      return result(db.rpc('hub_save_application', applicationPayload(data)));
     case 'task-create':
       return result(db.from('hub_case_tasks').insert({ case_id: data.get('case'), title: data.get('title').trim(), due_on: data.get('due') }));
     case 'task-complete':
