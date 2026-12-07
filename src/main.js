@@ -1,4 +1,5 @@
 import './style.css';
+import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
 import { directory, purposes, nav, pathFor, pageFor, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
@@ -69,7 +70,8 @@ function destinationPage() {
 function home() {
   return '<section class="hero"><h1>Explore. Prepare. Travel with Confidence.</h1><p>Visa guidance and practical international travel preparation for Indian passport holders.</p>' +
     '<div class="row">' + button('Explore Visa Guide', '/visa-guide/') +
-    button('Explore Travel Essentials', '/travel-essentials/', 'secondary') + '</div></section>' +
+    button('Explore Travel Essentials', '/travel-essentials/', 'secondary') +
+    button('Find my destination', '/visa-finder/', 'secondary') + '</div></section>' +
     '<h2>Popular destinations</h2><div class="grid">' + directoryCards('visa',
       ['US', 'CA', 'GB', 'AU', 'NZ', 'SG'].map(code => directory.find(item => item.code === code))) + '</div>';
 }
@@ -108,6 +110,7 @@ function render() {
   if (page.missing) body = '<h1>Page not found</h1>' + button('Go to the homepage', '/');
   else if (page.module) body = page.destination ? destinationPage() : directoryPage();
   else if (page.pathname === '/') body = home();
+  else if (page.pathname === '/visa-finder/') body = finderPage(purpose);
   else if (page.pathname === '/contact/') body = contact();
   else if (page.pathname === '/account/') body = accountPage();
   else if (page.pathname === '/workspace/') body = workspace(role, workspaceState, { countryOptions, purposeOptions });
@@ -117,6 +120,7 @@ function render() {
     ['Visa application guidance', 'Documentation support', 'Travel preparation'].map(name => '<div class="tile"><strong>' + e(name) + '</strong></div>').join('') +
     '</div>' + button('Contact us', '/contact/');
   app.innerHTML = shell(body);
+  if (page.pathname === '/visa-finder/') refreshFinder(purpose);
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
@@ -278,6 +282,10 @@ async function refreshWorkspace() {
 }
 
 app.addEventListener('input', ({ target }) => {
+  if (target.id === 'finder-search' || target.id === 'finder-region') {
+    refreshFinder(purpose);
+    return;
+  }
   if (target.id !== 'search' && target.id !== 'region') return;
   const query = document.querySelector('#search').value.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const region = document.querySelector('#region').value;
@@ -287,6 +295,14 @@ app.addEventListener('input', ({ target }) => {
   document.querySelector('#directory-count').textContent = items.length ? items.length + (items.length === 1 ? ' destination' : ' destinations') : 'No matching destinations.';
 });
 app.addEventListener('change', ({ target }) => {
+  if (target.id === 'finder-region') refreshFinder(purpose);
+  if (target.id === 'finder-purpose') {
+    purpose = target.value;
+    const next = new URL(location.href);
+    next.searchParams.set('purpose', purpose);
+    history.replaceState({}, '', next);
+    refreshFinder(purpose);
+  }
   if (target.id === 'purpose') {
     purpose = target.value;
     const next = new URL(location.href);
