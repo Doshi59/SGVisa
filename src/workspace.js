@@ -1,6 +1,7 @@
 import { result, knowledgeFields } from './client.js';
 import { directory, escape as e, safeSource, moduleNames } from './shared.js';
 
+import { customersFor, customerDirectory, customerPayload } from './customers.js';
 import { loadServices, serviceCatalogue, servicePayload } from './services.js';
 import { checklistPayload } from './case-checklist.js';
 import { applicationPayload } from './applications.js';
@@ -61,7 +62,7 @@ function crm(data, owner, controls) {
         field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) : '') +
       '<div>' + action('Save case') + '</div>' + subStatus() + '</form></article>';
   });
-  return caseWorkspace({ ...data.crm, team: data.team }, data.filters, stages, destination) +
+  return caseWorkspace({ ...data.crm, team: data.team, customers: data.customers }, data.filters, stages, destination) +
     dashboard(data.crm, data.filters) +
     panel('CRM enquiries', manual + enquirySearch(data.filters, enquiryStatuses) + enquiries) + panel('Visa cases', cases);
 }
@@ -135,7 +136,7 @@ export function workspace(role, data, controls) {
   const owner = role === 'super_admin';
   if (owner || role === 'staff') body += crm(data, owner, controls);
   if (owner || role === 'researcher') body += research(data, owner, controls);
-  if (owner) body += serviceCatalogue(data.services, controls) + team(data);
+  if (owner) body += customerDirectory(data.customers, data.filters.customers, workspaceLink) + serviceCatalogue(data.services, controls) + team(data);
   const n = data.page;
   if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="' + workspaceLink({ page: n - 1 }) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="' + workspaceLink({ page: n + 1 }) + '">Next page</a>' : '') + '</nav>';
   return body;
@@ -170,11 +171,13 @@ async function load(db, role, viewer) {
     queries.invitations = tail('staff_invitations');
   }
   const entries = await Promise.all(Object.entries(queries).map(async ([name, query]) => [name, await result(query)]));
-  const services = role === 'super_admin' ? await loadServices(db, true, offset) : null;
-  const more = services?.length > 25 || entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
+  const [services, customers] = role === 'super_admin' ? await Promise.all([
+    loadServices(db, true, offset), customersFor(db, filters.customers, offset),
+  ]) : [];
+  const more = services?.length > 25 || customers?.records.length > 25 || entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
   const data = Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)]));
   if (data.cases) data.crm = await loadCrm(db, filters, data.cases, viewer, role === 'super_admin');
-  return { ready: true, page, more, filters, services: services?.slice(0, 25), ...data };
+  return { ready: true, page, more, filters, services: services?.slice(0, 25), customers, ...data };
 }
 
 async function updateRow(db, table, fields, id) {
@@ -205,6 +208,15 @@ async function submit(db, task, data) {
       if (data.has('assignee')) fields.assigned_to = data.get('assignee') || null;
       return updateRow(db, 'enquiries', fields, id);
     }
+    case 'family-create':
+      return result(db.from('hub_families').insert({ label: data.get('title').trim() }));
+    case 'customer-save': {
+      const fields = customerPayload(data);
+      if (id) return updateRow(db, 'hub_customers', fields, id);
+      return result(db.from('hub_customers').insert(fields));
+    }
+    case 'applicant-set':
+      return result(db.rpc('hub_link_applicant', { p_case: id, p_customer: data.get('customer') || null }));
     case 'service-save': {
       const fields = servicePayload(data);
       if (id) return updateRow(db, 'hub_services', fields, id);

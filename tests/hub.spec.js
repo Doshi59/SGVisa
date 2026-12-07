@@ -52,7 +52,7 @@ async function mockProject(page, role, extra) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
-    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services']
+    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
@@ -163,6 +163,9 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   let manual;
   let application;
   let documentRequirement;
+  let family;
+  let customer;
+  let applicant;
   let filter;
   const email = await mockProject(page, 'super_admin', async (route, path, method) => {
     const url = new URL(route.request().url());
@@ -202,6 +205,27 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
       return reply(application.version);
     }
     if (path === '/rest/v1/hub_application_details') return reply(application ? [application] : []);
+    if (path === '/rest/v1/hub_families') {
+      if (method === 'POST') {
+        family = { id: '10000000-0000-4000-8000-000000000030', ...route.request().postDataJSON() };
+        return route.fulfill({ status: 201, body: '' });
+      }
+      return reply(family ? [family] : []);
+    }
+    if (path === '/rest/v1/hub_customers') {
+      if (method === 'POST') {
+        customer = { id: '10000000-0000-4000-8000-000000000031', ...route.request().postDataJSON() };
+        return route.fulfill({ status: 201, body: '' });
+      }
+      return reply(customer ? [customer] : []);
+    }
+    if (path === '/rest/v1/hub_case_applicants') return reply(applicant ? [{ customer_id: applicant }] : []);
+    if (path === '/rest/v1/rpc/hub_link_applicant') {
+      const { p_case, p_customer } = route.request().postDataJSON();
+      expect(p_case).toBe(caseId);
+      applicant = p_customer;
+      return reply(null);
+    }
     if (path === '/rest/v1/hub_document_checklist') {
       if (method === 'POST') {
         documentRequirement = { ...route.request().postDataJSON(), id: taskId, status: 'pending' };
@@ -232,9 +256,24 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   await page.getByRole('button', { name: 'Log enquiry' }).click();
   await expect(page.getByText('Changes saved.')).toBeVisible();
   expect(manual).toMatchObject({ p_source: 'whatsapp', p_consent: true, p_email: 'offline@example.test' });
+  await page.getByText('Add a family group', { exact: true }).click();
+  await page.getByLabel('Family name or reference').fill('Test household');
+  await page.getByRole('button', { name: 'Save family' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  await page.getByText('Add a customer', { exact: true }).click();
+  await page.getByLabel('Customer full name').fill('Household Applicant');
+  await page.getByRole('combobox', { name: /^Family group/ }).selectOption(family.id);
+  await page.getByLabel('Family relationship').selectOption('primary');
+  await page.getByRole('button', { name: 'Save customer' }).click();
+  await expect(page.getByText('Household Applicant', { exact: true })).toBeVisible();
+  expect(customer.family_id).toBe(family.id);
   await page.getByRole('link', { name: 'Open case workspace' }).click();
   const details = page.locator('#case-workspace');
   await expect(details.getByText(/Case opened · You/)).toBeVisible();
+  await details.getByLabel('Linked customer').selectOption(customer.id);
+  await details.getByRole('button', { name: 'Save applicant link' }).click();
+  await expect(details.locator('p').getByText('Household Applicant', { exact: true })).toBeVisible();
+  expect(applicant).toBe(customer.id);
   await details.getByLabel('Passport country').selectOption('IN');
   await details.getByLabel('Official application reference').fill('TEST-GB-1');
   await details.getByRole('button', { name: 'Save application details' }).click();

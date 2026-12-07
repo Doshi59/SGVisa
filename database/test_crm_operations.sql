@@ -9,6 +9,20 @@ insert into auth.users(id,email,email_confirmed_at) values
 set local role authenticated;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
 select public.hub_claim_access();
+with family as (insert into public.hub_families(label) values ('Test household') returning id)
+select set_config('crmtest.family',(select id::text from family),true);
+with person as (insert into public.hub_customers(full_name,email,family_id,family_role)
+  values ('Test Applicant','crm-visitor@example.test',current_setting('crmtest.family')::uuid,'primary') returning id)
+select set_config('crmtest.customer',(select id::text from person),true);
+
+do $$
+begin
+  begin
+    insert into public.hub_customers(full_name,email) values ('test applicant','CRM-VISITOR@EXAMPLE.TEST');
+    raise exception 'Duplicate customer profile was accepted';
+  exception when unique_violation then null;
+  end;
+end $$;
 insert into public.hub_services(title,included,consulting_fee,active,public_visible) values
  ('CRM test public service','Test',1250,true,true),('CRM test internal service','Test',null,true,false);
 do $$
@@ -31,6 +45,7 @@ select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001'
 update public.enquiries set assigned_to='20000000-0000-4000-8000-000000000002'
   where id in (current_setting('crmtest.lead')::uuid,current_setting('crmtest.manual')::uuid);
 select set_config('crmtest.case',public.hub_open_case(current_setting('crmtest.lead')::uuid)::text,true);
+select public.hub_link_applicant(current_setting('crmtest.case')::uuid,current_setting('crmtest.customer')::uuid);
 
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
 update public.visa_cases set stage='documents' where id=current_setting('crmtest.case')::uuid;
@@ -43,7 +58,10 @@ do $$
 begin
   if not exists(select 1 from public.hub_case_tasks where case_id=current_setting('crmtest.case')::uuid
     and completed_by=auth.uid() and completed_at=now()) then raise exception 'Completion attribution failed'; end if;
-  if (select count(*) from public.hub_case_activity where case_id=current_setting('crmtest.case')::uuid) <> 2
+  if not exists(select 1 from public.hub_customers where id=current_setting('crmtest.customer')::uuid)
+    or exists(select 1 from public.hub_families where id=current_setting('crmtest.family')::uuid)
+    then raise exception 'Applicant contact or family permissions are incorrect'; end if;
+  if (select count(*) from public.hub_case_activity where case_id=current_setting('crmtest.case')::uuid) <> 3
     then raise exception 'Missing case history'; end if;
 
   if public.hub_save_application(current_setting('crmtest.case')::uuid,0,
@@ -113,6 +131,8 @@ begin
       or exists(select 1 from public.hub_case_activity where case_id=current_setting('crmtest.case')::uuid)
     then raise exception 'Case data leaked to an unauthorized role'; end if;
 
+    if exists(select 1 from public.hub_customers where id=current_setting('crmtest.customer')::uuid)
+      then raise exception 'Applicant profile disclosed to the wrong role'; end if;
     if exists(select 1 from public.hub_document_checklist where case_id=current_setting('crmtest.case')::uuid)
       then raise exception 'Checklist metadata leaked to an unauthorized role'; end if;
     if exists(select 1 from public.hub_application_details where case_id=current_setting('crmtest.case')::uuid)
@@ -151,6 +171,7 @@ begin
   if has_table_privilege(current_user,'public.hub_case_tasks','select')
     or has_table_privilege(current_user,'public.hub_case_notes','select')
     or has_table_privilege(current_user,'public.hub_case_activity','select')
+    or has_table_privilege(current_user,'public.hub_customers','select')
     or has_table_privilege(current_user,'public.hub_document_checklist','select')
     or has_table_privilege(current_user,'public.hub_application_details','select')
     or has_function_privilege(current_user,'public.hub_save_application(uuid,integer,jsonb)','execute')

@@ -1,5 +1,6 @@
 import { result } from './client.js';
 import { escape as e } from './shared.js';
+import { applicantFor, applicantPanel } from './customers.js';
 import { documentChecklist } from './case-checklist.js';
 import { applicationFields } from './applications.js';
 
@@ -27,10 +28,11 @@ const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export function crmFilters() {
   const params = new URL(location.href).searchParams;
   const search = (params.get('search') || '').replace(/[^\p{L}\p{N}\p{M}@.+ -]/gu, ' ').trim().slice(0, 120);
+  const customers = (params.get('customers') || '').replace(/[^\p{L}\p{N}\p{M}@.+ -]/gu, ' ').trim().slice(0, 120);
   const status = params.get('status') || '';
   const caseId = params.get('case') || '';
   const period = Object.hasOwn(periods, params.get('period')) ? params.get('period') : 'monthly';
-  return { search, status, caseId: uuidPattern.test(caseId) ? caseId : '', period,
+  return { search, customers, status, caseId: uuidPattern.test(caseId) ? caseId : '', period,
     from: params.get('from') || '', to: params.get('to') || '' };
 }
 
@@ -117,10 +119,12 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
   const applicationQuery = selected ? db.from('hub_application_details').select('*').eq('case_id', selected.id).maybeSingle() : null;
   const checklistQuery = selected ? db.from('hub_document_checklist').select('id,title,requirement,source_url,source_checked_on,source_version,status')
     .eq('case_id', selected.id).order('title').order('id').limit(100) : null;
-  const [[tasks, notes, history], metrics, application, checklist] = await Promise.all([details, reports, applicationQuery, checklistQuery]);
+  const applicant = selected ? applicantFor(db, selected.id) : undefined;
+  const [[tasks, notes, history], metrics, application, checklist, linkedApplicant] =
+    await Promise.all([details, reports, applicationQuery, checklistQuery, applicant]);
   if (checklist?.error && !missingSchema.has(checklist.error.code)) throw new Error(checklist.error.message);
   if (application?.error && !missingSchema.has(application.error.code)) throw new Error(application.error.message);
-  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, openTasks: response.count };
+  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, applicant: linkedApplicant, openTasks: response.count };
 }
 
 async function count(db, table, column, interval, assignee, refine = query => query) {
@@ -175,6 +179,7 @@ export function caseWorkspace(data, filters, stages, destination) {
     e(destination(lead?.country_code)) + ' · ' + e(lead?.purpose || 'Purpose unavailable') + ' · ' + e(stages[row.stage]) +
     '</p><p class="muted">Case reference ' + e(row.id) + '</p>' + (data.pendingMigration ?
       '<p>The CRM database update is required to record follow-ups and notes.</p>' :
+      applicantPanel(data, row.id) +
       (data.application && !data.application.error ? caseForm('application-save', row.id,
         applicationFields(data.application.data), 'Save application details') : '') +
       (data.checklist && !data.checklist.error ? documentChecklist(data.checklist.data, caseForm, row.id) : '') +
@@ -195,6 +200,7 @@ export function caseWorkspace(data, filters, stages, destination) {
         e(event.action === 'opened' ? 'Case opened' : event.action === 'assignment' ? 'Assignment updated' :
           event.action === 'application' ? 'Application details updated' :
           event.action === 'checklist' ? 'Document checklist updated' :
+          event.action === 'applicant' ? 'Applicant link updated' :
           stages[event.from_stage] + ' → ' + stages[event.to_stage]) + ' · ' + e(actor(event.actor_id, data)) +
         ' · ' + e(dateLabel(event.created_at)) + '</li>').join('') + '</ul>' : '<p>No activity recorded yet.</p>'));
   return '<section class="panel" id="case-workspace"><h2>Case workspace</h2><a href="' +
