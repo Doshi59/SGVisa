@@ -119,3 +119,31 @@ test('owner can submit a research snapshot for human review', async ({ page }) =
   expect((await sent).postDataJSON()).toEqual({ batch });
   await expect(page.getByText('Changes saved.')).toBeVisible();
 });
+
+test('visa finder filters destinations and preserves purpose across both guide links', async ({ page }) => {
+  await page.goto('/visa-finder/');
+  await expect(page.getByRole('heading', { name: 'Find visa and travel guidance' })).toBeVisible();
+  await expect(page.locator('#finder-count')).toHaveText('249 destinations');
+  await page.getByLabel('Region').selectOption('Europe');
+  await page.getByRole('searchbox', { name: 'Search destination' }).fill('aland');
+  await expect(page.locator('#finder-count')).toHaveText('1 destination');
+  const card = page.locator('#finder-results').locator('article');
+  await expect(card).toContainText('Åland Islands');
+  await page.getByLabel('Purpose of travel').selectOption('Business');
+  await expect(card.getByRole('link', { name: 'Visa guidance' }))
+    .toHaveAttribute('href', '/visa-guide/ax/?purpose=Business');
+  await expect(card.getByRole('link', { name: 'Travel checklist' }))
+    .toHaveAttribute('href', '/travel-essentials/ax/?purpose=Business');
+  await page.reload();
+  await expect(page.getByLabel('Purpose of travel')).toHaveValue('Business');
+  await page.getByRole('searchbox', { name: 'Search destination' }).fill('does not exist');
+  await expect(page.locator('#finder-count')).toContainText('No matching destinations');
+  await expect(page.locator('#finder-results article')).toHaveCount(0);
+});
+
+test('visa finder fits a small mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/visa-finder/');
+  await expect(page.getByRole('heading', { name: 'Find visa and travel guidance' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});

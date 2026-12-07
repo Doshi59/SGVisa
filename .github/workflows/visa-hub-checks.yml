@@ -1,0 +1,28 @@
+name: SG Visa Hub checks
+
+on:
+  pull_request:
+    branches:
+      - development/visa-travel-hub
+  push:
+    branches:
+      - development/visa-travel-hub
+
+jobs:
+  build-and-browser-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://jvbjfodfqtyubnuocbsd.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-test-publishable-key-not-a-secret
+      VITE_SITE_URL: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
