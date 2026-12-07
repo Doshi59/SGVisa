@@ -9,9 +9,11 @@ Shiksha Guide’s visa and travel preparation hub for Indian passport holders. T
 3. Run `npm run dev` for local development, or `npm run build` and `npm run preview` to exercise the build.
 4. Leave `VITE_SITE_URL` blank for development previews. Set it to the final HTTPS origin when the owner prepares a production build. The sitemap contains the public top-level routes. Private pages and destination pages with limited indexable content carry noindex metadata.
 
+The build copies the approved Lovable public site from `approved-site/`. The Visa Finder, account, enquiry form, owner workspace, and live service catalogue are additive routes. `npm run build` prepares both parts for a single static host.
+
 ## Supabase
 
-Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, `research_editorial_timezone.sql`, `bulk_research_review.sql`, `crm_operations.sql`, `crm_applications.sql`, `crm_document_checklists.sql`, `crm_services.sql`, then `crm_customers.sql`. Check migration history first on an existing database.
+Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, `research_editorial_timezone.sql`, `bulk_research_review.sql`, `crm_operations.sql`, `crm_applications.sql`, `crm_document_checklists.sql`, `crm_services.sql`, `crm_customers.sql`, `crm_case_files.sql`, `crm_scheduling.sql`, `crm_billing.sql`, `crm_workflow_templates.sql`, `crm_staff_operations.sql`, then `crm_owner_report.sql`. Check migration history first on an existing database.
 
 ### Email delivery and team access
 
@@ -28,6 +30,8 @@ On an existing database, apply the pending CRM migration before enabling the exp
 The service catalogue starts empty. Only the owner can add it to the Services page item by item, by marking each service active and public. Consulting, government and third-party charges have separate fields.
 
 Notes and tasks are available to the current assigned staff member and the verified owner. They are kept out of the visitor account.
+
+The staging-only CRM checks in `database/test_staging_additions.sql` use the already-confirmed staging owner and roll back their synthetic records. The private file bucket, appointments, contact logs, internal invoicing, workflow templates, and staff records are available on staging.
 
 ### Research
 

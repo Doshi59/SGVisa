@@ -1,11 +1,16 @@
 import { result, knowledgeFields } from './client.js';
 import { directory, escape as e, safeSource, moduleNames } from './shared.js';
 
+import { loadStaffRecords, staffOperations, staffRecordPayload } from './staff-operations.js';
+import { templatesPanel, workflowPayload } from './case-workflow.js';
+import { quotePayload, receiptPayload } from './case-billing.js';
+import { appointmentTimes, contactPayload } from './case-schedule.js';
+import { uploadCaseFile, deleteCaseFile } from './case-files.js';
 import { customersFor, customerDirectory, customerPayload } from './customers.js';
 import { loadServices, serviceCatalogue, servicePayload } from './services.js';
 import { checklistPayload } from './case-checklist.js';
 import { applicationPayload } from './applications.js';
-import { crmFilters, workspaceLink, loadCrm, enquirySearch, dashboard, caseWorkspace } from './crm.js';
+import { caseForm, crmFilters, workspaceLink, loadCrm, enquirySearch, dashboard, caseWorkspace } from './crm.js';
 
 const enquiryStatuses = { new: 'New', contacted: 'Contacted', converted: 'Converted', closed: 'Closed' };
 const enquirySources = { phone: 'Phone', whatsapp: 'WhatsApp', email: 'Email', referral: 'Referral', walk_in: 'Walk-in', other: 'Other' };
@@ -62,7 +67,7 @@ function crm(data, owner, controls) {
         field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) : '') +
       '<div>' + action('Save case') + '</div>' + subStatus() + '</form></article>';
   });
-  return caseWorkspace({ ...data.crm, team: data.team, customers: data.customers }, data.filters, stages, destination) +
+  return caseWorkspace({ ...data.crm, team: data.team, customers: data.customers, owner }, data.filters, stages, destination) +
     dashboard(data.crm, data.filters) +
     panel('CRM enquiries', manual + enquirySearch(data.filters, enquiryStatuses) + enquiries) + panel('Visa cases', cases);
 }
@@ -136,7 +141,7 @@ export function workspace(role, data, controls) {
   const owner = role === 'super_admin';
   if (owner || role === 'staff') body += crm(data, owner, controls);
   if (owner || role === 'researcher') body += research(data, owner, controls);
-  if (owner) body += customerDirectory(data.customers, data.filters.customers, workspaceLink) + serviceCatalogue(data.services, controls) + team(data);
+  if (owner) body += templatesPanel(data.crm?.workflow, caseForm) + customerDirectory(data.customers, data.filters.customers, workspaceLink) + serviceCatalogue(data.services, controls) + team(data) + staffOperations(data.staffRecords, data.team, caseForm);
   const n = data.page;
   if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="' + workspaceLink({ page: n - 1 }) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="' + workspaceLink({ page: n + 1 }) + '">Next page</a>' : '') + '</nav>';
   return body;
@@ -171,13 +176,13 @@ async function load(db, role, viewer) {
     queries.invitations = tail('staff_invitations');
   }
   const entries = await Promise.all(Object.entries(queries).map(async ([name, query]) => [name, await result(query)]));
-  const [services, customers] = role === 'super_admin' ? await Promise.all([
-    loadServices(db, true, offset), customersFor(db, filters.customers, offset),
+  const [services, customers, staffRecords] = role === 'super_admin' ? await Promise.all([
+    loadServices(db, true, offset), customersFor(db, filters.customers, offset), loadStaffRecords(db, page),
   ]) : [];
-  const more = services?.length > 25 || customers?.records.length > 25 || entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
+  const more = staffRecords?.length > 25 || services?.length > 25 || customers?.records.length > 25 || entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
   const data = Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)]));
   if (data.cases) data.crm = await loadCrm(db, filters, data.cases, viewer, role === 'super_admin');
-  return { ready: true, page, more, filters, services: services?.slice(0, 25), customers, ...data };
+  return { ready: true, page, more, filters, services: services?.slice(0, 25), customers, staffRecords, ...data };
 }
 
 async function updateRow(db, table, fields, id) {
@@ -208,6 +213,36 @@ async function submit(db, task, data) {
       if (data.has('assignee')) fields.assigned_to = data.get('assignee') || null;
       return updateRow(db, 'enquiries', fields, id);
     }
+    case 'hr-create':
+      return result(db.from('hub_staff_records').insert(staffRecordPayload(data)));
+    case 'hr-status':
+      return updateRow(db, 'hub_staff_records', { status: data.get('status') }, id);
+    case 'workflow-create':
+      return result(db.from('hub_workflow_templates').insert(workflowPayload(data)));
+    case 'workflow-archive':
+      return updateRow(db, 'hub_workflow_templates', { active: data.get('active') === 'true' }, id);
+    case 'workflow-apply':
+      return result(db.rpc('hub_apply_case_workflow', { p_case: data.get('case'), p_template: data.get('template') }));
+    case 'workflow-step':
+      return updateRow(db, 'hub_case_workflow_steps', { status: data.get('status') }, id);
+    case 'quote-create':
+      return result(db.from('hub_case_quotes').insert(quotePayload(data)));
+    case 'invoice-create':
+      if (!data.has('accepted')) throw new Error('Record customer approval before creating the invoice.');
+      return result(db.rpc('hub_issue_case_invoice', { p_quote: id }));
+    case 'receipt-create':
+      return result(db.rpc('hub_record_case_receipt', receiptPayload(data)));
+    case 'appointment-create':
+      return result(db.from('hub_case_appointments').insert({ case_id: data.get('case'), kind: data.get('kind'),
+        source: data.get('source'), ...appointmentTimes(data) }));
+    case 'appointment-update':
+      return updateRow(db, 'hub_case_appointments', { ...appointmentTimes(data), state: data.get('state') }, id);
+    case 'contact-log':
+      return result(db.from('hub_case_contact_log').insert(contactPayload(data)));
+    case 'file-upload':
+      return uploadCaseFile(db, data);
+    case 'file-delete':
+      return deleteCaseFile(db, data);
     case 'family-create':
       return result(db.from('hub_families').insert({ label: data.get('title').trim() }));
     case 'customer-save': {

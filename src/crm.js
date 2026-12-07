@@ -1,5 +1,9 @@
 import { result } from './client.js';
 import { escape as e } from './shared.js';
+import { caseWorkflow, loadWorkflow } from './case-workflow.js';
+import { billingPanel, loadBilling } from './case-billing.js';
+import { loadSchedule, schedulePanel } from './case-schedule.js';
+import { caseFiles, loadCaseFiles } from './case-files.js';
 import { applicantFor, applicantPanel } from './customers.js';
 import { documentChecklist } from './case-checklist.js';
 import { applicationFields } from './applications.js';
@@ -110,6 +114,7 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
     result(db.from('hub_case_activity').select('id,action,from_stage,to_stage,actor_id,created_at').eq('case_id', selected.id)
       .order('created_at', { ascending: false }).order('id').limit(30)),
   ]) : Promise.resolve([[], [], []]);
+  const overview = owner && interval ? loadOverview(db, interval) : null;
   const reports = interval ? Promise.all([
     count(db, 'enquiries', 'created_at', interval, owner ? null : viewer),
     count(db, 'visa_cases', 'created_at', interval, owner ? null : viewer),
@@ -120,11 +125,36 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
   const checklistQuery = selected ? db.from('hub_document_checklist').select('id,title,requirement,source_url,source_checked_on,source_version,status')
     .eq('case_id', selected.id).order('title').order('id').limit(100) : null;
   const applicant = selected ? applicantFor(db, selected.id) : undefined;
-  const [[tasks, notes, history], metrics, application, checklist, linkedApplicant] =
-    await Promise.all([details, reports, applicationQuery, checklistQuery, applicant]);
+  const workflow = loadWorkflow(db, selected, owner);
+  const billing = selected && owner ? loadBilling(db, selected.id) : null;
+  const schedule = selected ? loadSchedule(db, selected.id) : null;
+  const uploads = selected ? loadCaseFiles(db, selected.id).catch(() => null) : null;
+  const [[tasks, notes, history], metrics, application, checklist, linkedApplicant, files, caseSchedule, caseBilling, caseWorkflowData, ownerReport] =
+    await Promise.all([details, reports, applicationQuery, checklistQuery, applicant, uploads, schedule, billing, workflow, overview]);
   if (checklist?.error && !missingSchema.has(checklist.error.code)) throw new Error(checklist.error.message);
   if (application?.error && !missingSchema.has(application.error.code)) throw new Error(application.error.message);
-  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, applicant: linkedApplicant, openTasks: response.count };
+  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, applicant: linkedApplicant, files, schedule: caseSchedule, billing: caseBilling, workflow: caseWorkflowData, ownerReport, openTasks: response.count };
+}
+
+async function loadOverview(db, interval) {
+  const {data,error} = await db.rpc('hub_owner_operations_report', { p_from: interval.from, p_until: interval.until });
+  if (error && ['42883','PGRST202'].includes(error.code)) return null;
+  if (error) throw new Error(error.message);
+  return data && !Array.isArray(data) && data.cases ? data : null;
+}
+
+function ownerOverview(data) {
+  if (!data) return '';
+  const money = paise => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(paise/100);
+  const stages = { assessment:'Assessment',documents:'Documents',submitted:'Submitted',decision:'Decision',closed:'Closed' };
+  const current = Object.entries(stages).map(([code,label]) => [label,data.cases[code] || 0]);
+  const metrics = [['Appointments in the next 7 days',data.upcoming],['Overdue follow-ups',data.overdue],
+    ['Research drafts awaiting review',data.review],['Outstanding billing',money(data.outstanding)],
+    ['Net receipts in selected period',money(data.received)]];
+  return '<h3>Current case pipeline</h3><dl class="crm-metrics">' + current.map(([label,value]) =>
+    '<div><dt>' + e(label) + '</dt><dd>' + e(value) + '</dd></div>').join('') + '</dl>' +
+    '<h3>Owner operations</h3><dl class="crm-metrics">' + metrics.map(([label,value]) =>
+      '<div><dt>' + e(label) + '</dt><dd>' + e(value) + '</dd></div>').join('') + '</dl>';
 }
 
 async function count(db, table, column, interval, assignee, refine = query => query) {
@@ -159,14 +189,14 @@ export function dashboard(data, filters) {
     e(validDay(filters.to) ? filters.to : '') + '"></label><button type="submit">Show report</button></form>' +
     (metrics ? '<dl class="crm-metrics">' + metrics.map((total, i) => '<div><dt>' + labels[i] + '</dt><dd>' +
       total + '</dd></div>').join('') + '</dl>' : '<p>Enter a valid custom date range.</p>') +
-    '</section><section class="panel"><h2>Open follow-ups</h2><p>' + (openTasks ?? 0) + ' open' +
+    ownerOverview(data.ownerReport) + '</section><section class="panel"><h2>Open follow-ups</h2><p>' + (openTasks ?? 0) + ' open' +
     (queues.length < openTasks ? ' · Showing the next ' + queues.length + ' by due date' : '') + '</p>' +
     (queues.length ? '<ul>' + queues.map(task => '<li><a href="' + workspaceLink({ case: task.case_id }) + '#case-workspace">' +
       e(task.title) + '</a> · ' + e(calendarDay(task.due_on)) + (task.due_on < today ? ' · Overdue' : '') + '</li>').join('') + '</ul>' :
       '<p>No open follow-ups.</p>') + '</section>';
 }
 
-const caseForm = (task, caseId, fields, button) => '<form class="stack" data-task-form="' + task +
+export const caseForm = (task, caseId, fields, button) => '<form class="stack" data-task-form="' + task +
   '"><input type="hidden" name="case" value="' + e(caseId) + '">' + fields + '<div><button class="primary" type="submit">' +
   button + '</button></div><p class="status" role="status"></p></form>';
 
@@ -183,6 +213,10 @@ export function caseWorkspace(data, filters, stages, destination) {
       (data.application && !data.application.error ? caseForm('application-save', row.id,
         applicationFields(data.application.data), 'Save application details') : '') +
       (data.checklist && !data.checklist.error ? documentChecklist(data.checklist.data, caseForm, row.id) : '') +
+      caseFiles(data.files, caseForm, row.id, data.owner) +
+      schedulePanel(data.schedule, caseForm, row.id) +
+      caseWorkflow(data.workflow, caseForm, row.id) +
+      billingPanel(data.billing, caseForm, row.id) +
       '<h3>Follow-up tasks</h3>' + caseForm('task-create', row.id,
         '<label class="field">Task<input name="title" maxlength="160" required></label>' +
         '<label class="field">Due date<input name="due" type="date" required></label>', 'Add task') +

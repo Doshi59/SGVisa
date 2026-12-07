@@ -1,8 +1,9 @@
 import './style.css';
 import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
-import { directory, purposes, nav, pathFor, pageFor, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
+import { directory, purposes, pathFor, pageFor, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
+import { downloadCaseFile } from './case-files.js';
 import { loadServices, serviceCards } from './services.js';
 
 const app = document.querySelector('#app');
@@ -33,14 +34,15 @@ const button = (text, href, style = '') => '<a class="button ' + style + '" href
 const purposeOptions = value => purposes.map(item => '<option' + (item === value ? ' selected' : '') + '>' + e(item) + '</option>').join('');
 const countryOptions = () => directory.map(({ code, name }) => '<option value="' + code + '">' + e(name) + '</option>').join('');
 const boardLink = () => role !== 'visitor' ? '<a href="/workspace/">Team workspace</a>' : '';
+const toolLinks = [['About Us', '/about.html'], ['Services', '/services.html'], ['Visa Finder', '/visa-finder/'], ['Guides & FAQs', '/guides.html']];
 const shell = body => '<a class="skip" href="#main">Skip to content</a><header><div class="wrap header-inner">' +
-  '<a class="brand" href="/"><img src="/sg-logo.png" width="38" height="38" alt=""><span><strong>Shiksha Guide</strong>Global Visa &amp; Travel Hub</span></a>' +
+  '<a class="brand" href="/"><img src="/assets/sg-logo.png" width="247" height="67" alt="Shiksha Guide — Your Compass to Success"></a>' +
   '<div class="row"><a href="/account/">' + (account ? 'Your account' : 'Sign in') + '</a>' + boardLink() +
   '<button type="button" data-theme aria-label="Toggle light and dark mode">◐</button></div><nav aria-label="Main">' +
-  nav.map(([name, href]) => '<a href="' + href + '"' +
+  toolLinks.map(([name, href]) => '<a href="' + href + '"' +
     ((href === page.pathname || (page.module && href === pathFor(page.module))) ? ' aria-current="page"' : '') +
     '>' + e(name) + '</a>').join('') + '</nav></div></header><main class="wrap" id="main">' + body +
-  '</main><footer><div class="wrap"><p>Shiksha Guide · Surat, Gujarat</p><p>Confirm current visa and travel rules with the relevant authority.</p></div></footer>';
+  '</main><footer><div class="wrap"><p><a href="/contact.html">Contact Shiksha Guide</a> · Surat, Gujarat</p><p>Confirm current visa and travel rules with the relevant authority.</p></div></footer>';
 
 function directoryCards(module, items) {
   return items.map(({ code, name, region }) => '<a class="tile" href="' + pathFor(module, code) +
@@ -86,7 +88,7 @@ function accountPage() {
   return '<h1>' + (invite ? 'Accept your team invitation' : 'Sign in') + '</h1><p>' +
     (invite ? 'Use the email address listed on your invitation.' : 'Sign in by email to save checklists and track your cases.') +
     '</p><form class="stack panel" id="otp-start"><label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="' +
-    e(sentTo) + '"></label><div><button class="primary">Send sign-in email</button></div></form>' +
+    e(sentTo) + '"></label><div class="row"><button class="primary">Send sign-in email</button><button type="button" data-existing-code>I already have a code</button></div></form>' +
     (sentTo ? '<form class="stack panel" id="otp-confirm"><p>Check your email for a code or sign-in link.</p>' +
     '<label class="field">Email code<input name="code" inputmode="numeric" pattern="[0-9]{6,10}" autocomplete="one-time-code" required></label>' +
     '<div><button class="primary">Verify code</button></div></form>' : '') +
@@ -97,7 +99,7 @@ function contact() {
   return '<h1>Contact Us</h1><p>Email <a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a> or visit the ' +
     '<a href="https://www.shikshaguide.in/">official Shiksha Guide website</a>.</p>' +
     '<section class="panel"><h2>Send an enquiry</h2>' + (!account
-      ? '<p>Sign in to send an enquiry using your verified email.</p>' + button('Sign in', '/account/?next=%2Fcontact%2F')
+      ? '<p>Sign in to send an enquiry using your verified email.</p>' + button('Sign in', '/account/?next=%2Fenquire%2F')
       : '<form class="stack" id="enquiry"><label class="field">Your name<input name="name" autocomplete="name" maxlength="150" required></label>' +
         '<label class="field">Destination<select name="country"><option value="">Undecided</option>' + countryOptions() + '</select></label>' +
         '<label class="field">Purpose<select name="purpose"><option value="">Undecided</option>' + purposeOptions('') + '</select></label>' +
@@ -113,17 +115,15 @@ function render() {
   else if (page.module) body = page.destination ? destinationPage() : directoryPage();
   else if (page.pathname === '/') body = home();
   else if (page.pathname === '/visa-finder/') body = finderPage(purpose);
-  else if (page.pathname === '/contact/') body = contact();
+  else if (['/contact/', '/enquire/'].includes(page.pathname)) body = contact();
   else if (page.pathname === '/account/') body = accountPage();
   else if (page.pathname === '/workspace/') body = workspace(role, workspaceState, { countryOptions, purposeOptions });
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
   else if (page.pathname === '/about/') body = '<h1>About Shiksha Guide</h1><p>Shiksha Guide was founded by Chirag Doshi in Surat, Gujarat. The Global Visa &amp; Travel Hub helps Indian passport holders research destinations and prepare for international travel.</p>' + button('Explore visa guidance', '/visa-guide/');
-  else body = '<h1>Services</h1><div id="services-catalogue" aria-live="polite"><div class="grid">' +
-    ['Visa application guidance', 'Documentation support', 'Travel preparation'].map(name => '<div class="tile"><strong>' + e(name) + '</strong></div>').join('') +
-    '</div></div>' + button('Contact us', '/contact/');
+  else body = '<h1>Service catalogue</h1><div id="services-catalogue" aria-live="polite"><p>Check with Shiksha Guide for current availability.</p></div>' + button('Contact us', '/contact.html');
   app.innerHTML = shell(body);
   if (page.pathname === '/visa-finder/') refreshFinder(purpose);
-  if (page.pathname === '/services/') refreshServices();
+  if (page.pathname === '/service-catalogue/') refreshServices();
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
@@ -279,7 +279,7 @@ async function userChanged(session) {
     }
   }
   const next = params.get('next');
-  if (account && !invite && next && /^\/(contact|travel-essentials)(\/[a-z]{2})?\/(?:\?.*)?$/.test(next)) {
+  if (account && !invite && next && /^\/(contact|enquire|travel-essentials)(\/[a-z]{2})?\/(?:\?.*)?$/.test(next)) {
     location.replace(next);
     return;
   }
@@ -340,6 +340,25 @@ app.addEventListener('click', async ({ target }) => {
   if (target.closest('[data-signout]') && db) {
     try { await result(db.auth.signOut({ scope: 'local' })); }
     catch { app.querySelector('.status').textContent = 'Could not sign out. Please try again.'; }
+  }
+  const existingCode = target.closest('[data-existing-code]');
+  if (existingCode) {
+    const email = existingCode.form.elements.email;
+    if (!email.reportValidity()) return;
+    sentTo = email.value.trim().toLowerCase();
+    render();
+    document.querySelector('[name=code]')?.focus();
+  }
+  const download = target.closest('[data-case-file]');
+  if (download && db && !download.disabled) {
+    download.disabled = true;
+    const status = download.closest('li').querySelector('p.status:last-child');
+    try {
+      if (status) status.textContent = '';
+      await downloadCaseFile(db, download);
+    } catch {
+      if (status) status.textContent = 'Unable to download this case file.';
+    } finally { download.disabled = false; }
   }
   const copy = target.closest('[data-copy]');
   if (copy) {

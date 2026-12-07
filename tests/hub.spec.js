@@ -52,7 +52,7 @@ async function mockProject(page, role, extra) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
-    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant']
+    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
@@ -93,7 +93,7 @@ test('visitor can complete the OTP screen, save to their account and submit an e
   await expect(page.getByText('Saved to your account.')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'Passport', exact: true })).toBeChecked();
-  await page.goto('/contact/');
+  await page.goto('/enquire/');
   await page.getByLabel('Your name').fill('Test Visitor');
   await page.getByLabel('I agree that Shiksha Guide').check();
   await page.getByRole('button', { name: 'Send enquiry' }).click();
@@ -330,7 +330,7 @@ test('owner controls which service entries appear on the public Services page', 
   await catalogue.getByLabel('Third-party charges').fill('Confirm with the provider.');
   await catalogue.getByRole('button', { name: 'Save service' }).click();
   await expect(catalogue.getByText('Visa consultation · Inactive')).toBeVisible();
-  await page.goto('/services/');
+  await page.goto('/service-catalogue/');
   await expect(page.getByText('Contact Shiksha Guide to check which services are available')).toBeVisible();
   await page.goto('/workspace/');
   await catalogue.getByText('Visa consultation · Inactive').click();
@@ -339,8 +339,104 @@ test('owner controls which service entries appear on the public Services page', 
   await edit.getByLabel('Show service on the public website').check();
   await edit.getByRole('button', { name: 'Save service' }).click();
   await expect(catalogue.getByText('Visa consultation · Public')).toBeVisible();
-  await page.goto('/services/');
+  await page.goto('/service-catalogue/');
   await expect(page.getByRole('heading', { name: 'Visa consultation' })).toBeVisible();
   await expect(page.getByText('Pay the authority directly.')).toBeVisible();
   await expect(page.getByText('Confirm with the provider.')).toBeVisible();
+});
+
+
+test('owner can use an existing code without requesting another email', async ({ page }) => {
+  const email = await mockProject(page, 'super_admin');
+  let sends = 0;
+  page.on('request', request => { if (request.url().endsWith('/auth/v1/otp')) sends++; });
+  await page.goto('/account/');
+  await page.getByLabel('Email address').fill(email);
+  await page.getByRole('button', { name: 'I already have a code' }).click();
+  await page.getByLabel('Email code').fill('123456');
+  await page.getByRole('button', { name: 'Verify code' }).click();
+  await expect(page.getByText('Signed in as ' + email + '.')).toBeVisible();
+  expect(sends).toBe(0);
+});
+
+test('case workspace records a private file, an appointment, and approved billing', async ({ page }) => {
+  const caseId = '10000000-0000-4000-8000-000000000701';
+  const itemId = '10000000-0000-4000-8000-000000000702';
+  const invoiceId = '10000000-0000-4000-8000-000000000703';
+  const created = '2026-12-03T00:00:00Z';
+  let files = [];
+  const appointments = [];
+  const quotes = [];
+  const email = await mockProject(page, 'super_admin', async (route, path, method) => {
+    const json = value => route.fulfill({ json: value });
+    if (path === '/rest/v1/visa_cases') return json([{ id: caseId, stage: 'assessment', created_at: created }]);
+    if (path === '/rest/v1/hub_case_appointments' && method === 'POST') {
+      appointments.push({ ...route.request().postDataJSON(), id: itemId, state: 'scheduled' });
+      return route.fulfill({ status: 201, body: '' });
+    }
+    if (path === '/rest/v1/hub_case_appointments') return json(appointments);
+    if (path === '/rest/v1/hub_case_quotes' && method === 'POST') {
+      quotes.push({ ...route.request().postDataJSON(), id: itemId, state: 'draft', hub_case_invoices: [] });
+      return route.fulfill({ status: 201, body: '' });
+    }
+    if (path === '/rest/v1/hub_case_quotes') return json(quotes);
+    if (path === '/rest/v1/rpc/hub_issue_case_invoice') {
+      expect(route.request().postDataJSON()).toEqual({ p_quote: itemId });
+      quotes[0].hub_case_invoices = [{ id: invoiceId, invoice_number: 1, total: 15000, hub_invoice_receipts: [] }];
+      return json(invoiceId);
+    }
+    if (method === 'HEAD') return route.fulfill({ status: 200, headers: { 'Content-Range': '*/0' } });
+    return json([]);
+  });
+  await page.route('https://jvbjfodfqtyubnuocbsd.supabase.co/storage/v1/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    const method = route.request().method();
+    if (path.endsWith('/list/visa-case-files')) return route.fulfill({ json: files });
+    if (method === 'POST') {
+      const name = path.split('/').at(-1);
+      expect(name).toMatch(/_Test-document\.pdf$/);
+      files = [{ id: itemId, name, created_at: created }];
+      return route.fulfill({ json: { Key: 'visa-case-files/' + caseId + '/' + name } });
+    }
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await signIn(page, email);
+  await page.goto('/workspace/?case=' + caseId);
+  const panel = page.locator('#case-workspace');
+  await panel.getByLabel('Document label').fill('Test document');
+  await panel.getByLabel('Document file').setInputFiles({ name:'test.pdf', mimeType:'application/pdf', buffer:Buffer.from('%PDF-staging-test') });
+  await panel.getByRole('button', { name: 'Upload private file' }).click();
+  await expect(panel.getByText('Test-document.pdf')).toBeVisible();
+  await panel.getByText('Schedule an appointment', { exact:true }).click();
+  await panel.getByLabel('Start (IST)').fill('2026-12-12T10:00');
+  await panel.getByLabel('End (IST)').fill('2026-12-12T10:30');
+  await panel.getByRole('button', { name: 'Add appointment' }).click();
+  await expect(panel.getByRole('link', { name: 'Open in Google Calendar' })).toHaveAttribute('href', /20261212T043000Z/);
+  await panel.getByText('Add a quotation', { exact:true }).click();
+  await panel.getByLabel('Quotation title').fill('Test quote');
+  await panel.getByLabel('Consultancy fees (INR)').fill('100');
+  await panel.getByLabel('Government fees (INR)').fill('50');
+  await panel.getByRole('button', { name: 'Save quote' }).click();
+  await expect(panel.getByText('Test quote')).toBeVisible();
+  await panel.getByLabel('Record customer approval').check();
+  await panel.getByRole('button', { name: 'Create internal invoice' }).click();
+  await expect(panel.getByRole('heading', { name: 'Internal invoice 1' })).toBeVisible();
+  await expect(panel.getByText(/Outstanding.*150/)).toBeVisible();
+});
+
+test('approved Lovable pages retain their content, artwork and original navigation', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading',{level:1})).toContainText('Your application.');
+  await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','assets/sg-logo.png');
+  await expect(page.locator('header nav a')).toHaveCount(5);
+  await expect(page.locator('canvas[data-engine]')).toBeVisible();
+  await expect(page.getByRole('link',{name:'Client account',exact:true})).toHaveAttribute('href','/account/');
+  await page.goto('/about/');
+  await expect(page.getByRole('heading',{level:1})).toContainText('Your journey deserves');
+  await page.goto('/services/');
+  await expect(page.locator('main')).toContainText(/Student|Visitor|Business/);
+  await expect(page.getByRole('link',{name:'Available services and fees',exact:true})).toHaveAttribute('href','/service-catalogue/');
+  await page.goto('/visa-finder/');
+  await page.getByRole('searchbox',{name:'Search destination'}).fill('Singapore');
+  await expect(page.locator('#finder-results img')).toHaveAttribute('src','/assets/sg.svg');
 });

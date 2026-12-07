@@ -2,14 +2,22 @@ import { directory, purposes, pathFor, escape as e } from './shared.js';
 
 const regionNames = [...new Set(directory.map(item => item.region))].sort();
 const normalize = text => String(text).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('en');
+const approvedFlags = new Set(["AR","AU","AZ","BB","BH","BR","BT","CN","DE","EG","ES","FJ","GE","ID","IE","JM","JO","JP","KE","KH","KR","KW","LA","LK","MA","MM","MN","MT","MU","MV","MX","MY","NP","NZ","OM","PH","QA","RS","RU","SA","SC","SG","TH","TR","TZ","VN","ZA"]);
 const flag = code => /^[A-Z]{2}$/.test(code)
   ? String.fromCodePoint(...[...code].map(letter => letter.charCodeAt(0) - 65 + 0x1f1e6))
   : '';
 
+function flagMarkup(code) {
+  if (approvedFlags.has(code)) {
+    return '<img class="finder-flag-image" src="/assets/' + code.toLowerCase() + '.svg" width="44" height="30" alt="" loading="lazy">';
+  }
+  return '<span class="finder-flag" aria-hidden="true">' + flag(code) + '</span>';
+}
+
 function cards(items, purpose) {
   return items.map(({ name, code, region }) =>
     '<article class="tile finder-card">' +
-    '<div class="finder-card-heading"><span class="finder-flag" aria-hidden="true">' + flag(code) + '</span>' +
+    '<div class="finder-card-heading">' + flagMarkup(code) +
     '<div><strong>' + e(name) + '</strong><small>' + e(region) + '</small></div></div>' +
     '<div class="finder-actions">' +
     '<a class="button" href="' + e(pathFor('visa', code) + '?purpose=' + encodeURIComponent(purpose)) + '">Visa guidance</a>' +

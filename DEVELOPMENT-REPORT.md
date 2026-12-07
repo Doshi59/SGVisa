@@ -33,3 +33,13 @@ The browser suite exercises the public finder, visitor account, research review,
 The hosted homepage returns 200, while the account, team workspace and visa finder return 404. Lovable is serving a different Git revision. First owner login and OTP delivery still need verification. The live knowledge database has 517 records and zero published articles. The agreed owner approval remains required for public guidance.
 
 Remaining business modules include secure document upload and retention, configurable workflows, quotes and invoicing, accounting, HR, calendar and messaging integrations, and broader management reporting. The current build records document requirements and their review status. File handling is a separate unfinished part of the scope.
+
+## Staging and approved site restoration, 8 December 2026
+
+The public staging pages use the site's original Lovable import and the current Lovable copies of the home page, About, Services, and design scripts. Staging keeps the original copy, logo, country pages, and Three.js hero. The header has five top-level links. New features are available through the existing site footer or their own routes. The client account and team CRM run on the same staging origin.
+
+Staging runs at http://127.0.0.1:8787/ on the Windows test computer. The published Lovable site runs a separate project build. Its publication, domain, and project source were left in place.
+
+Eleven CRM migrations are deployed to SG-Visa-Hub. The owner verified the email sign-in with Supabase, and the database recorded the active Super Admin workspace role. The browser test covers entering an already received numeric code. The real email test confirmed Supabase verification and workspace access.
+
+Staging now has private uploads, owner deletion, appointments with same-case conflict checks, a Google Calendar handoff, contact history, owner-only internal quotes and invoices, payments and refunds, versioned workflow templates, staff operation records, and an owner dashboard. Open items include hosted Lovable staging, end-to-end real document upload with a signed-in test case, automated retention and external messaging, two-way calendar sync, payroll, tax and general-ledger accounting. No production publish occurred.

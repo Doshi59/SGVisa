@@ -37,9 +37,9 @@ export function pageFor(inputPath) {
   const code = module ? pathname.slice(modules[module].length).replace(/\/$/, '').toUpperCase() : '';
   const destination = code ? directory.find(item => item.code === code) : undefined;
   const label = Object.fromEntries(nav.map(([name, path]) => [path, name]))[pathname];
-  const missing = !label && !destination && !['/account/', '/workspace/'].includes(pathname);
+  const missing = !label && !destination && !['/account/', '/workspace/', '/enquire/', '/service-catalogue/'].includes(pathname);
   const heading = missing ? 'Page not found' : destination ? destination.name + ' ' + moduleNames[module] :
-    label || (pathname === '/account/' ? 'Your account' : 'Team workspace');
+    label || ({ '/account/': 'Your account', '/workspace/': 'Team workspace', '/enquire/': 'Send an enquiry', '/service-catalogue/': 'Service catalogue' })[pathname];
   const description = destination
     ? (module === 'visa' ? 'Browse reviewed visa guidance for ' : 'Plan documents, baggage and arrival for ') +
       destination.name + ' as an Indian passport holder.'
@@ -51,7 +51,9 @@ export function pageFor(inputPath) {
       '/about/': 'Learn about Shiksha Guide and its Global Visa & Travel Hub.',
       '/services/': 'Explore Shiksha Guide support for visas, documentation and travel preparation.',
       '/insights/': 'See recent visa and travel guidance checked against official sources and approved by Shiksha Guide.',
-      '/contact/': 'Contact Shiksha Guide for visa guidance and travel preparation.'
+      '/contact/': 'Contact Shiksha Guide for visa guidance and travel preparation.',
+      '/enquire/': 'Send Shiksha Guide an online enquiry about visa guidance and travel preparation.',
+      '/service-catalogue/': 'Browse currently offered Shiksha Guide support and service fee information.'
     })[pathname] || 'Shiksha Guide Global Visa & Travel Hub.';
   return { pathname, module, destination, heading, description, missing, private: pathname === '/account/' || pathname === '/workspace/' };
 }

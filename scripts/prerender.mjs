@@ -1,4 +1,5 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
 import { nav, directory, pageFor, pathFor, escape } from '../src/shared.js';
 
@@ -19,7 +20,7 @@ const links = nav.map(([label, path]) => '<a href="' + path + '">' + escape(labe
 const directoryLinks = module => directory.map(({ code, name, region }) =>
   '<a class="tile" href="' + pathFor(module, code) + '"><strong>' + escape(name) +
   '</strong><small>' + escape(region) + '</small></a>').join('');
-const routes = [...top, '/account/', '/workspace/', ...directory.flatMap(({ code }) => [pathFor('visa', code), pathFor('travel', code)])];
+const routes = [...top, '/account/', '/workspace/', '/enquire/', '/service-catalogue/', ...directory.flatMap(({ code }) => [pathFor('visa', code), pathFor('travel', code)])];
 
 for (const pathname of routes) {
   const page = pageFor(pathname);
@@ -62,3 +63,5 @@ if (origin) {
   await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n');
 }
+
+await restoreApprovedSite({ staging: !origin });
