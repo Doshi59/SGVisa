@@ -52,7 +52,7 @@ async function mockProject(page, role, extra) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
-    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application']
+    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
@@ -162,6 +162,7 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   let task;
   let manual;
   let application;
+  let documentRequirement;
   let filter;
   const email = await mockProject(page, 'super_admin', async (route, path, method) => {
     const url = new URL(route.request().url());
@@ -201,8 +202,20 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
       return reply(application.version);
     }
     if (path === '/rest/v1/hub_application_details') return reply(application ? [application] : []);
+    if (path === '/rest/v1/hub_document_checklist') {
+      if (method === 'POST') {
+        documentRequirement = { ...route.request().postDataJSON(), id: taskId, status: 'pending' };
+        return route.fulfill({ status: 201, body: '' });
+      }
+      if (method === 'PATCH') {
+        documentRequirement.status = route.request().postDataJSON().status;
+        return reply({ id: taskId });
+      }
+      return reply(documentRequirement ? [documentRequirement] : []);
+    }
     if (path === '/rest/v1/hub_case_activity') return reply([{ id: taskId, action: 'opened',
       actor_id: ownerId, created_at: created }]);
+    return reply([]);
   });
   await signIn(page, email);
   await page.goto('/workspace/');
@@ -228,6 +241,16 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   await expect(page.getByText('Changes saved.')).toBeVisible();
   await expect(details.getByLabel('Official application reference')).toHaveValue('TEST-GB-1');
   expect(application).toMatchObject({ passport_country: 'IN', official_reference: 'TEST-GB-1', version: 1 });
+  await details.getByText('Add a document requirement').click();
+  await details.getByLabel('Required document').fill('Travel itinerary');
+  await details.getByLabel('Official checklist source').fill('https://www.gov.uk/standard-visitor');
+  await details.getByLabel('Source checked on').fill('2026-12-03');
+  await details.getByLabel('Source version or date').fill('2026-12-03');
+  await details.getByRole('button', { name: 'Add requirement' }).click();
+  await details.getByLabel('Review status for Travel itinerary').selectOption('verified');
+  await details.getByRole('button', { name: 'Save review status' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  expect(documentRequirement).toMatchObject({ case_id: caseId, status: 'verified', source_version: '2026-12-03' });
   await details.getByLabel('Task', { exact: true }).fill('Check documents');
   await details.getByLabel('Due date').fill('2026-12-31');
   await details.getByRole('button', { name: 'Add task' }).click();
@@ -238,4 +261,47 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   await details.getByLabel('Note', { exact: true }).fill('Customer confirmed the appointment');
   await details.getByRole('button', { name: 'Add note' }).click();
   await expect(details.getByText('Customer confirmed the appointment')).toBeVisible();
+});
+
+test('owner controls which service entries appear on the public Services page', async ({ page }) => {
+  const records = [];
+  const email = await mockProject(page, 'super_admin', async (route, path, method) => {
+    if (method === 'HEAD') return route.fulfill({ status: 200, headers: { 'Content-Range': '*/0' } });
+    if (path !== '/rest/v1/hub_services') return route.fulfill({ json: [] });
+    if (method === 'POST') {
+      records.push({ id: '10000000-0000-4000-8000-000000000020', ...route.request().postDataJSON() });
+      return route.fulfill({ status: 201, body: '' });
+    }
+    if (method === 'PATCH') {
+      Object.assign(records[0], route.request().postDataJSON());
+      return route.fulfill({ json: { id: records[0].id } });
+    }
+    const params = new URL(route.request().url()).searchParams;
+    return route.fulfill({ json: params.get('public_visible') === 'eq.true'
+      ? records.filter(record => record.active && record.public_visible) : records });
+  });
+  await signIn(page, email);
+  await page.goto('/workspace/');
+  const catalogue = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Service catalogue' }) });
+  await catalogue.getByText('Add a service', { exact: true }).click();
+  await catalogue.getByLabel('Service name').fill('Visa consultation');
+  await catalogue.getByLabel('Included support').fill('A review of your preparation checklist.');
+  await catalogue.getByLabel('Consulting fee').fill('1250');
+  await catalogue.getByLabel('Government fees').fill('Pay the authority directly.');
+  await catalogue.getByLabel('Third-party charges').fill('Confirm with the provider.');
+  await catalogue.getByRole('button', { name: 'Save service' }).click();
+  await expect(catalogue.getByText('Visa consultation · Inactive')).toBeVisible();
+  await page.goto('/services/');
+  await expect(page.getByText('Contact Shiksha Guide to check which services are available')).toBeVisible();
+  await page.goto('/workspace/');
+  await catalogue.getByText('Visa consultation · Inactive').click();
+  const edit = catalogue.locator('details[open]').filter({ has: page.getByText('Visa consultation · Inactive') });
+  await edit.getByLabel('Service is active').check();
+  await edit.getByLabel('Show service on the public website').check();
+  await edit.getByRole('button', { name: 'Save service' }).click();
+  await expect(catalogue.getByText('Visa consultation · Public')).toBeVisible();
+  await page.goto('/services/');
+  await expect(page.getByRole('heading', { name: 'Visa consultation' })).toBeVisible();
+  await expect(page.getByText('Pay the authority directly.')).toBeVisible();
+  await expect(page.getByText('Confirm with the provider.')).toBeVisible();
 });

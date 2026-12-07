@@ -9,6 +9,14 @@ insert into auth.users(id,email,email_confirmed_at) values
 set local role authenticated;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
 select public.hub_claim_access();
+insert into public.hub_services(title,included,consulting_fee,active,public_visible) values
+ ('CRM test public service','Test',1250,true,true),('CRM test internal service','Test',null,true,false);
+do $$
+begin
+  if (select count(*) from public.hub_services where title like 'CRM test %') <> 2 then
+    raise exception 'Owner cannot see internal and public services';
+  end if;
+end $$;
 select set_config('crmtest.staff_invite',public.hub_create_invitation('assigned-crm@example.test','staff','Staff',null)::text,true);
 select set_config('crmtest.other_invite',public.hub_create_invitation('unassigned-crm@example.test','staff','Other staff',null)::text,true);
 select set_config('crmtest.research_invite',public.hub_create_invitation('crm-researcher@example.test','researcher','Researcher',null)::text,true);
@@ -54,6 +62,24 @@ begin
   end;
   if not exists (select 1 from public.hub_case_activity where action='application'
     and case_id=current_setting('crmtest.case')::uuid) then raise exception 'Missing application audit event'; end if;
+  insert into public.hub_document_checklist(case_id,title,requirement,source_url,source_checked_on,source_version)
+    values(current_setting('crmtest.case')::uuid,'Travel itinerary','mandatory','https://www.gov.uk/standard-visitor',
+      (now() at time zone 'Asia/Kolkata')::date,'2026-12-03');
+  update public.hub_document_checklist set status='verified' where case_id=current_setting('crmtest.case')::uuid;
+  if not exists (select 1 from public.hub_document_checklist where case_id=current_setting('crmtest.case')::uuid
+    and status='verified' and reviewed_by=auth.uid()) then raise exception 'Document review attribution failed'; end if;
+  if (select count(*) from public.hub_case_activity where action='checklist'
+    and case_id=current_setting('crmtest.case')::uuid) <> 2 then raise exception 'Checklist activity is incomplete'; end if;
+  begin
+    update public.hub_document_checklist set source_version='tampered' where case_id=current_setting('crmtest.case')::uuid;
+    raise exception 'Checklist source history was editable';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.hub_services(title,included) values ('Forbidden service','Test');
+    raise exception 'Staff could create a service';
+  exception when insufficient_privilege then null;
+  end;
   update public.enquiries set status='contacted' where id=current_setting('crmtest.manual')::uuid;
   if not found then raise exception 'Assigned staff cannot progress enquiry'; end if;
   update public.enquiries set status='closed' where id=current_setting('crmtest.lead')::uuid;
@@ -87,6 +113,8 @@ begin
       or exists(select 1 from public.hub_case_activity where case_id=current_setting('crmtest.case')::uuid)
     then raise exception 'Case data leaked to an unauthorized role'; end if;
 
+    if exists(select 1 from public.hub_document_checklist where case_id=current_setting('crmtest.case')::uuid)
+      then raise exception 'Checklist metadata leaked to an unauthorized role'; end if;
     if exists(select 1 from public.hub_application_details where case_id=current_setting('crmtest.case')::uuid)
       then raise exception 'Application details leaked to an unauthorized role'; end if;
     begin
@@ -115,9 +143,15 @@ end $$;
 set local role anon;
 do $$
 begin
+  if not exists (select 1 from public.hub_services where title='CRM test public service')
+    or exists (select 1 from public.hub_services where title='CRM test internal service')
+    then raise exception 'Service catalogue visibility failed'; end if;
+  if has_table_privilege(current_user,'public.hub_services','insert')
+    then raise exception 'Anonymous users can change the catalogue'; end if;
   if has_table_privilege(current_user,'public.hub_case_tasks','select')
     or has_table_privilege(current_user,'public.hub_case_notes','select')
     or has_table_privilege(current_user,'public.hub_case_activity','select')
+    or has_table_privilege(current_user,'public.hub_document_checklist','select')
     or has_table_privilege(current_user,'public.hub_application_details','select')
     or has_function_privilege(current_user,'public.hub_save_application(uuid,integer,jsonb)','execute')
     or has_function_privilege(current_user,'public.hub_log_enquiry(text,text,text,text,text,text,boolean)','execute')

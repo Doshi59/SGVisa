@@ -1,5 +1,6 @@
 import { result } from './client.js';
 import { escape as e } from './shared.js';
+import { documentChecklist } from './case-checklist.js';
 import { applicationFields } from './applications.js';
 
 const missingSchema = new Set(['42P01', 'PGRST205']);
@@ -114,9 +115,12 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
     count(db, 'hub_case_tasks', 'completed_at', interval),
   ]) : Promise.resolve(null);
   const applicationQuery = selected ? db.from('hub_application_details').select('*').eq('case_id', selected.id).maybeSingle() : null;
-  const [[tasks, notes, history], metrics, application] = await Promise.all([details, reports, applicationQuery]);
+  const checklistQuery = selected ? db.from('hub_document_checklist').select('id,title,requirement,source_url,source_checked_on,source_version,status')
+    .eq('case_id', selected.id).order('title').order('id').limit(100) : null;
+  const [[tasks, notes, history], metrics, application, checklist] = await Promise.all([details, reports, applicationQuery, checklistQuery]);
+  if (checklist?.error && !missingSchema.has(checklist.error.code)) throw new Error(checklist.error.message);
   if (application?.error && !missingSchema.has(application.error.code)) throw new Error(application.error.message);
-  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, openTasks: response.count };
+  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, openTasks: response.count };
 }
 
 async function count(db, table, column, interval, assignee, refine = query => query) {
@@ -173,6 +177,7 @@ export function caseWorkspace(data, filters, stages, destination) {
       '<p>The CRM database update is required to record follow-ups and notes.</p>' :
       (data.application && !data.application.error ? caseForm('application-save', row.id,
         applicationFields(data.application.data), 'Save application details') : '') +
+      (data.checklist && !data.checklist.error ? documentChecklist(data.checklist.data, caseForm, row.id) : '') +
       '<h3>Follow-up tasks</h3>' + caseForm('task-create', row.id,
         '<label class="field">Task<input name="title" maxlength="160" required></label>' +
         '<label class="field">Due date<input name="due" type="date" required></label>', 'Add task') +
@@ -189,6 +194,7 @@ export function caseWorkspace(data, filters, stages, destination) {
       (data.history.length ? '<ul class="crm-list">' + data.history.map(event => '<li>' +
         e(event.action === 'opened' ? 'Case opened' : event.action === 'assignment' ? 'Assignment updated' :
           event.action === 'application' ? 'Application details updated' :
+          event.action === 'checklist' ? 'Document checklist updated' :
           stages[event.from_stage] + ' → ' + stages[event.to_stage]) + ' · ' + e(actor(event.actor_id, data)) +
         ' · ' + e(dateLabel(event.created_at)) + '</li>').join('') + '</ul>' : '<p>No activity recorded yet.</p>'));
   return '<section class="panel" id="case-workspace"><h2>Case workspace</h2><a href="' +

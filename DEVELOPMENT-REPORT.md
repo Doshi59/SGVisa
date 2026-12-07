@@ -23,3 +23,13 @@ The owner has yet to complete the first real email sign-in and approve guidance.
 ## Reproducing the batch
 
 With the repository dependencies and Playwright Chromium installed, run `node scripts/research-batch.mjs` from the checkout. For an existing Chromium binary, set `SG_TEST_CHROMIUM` to its executable. The script reads the official tables and dated editorial sources and writes `database/research-snapshot.json`. Import that file from the research workspace. Compare any changed advisories with previous drafts during human review. The snapshot and import do not automatically replace previously approved guidance.
+
+## Development progress on 8 December 2026
+
+The development branch includes the public Visa Finder and an owner-controlled Services catalogue. The expanded CRM includes searchable and manually logged enquiries, private case notes and follow-up tasks, activity history, period reports, application readiness and milestones, and sourced document review checklists. Owners opt in to public visibility per service and maintain separate consulting, government and third-party fee information.
+
+The browser suite exercises the public finder, visitor account, research review, intake, application tracking, checklist review and service visibility with simulated responses. The database permissions suite tested all four CRM migrations inside a rolled-back transaction on the target Supabase schema. Supabase still requires the migrations for the new CRM modules to run in the hosted app.
+
+The hosted homepage returns 200, while the account, team workspace and visa finder return 404. Lovable is serving a different Git revision. First owner login and OTP delivery still need verification. The live knowledge database has 517 records and zero published articles. The agreed owner approval remains required for public guidance.
+
+Remaining business modules include customer and family profiles, secure document upload and retention, configurable workflows, quotes and invoicing, accounting, HR, calendar and messaging integrations, and broader management reporting. The current build records document requirements and their review status. File handling is a separate unfinished part of the scope.

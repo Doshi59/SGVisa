@@ -3,6 +3,7 @@ import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
 import { directory, purposes, nav, pathFor, pageFor, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
+import { loadServices, serviceCards } from './services.js';
 
 const app = document.querySelector('#app');
 const page = pageFor(location.pathname);
@@ -13,6 +14,7 @@ let account = null;
 let role = 'visitor';
 let authReady = !db;
 let workspaceState = {};
+let workspaceSaving = false;
 let sentTo = '';
 let authMessage = '';
 let request = 0;
@@ -116,15 +118,32 @@ function render() {
   else if (page.pathname === '/workspace/') body = workspace(role, workspaceState, { countryOptions, purposeOptions });
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
   else if (page.pathname === '/about/') body = '<h1>About Shiksha Guide</h1><p>Shiksha Guide was founded by Chirag Doshi in Surat, Gujarat. The Global Visa &amp; Travel Hub helps Indian passport holders research destinations and prepare for international travel.</p>' + button('Explore visa guidance', '/visa-guide/');
-  else body = '<h1>Services</h1><div class="grid">' +
+  else body = '<h1>Services</h1><div id="services-catalogue" aria-live="polite"><div class="grid">' +
     ['Visa application guidance', 'Documentation support', 'Travel preparation'].map(name => '<div class="tile"><strong>' + e(name) + '</strong></div>').join('') +
-    '</div>' + button('Contact us', '/contact/');
+    '</div></div>' + button('Contact us', '/contact/');
   app.innerHTML = shell(body);
   if (page.pathname === '/visa-finder/') refreshFinder(purpose);
+  if (page.pathname === '/services/') refreshServices();
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
   if (account && page.pathname === '/account/') { loadCases(); loadSavedTrips(); }
+}
+
+async function refreshServices() {
+  const outlet = document.querySelector('#services-catalogue');
+  const params = new URL(location.href).searchParams;
+  const current = Math.max(1, Math.min(10000, Number.parseInt(params.get('page'), 10) || 1));
+  try {
+    const rows = await loadServices(db, false, (current - 1) * 25);
+    if (!rows || !outlet.isConnected) return;
+    const previous = current > 1 ? button('Previous services', '?page=' + (current - 1)) : '';
+    const next = rows.length > 25 ? button('Next services', '?page=' + (current + 1)) : '';
+    const navigation = previous || next ? '<nav class="row" aria-label="Service pages">' + previous + next + '</nav>' : '';
+    outlet.innerHTML = serviceCards(rows.slice(0, 25)) + navigation;
+  } catch {
+    outlet.textContent = 'The service catalogue is temporarily unavailable. Contact Shiksha Guide to check availability.';
+  }
 }
 
 function guidanceCards(items) {
@@ -347,7 +366,13 @@ app.addEventListener('submit', async event => {
   const data = new FormData(form, event.submitter);
   const submit = event.submitter || form.querySelector('button[type=submit],button:not([type])');
   const status = form.querySelector('[role=status]') || document.querySelector('#auth-status');
-  if (!submit || !status || form.dataset.pending === 'true') return;
+  const workspaceMutation = Boolean(form.dataset.taskForm);
+  if (!submit || !status || form.dataset.pending === 'true' || (workspaceMutation && workspaceSaving)) return;
+  if (workspaceMutation) {
+    workspaceSaving = true;
+    const workspaceStatus = document.querySelector('#workspace-status');
+    if (workspaceStatus) workspaceStatus.textContent = 'Saving…';
+  }
   form.dataset.pending = 'true';
   submit.disabled = true;
   status.classList.remove('error');
@@ -376,7 +401,12 @@ app.addEventListener('submit', async event => {
   } catch (error) {
     status.classList.add('error');
     status.textContent = error.message;
+    if (workspaceMutation) {
+      const workspaceStatus = document.querySelector('#workspace-status');
+      if (workspaceStatus) workspaceStatus.textContent = '';
+    }
   } finally {
+    if (workspaceMutation) workspaceSaving = false;
     delete form.dataset.pending;
     submit.disabled = false;
   }

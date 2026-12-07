@@ -11,7 +11,7 @@ Shiksha Guide’s visa and travel preparation hub for Indian passport holders. T
 
 ## Supabase
 
-Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, `research_editorial_timezone.sql`, `bulk_research_review.sql`, `crm_operations.sql`, then `crm_applications.sql`. Check migration history first on an existing database.
+Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, `research_editorial_timezone.sql`, `bulk_research_review.sql`, `crm_operations.sql`, `crm_applications.sql`, `crm_document_checklists.sql`, then `crm_services.sql`. Check migration history first on an existing database.
 
 ### Email delivery and team access
 
@@ -21,9 +21,11 @@ Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/`
 
 ### CRM operations
 
-The workspace supports searchable enquiries, owner-entered enquiries received through other channels, assigned-staff status updates, case follow-ups, private notes, manual application milestones and outcomes, an activity history, and reports using India time. An offline enquiry does not confer access to a visitor account. It requires recorded contact consent before it can be saved.
+The workspace supports searchable enquiries, owner-entered enquiries received through other channels, assigned-staff status updates, case follow-ups, private notes, manual application milestones and outcomes, sourced document checklists, an activity history, and reports using India time. An offline enquiry does not confer access to a visitor account. It requires recorded contact consent before it can be saved.
 
-On an existing database, apply the pending CRM migration before enabling the expanded workspace. Existing cases retain their stages. Activity starts when the migration is applied. Notes and tasks are available to the current assigned staff member and the verified owner. They are kept out of the visitor account.
+On an existing database, apply the pending CRM migration before enabling the expanded workspace. Existing cases retain their stages. Activity starts when the migration is applied. The service catalogue starts empty. Only the owner can add it to the Services page item by item, by marking each service active and public. Consulting, government and third-party charges have separate fields.
+
+Notes and tasks are available to the current assigned staff member and the verified owner. They are kept out of the visitor account.
 
 ### Research
 
@@ -33,4 +35,4 @@ See DEVELOPMENT-REPORT.md for verified research coverage and test results. The t
 
 - `npm run build` checks the bundle and prerenders the public directory and metadata.
 - With the local publishable-key configuration, run `npx playwright install chromium`, then `npm run test:browser`. The browser tests use stubbed Auth/CRM/approval responses for deterministic checks and avoid mailing anyone.
-- Run `database/test_hub_workflows.sql` on an isolated database that has no existing account for the owner email. The checks simulate confirmed/unconfirmed identities, test permissions against the actual schema, then roll back. Run `database/test_crm_operations.sql` on the same isolated setup after applying the two CRM migrations. A separate inbox check is required to verify real mail delivery and first sign-in before launch.
+- Run `database/test_hub_workflows.sql` on an isolated database that has no existing account for the owner email. The checks simulate confirmed/unconfirmed identities, test permissions against the actual schema, then roll back. Run `database/test_crm_operations.sql` on the same isolated setup after applying the CRM migrations. A separate inbox check is required to verify real mail delivery and first sign-in before launch.
