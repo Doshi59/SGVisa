@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
+      VITE_STAGING_DESTINATION_MEDIA: "true"
       VITE_SUPABASE_URL: https://jvbjfodfqtyubnuocbsd.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: ci-test-publishable-key-not-a-secret
       VITE_SITE_URL: ""

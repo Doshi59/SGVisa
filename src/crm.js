@@ -7,6 +7,7 @@ import { caseFiles, loadCaseFiles } from './case-files.js';
 import { applicantFor, applicantPanel } from './customers.js';
 import { documentChecklist } from './case-checklist.js';
 import { applicationFields } from './applications.js';
+import { checklistDetails, loadServiceChecklists } from './services.js';
 
 const missingSchema = new Set(['42P01', 'PGRST205']);
 const actor = (id, data) => id === data.viewer ? 'You' :
@@ -87,6 +88,28 @@ function range(filters) {
   };
 }
 
+async function caseChecklistVersions(db, row, lead) {
+  const { data: pin, error } = await db.from('hub_case_checklist_versions')
+    .select('hub_service_checklist_versions(id,version,items,source_url)').eq('case_id', row.id).maybeSingle();
+  if (error && missingSchema.has(error.code)) return null;
+  if (error) throw new Error(error.message);
+  if (pin?.hub_service_checklist_versions) return { current: pin.hub_service_checklist_versions };
+  if (!lead?.country_code) return null;
+  const services = await result(db.from('hub_services').select('id,title').eq('country_code', lead.country_code)
+    .eq('purpose', lead.purpose || '').eq('active', true));
+  const versions = await loadServiceChecklists(db, services.map(service => service.id), true);
+  return { versions: versions.map(version => ({ ...version, title: services.find(service => service.id === version.service_id)?.title })) };
+}
+
+function caseChecklistPanel(data, caseId) {
+  if (data?.current) return '<h3>Case checklist · Version ' + data.current.version + '</h3>' + checklistDetails(data.current);
+  if (!data?.versions?.length) return '';
+  return '<h3>Attach a reviewed document checklist</h3>' + caseForm('case-checklist-pin', caseId,
+    '<label class="field">Published checklist<select name="version" required>' + data.versions.map(version =>
+      '<option value="' + e(version.id) + '">' + e(version.title) + ' · Version ' + version.version + '</option>').join('') +
+    '</select></label>', 'Attach this version');
+}
+
 export async function loadCrm(db, filters, cases, viewer, owner) {
   let selected = null;
   if (filters.caseId) {
@@ -128,12 +151,13 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
   const workflow = loadWorkflow(db, selected, owner);
   const billing = selected && owner ? loadBilling(db, selected.id) : null;
   const schedule = selected ? loadSchedule(db, selected.id) : null;
+  const serviceChecklist = selected ? caseChecklistVersions(db, selected, caseLeads.find(lead => lead.id === selected.enquiry_id)) : null;
   const uploads = selected ? loadCaseFiles(db, selected.id).catch(() => null) : null;
-  const [[tasks, notes, history], metrics, application, checklist, linkedApplicant, files, caseSchedule, caseBilling, caseWorkflowData, ownerReport] =
-    await Promise.all([details, reports, applicationQuery, checklistQuery, applicant, uploads, schedule, billing, workflow, overview]);
+  const [[tasks, notes, history], metrics, application, checklist, linkedApplicant, files, caseSchedule, caseBilling, caseWorkflowData, ownerReport, serviceChecklistData] =
+    await Promise.all([details, reports, applicationQuery, checklistQuery, applicant, uploads, schedule, billing, workflow, overview, serviceChecklist]);
   if (checklist?.error && !missingSchema.has(checklist.error.code)) throw new Error(checklist.error.message);
   if (application?.error && !missingSchema.has(application.error.code)) throw new Error(application.error.message);
-  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, applicant: linkedApplicant, files, schedule: caseSchedule, billing: caseBilling, workflow: caseWorkflowData, ownerReport, openTasks: response.count };
+  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, serviceChecklist: serviceChecklistData, applicant: linkedApplicant, files, schedule: caseSchedule, billing: caseBilling, workflow: caseWorkflowData, ownerReport, openTasks: response.count };
 }
 
 async function loadOverview(db, interval) {
@@ -212,6 +236,7 @@ export function caseWorkspace(data, filters, stages, destination) {
       applicantPanel(data, row.id) +
       (data.application && !data.application.error ? caseForm('application-save', row.id,
         applicationFields(data.application.data), 'Save application details') : '') +
+      caseChecklistPanel(data.serviceChecklist, row.id) +
       (data.checklist && !data.checklist.error ? documentChecklist(data.checklist.data, caseForm, row.id) : '') +
       caseFiles(data.files, caseForm, row.id, data.owner) +
       schedulePanel(data.schedule, caseForm, row.id) +

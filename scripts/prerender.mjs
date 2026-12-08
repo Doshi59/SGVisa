@@ -1,4 +1,5 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { landmarkFigure } from '../src/landmark-media.js';
 import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
 import { nav, directory, pageFor, pathFor, escape } from '../src/shared.js';
@@ -22,6 +23,7 @@ if (siteSetting) {
   origin = url.origin;
 }
 
+const stagingMedia = !origin && env.VITE_STAGING_DESTINATION_MEDIA === 'true';
 const top = nav.map(([, path]) => path);
 const links = nav.map(([label, path]) => '<a href="' + path + '">' + escape(label) + '</a>').join(' ');
 const directoryLinks = module => directory.map(({ code, name, region }) =>
@@ -41,16 +43,20 @@ for (const pathname of routes) {
     address: { '@type': 'PostalAddress', addressLocality: 'Surat', addressRegion: 'Gujarat', addressCountry: 'IN' }
   } : null;
   let content = '<h1>' + escape(heading) + '</h1><p>' + escape(page.description) + '</p>';
-  if (page.module && !page.destination) content += '<div class="grid">' + directoryLinks(page.module) + '</div>';
+  if (page.module === 'visa' && !page.destination) content += '<p><a href="/visa-finder/">Find available visa services</a></p>';
+  if (page.module === 'travel' && !page.destination) content += '<div class="grid">' + directoryLinks(page.module) + '</div>';
   if (page.destination) {
     content += '<p><a href="' + pathFor(page.module) + '">Browse all destinations</a></p>';
   }
+  const stagedLandmark = stagingMedia && page.destination ? landmarkFigure(page.destination.code) : '';
+  if (stagedLandmark) content += stagedLandmark;
   if (pathname === '/contact/') content += '<p><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a></p>';
   const html = shell.replace(/<title>.*?<\/title>/, '<title>' + escape(title) + '</title>')
     .replace(/(<meta name="description" content=")[^"]*/, '$1' + escape(page.description))
     .replace(/(<meta property="og:title" content=")[^"]*/, '$1' + escape(title))
     .replace(/(<meta property="og:description" content=")[^"]*/, '$1' + escape(page.description))
     .replace('</head>', (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') +
+      (stagedLandmark ? '<link rel="stylesheet" href="/staging-destination-media/landmarks.css">\n' : '') +
       (addr ? '<link rel="canonical" href="' + escape(addr) + '">\n<meta property="og:url" content="' + escape(addr) + '">\n' : '') +
       (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>\n' : '') +
       '</head>')
@@ -71,4 +77,4 @@ if (origin) {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n');
 }
 
-await restoreApprovedSite({ staging: !origin });
+await restoreApprovedSite({ staging: !origin, stagingMedia });

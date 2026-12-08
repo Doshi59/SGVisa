@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { landmarkFigure } from '../src/landmark-media.js';
 
 const source = 'approved-site';
 const output = 'dist';
@@ -26,7 +27,39 @@ function noIndex(html) {
     .replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>');
 }
 
-export async function restoreApprovedSite({ staging }) {
+const scopedServices = [
+  '',
+  ';{',
+  '  if (typeof render === "function" && typeof app !== "undefined") {',
+  '  const approvedRender = render;',
+  '  render = function () {',
+  '    approvedRender();',
+  '    const services = state.page === "services" ? app.querySelector("#destinations .cards") :',
+  '      state.page === "country" ? app.querySelector("#categories .cards") : null;',
+  '    if (!services) return;',
+  '    if (state.page === "country") app.querySelector(".destination-photo")?.remove();',
+  '    const frame = document.createElement("iframe");',
+  '    frame.title = "Search Shiksha Guide visa services";',
+  '    frame.src = state.page === "country" ? "/service-catalogue/?embed=country&country=" +',
+  '      encodeURIComponent(state.country.toUpperCase() === "UK" ? "GB" : state.country.toUpperCase()) : "/service-catalogue/?embed=1";',
+  '    frame.style.cssText = "display:block;width:100%;height:20rem;border:0;";',
+  '    frame.addEventListener("load", () => {',
+  '      const content = frame.contentDocument?.querySelector("#app");',
+  '      if (!content) return;',
+  '      const resize = () => { frame.style.height = Math.max(220, content.scrollHeight + 20) + "px"; };',
+  '      resize();',
+  '      new ResizeObserver(resize).observe(content);',
+  '    });',
+  '    services.replaceWith(frame);',
+  '  };',
+  '  if (typeof state !== "undefined" && ["services", "country"].includes(state.page)) render();',
+  '  }',
+  '}',
+  '',
+].join('\n');
+
+export async function restoreApprovedSite({ staging, stagingMedia }) {
+  if (stagingMedia) await cp('staging-destination-media', join(output, 'staging-destination-media'), { recursive: true });
   const entries = await readdir(source, { withFileTypes: true });
   for (const entry of entries) {
     const name = entry.name;
@@ -36,9 +69,15 @@ export async function restoreApprovedSite({ staging }) {
     if (name === 'polish.js') {
       const script = await readFile(from, 'utf8');
       const duplicateNavLink = `+'<a class="navigation-link" href="student-plan.html">My study plan</a>'`;
-      await writeFile(to, script.replace(duplicateNavLink, ''));
+      const travelLink = '+\'<a class="navigation-link" href="/travel-essentials/">Travel Help</a>\'';
+      await writeFile(to, script.replace(duplicateNavLink, staging ? travelLink : ''));
     } else if (entry.isFile() && name.endsWith('.html')) {
-      const html = appendLinks(await readFile(from,'utf8'), alternateEntries[name]);
+      let html = appendLinks(await readFile(from,'utf8'), alternateEntries[name]);
+      if (staging) html = html.replace('</body>', '<script>' + scopedServices + '</script></body>');
+      const country = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
+      const figure = stagingMedia && country ? landmarkFigure(country === 'UK' ? 'GB' : country) : '';
+      if (figure) html = html.replace('</main>', '</main>' + figure)
+        .replace('</head>', '<link rel="stylesheet" href="/staging-destination-media/landmarks.css"></head>');
       await writeFile(to, staging ? noIndex(html) : html);
     } else {
       await cp(from, to, { recursive: true });

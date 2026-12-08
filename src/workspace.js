@@ -7,7 +7,7 @@ import { quotePayload, receiptPayload } from './case-billing.js';
 import { appointmentTimes, contactPayload } from './case-schedule.js';
 import { uploadCaseFile, deleteCaseFile } from './case-files.js';
 import { customersFor, customerDirectory, customerPayload } from './customers.js';
-import { loadServices, serviceCatalogue, servicePayload } from './services.js';
+import { loadServices, serviceCatalogue, servicePayload, loadCountryVisibility, loadServiceChecklists } from './services.js';
 import { checklistPayload } from './case-checklist.js';
 import { applicationPayload } from './applications.js';
 import { caseForm, crmFilters, workspaceLink, loadCrm, enquirySearch, dashboard, caseWorkspace } from './crm.js';
@@ -141,7 +141,7 @@ export function workspace(role, data, controls) {
   const owner = role === 'super_admin';
   if (owner || role === 'staff') body += crm(data, owner, controls);
   if (owner || role === 'researcher') body += research(data, owner, controls);
-  if (owner) body += templatesPanel(data.crm?.workflow, caseForm) + customerDirectory(data.customers, data.filters.customers, workspaceLink) + serviceCatalogue(data.services, controls) + team(data) + staffOperations(data.staffRecords, data.team, caseForm);
+  if (owner) body += templatesPanel(data.crm?.workflow, caseForm) + customerDirectory(data.customers, data.filters.customers, workspaceLink) + serviceCatalogue(data.services, controls, data.countryVisibility, data.checklistVersions) + team(data) + staffOperations(data.staffRecords, data.team, caseForm);
   const n = data.page;
   if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="' + workspaceLink({ page: n - 1 }) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="' + workspaceLink({ page: n + 1 }) + '">Next page</a>' : '') + '</nav>';
   return body;
@@ -176,13 +176,15 @@ async function load(db, role, viewer) {
     queries.invitations = tail('staff_invitations');
   }
   const entries = await Promise.all(Object.entries(queries).map(async ([name, query]) => [name, await result(query)]));
-  const [services, customers, staffRecords] = role === 'super_admin' ? await Promise.all([
-    loadServices(db, true, offset), customersFor(db, filters.customers, offset), loadStaffRecords(db, page),
+  const [services, customers, staffRecords, countryVisibility] = role === 'super_admin' ? await Promise.all([
+    loadServices(db, true, offset), customersFor(db, filters.customers, offset), loadStaffRecords(db, page), loadCountryVisibility(db, true),
   ]) : [];
   const more = staffRecords?.length > 25 || services?.length > 25 || customers?.records.length > 25 || entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
   const data = Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)]));
   if (data.cases) data.crm = await loadCrm(db, filters, data.cases, viewer, role === 'super_admin');
-  return { ready: true, page, more, filters, services: services?.slice(0, 25), customers, staffRecords, ...data };
+  const currentServices = services?.slice(0, 25);
+  const checklistVersions = countryVisibility ? await loadServiceChecklists(db, currentServices?.map(row => row.id) || []) : [];
+  return { ready: true, page, more, filters, services: currentServices, countryVisibility, checklistVersions, customers, staffRecords, ...data };
 }
 
 async function updateRow(db, table, fields, id) {
@@ -252,6 +254,18 @@ async function submit(db, task, data) {
     }
     case 'applicant-set':
       return result(db.rpc('hub_link_applicant', { p_case: id, p_customer: data.get('customer') || null }));
+    case 'service-country-visibility':
+      return result(db.from('hub_country_visibility').upsert({ country_code: data.get('country'), visible: data.get('visibility') === 'show' }));
+    case 'service-checklist-save': {
+      const source = safeSource(data.get('source_url'));
+      if (!source) throw new Error('Use the HTTPS address of the official source.');
+      return result(db.rpc('hub_save_service_checklist', { p_service: data.get('service'), p_draft: id || null,
+        p_items: data.get('items').split(/\r?\n/).map(item => item.trim()).filter(Boolean), p_source: source }));
+    }
+    case 'service-checklist-state':
+      return result(db.rpc('hub_set_service_checklist', { p_version: id, p_publish: data.get('action') === 'publish' }));
+    case 'case-checklist-pin':
+      return result(db.rpc('hub_pin_case_checklist', { p_case: data.get('case'), p_version: data.get('version') }));
     case 'service-save': {
       const fields = servicePayload(data);
       if (id) return updateRow(db, 'hub_services', fields, id);

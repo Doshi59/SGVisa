@@ -4,17 +4,16 @@ const visitorId = '10000000-0000-4000-8000-000000000003';
 const ownerId = '10000000-0000-4000-8000-000000000001';
 
 test('public directory, direct routes, browser checklist and metadata', async ({ page }) => {
-  await page.goto('/visa-guide/');
+  await page.goto('/travel-essentials/');
   await expect(page.getByRole('status')).toHaveText('249 destinations');
   await page.getByLabel('Region').selectOption('Europe');
   await page.getByRole('searchbox', { name: 'Search destinations' }).fill('aland');
   await expect(page.getByRole('status')).toHaveText('1 destination');
   await page.getByRole('link', { name: /Åland Islands/ }).click();
-  await expect(page).toHaveURL(/\/visa-guide\/ax\/$/);
+  await expect(page).toHaveURL(/\/travel-essentials\/ax\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Åland Islands');
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex,follow');
   await page.getByLabel('Purpose of travel').selectOption('Tourist / Visitor');
-  await page.getByRole('link', { name: 'Travel checklist', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Travel Essentials');
   await page.getByRole('checkbox', { name: 'Passport', exact: true }).check();
   await expect(page.getByText(/1 of \d+ completed/)).toBeVisible();
@@ -52,7 +51,7 @@ async function mockProject(page, role, extra) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
-    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
+    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
@@ -123,21 +122,22 @@ test('owner can submit a research snapshot for human review', async ({ page }) =
 });
 
 test('visa finder filters destinations and preserves purpose across both guide links', async ({ page }) => {
+  await mockOffers(page);
   await page.goto('/visa-finder/');
   await expect(page.getByRole('heading', { name: 'Find visa and travel guidance' })).toBeVisible();
-  await expect(page.locator('#finder-count')).toHaveText('249 destinations');
-  await page.getByLabel('Region').selectOption('Europe');
-  await page.getByRole('searchbox', { name: 'Search destination' }).fill('aland');
+  await expect(page.locator('#finder-count')).toHaveText('2 destinations');
+  await page.getByLabel('Region').selectOption('North America');
+  await page.getByRole('searchbox', { name: 'Search destination' }).fill('United States');
   await expect(page.locator('#finder-count')).toHaveText('1 destination');
   const card = page.locator('#finder-results').locator('article');
-  await expect(card).toContainText('Åland Islands');
-  await page.getByLabel('Purpose of travel').selectOption('Business');
+  await expect(card).toContainText('United States');
+  await page.getByLabel('Purpose of travel').selectOption('Student');
   await expect(card.getByRole('link', { name: 'Visa guidance' }))
-    .toHaveAttribute('href', '/visa-guide/ax/?purpose=Business');
+    .toHaveAttribute('href', '/visa-guide/us/?purpose=Student');
   await expect(card.getByRole('link', { name: 'Travel checklist' }))
-    .toHaveAttribute('href', '/travel-essentials/ax/?purpose=Business');
+    .toHaveAttribute('href', '/travel-essentials/us/?purpose=Student');
   await page.reload();
-  await expect(page.getByLabel('Purpose of travel')).toHaveValue('Business');
+  await expect(page.getByLabel('Purpose of travel')).toHaveValue('Student');
   await page.getByRole('searchbox', { name: 'Search destination' }).fill('does not exist');
   await expect(page.locator('#finder-count')).toContainText('No matching destinations');
   await expect(page.locator('#finder-results article')).toHaveCount(0);
@@ -304,8 +304,26 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
 
 test('owner controls which service entries appear on the public Services page', async ({ page }) => {
   const records = [];
+  let countryVisible = true;
+  let versions = [];
   const email = await mockProject(page, 'super_admin', async (route, path, method) => {
     if (method === 'HEAD') return route.fulfill({ status: 200, headers: { 'Content-Range': '*/0' } });
+    if (path === '/rest/v1/hub_country_visibility') {
+      if (method === 'POST') { countryVisible = route.request().postDataJSON().visible; return route.fulfill({ status: 201 }); }
+      return route.fulfill({ json: countryVisible ? [{ country_code: 'CA', visible: true }] : [] });
+    }
+    if (path === '/rest/v1/rpc/hub_save_service_checklist') {
+      const body = route.request().postDataJSON();
+      versions = [{ id: visitorId, service_id: body.p_service, version: 1, state: 'draft', items: body.p_items, source_url: body.p_source }];
+      return route.fulfill({ json: visitorId });
+    }
+    if (path === '/rest/v1/rpc/hub_set_service_checklist') {
+      if (route.request().postDataJSON().p_publish) versions[0].state = 'published';
+      return route.fulfill({ json: null });
+    }
+    if (path === '/rest/v1/hub_service_checklist_versions') {
+      return route.fulfill({ json: route.request().url().includes('state=eq.published') ? versions.filter(v => v.state === 'published') : versions });
+    }
     if (path !== '/rest/v1/hub_services') return route.fulfill({ json: [] });
     if (method === 'POST') {
       records.push({ id: '10000000-0000-4000-8000-000000000020', ...route.request().postDataJSON() });
@@ -324,25 +342,49 @@ test('owner controls which service entries appear on the public Services page', 
   const catalogue = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Service catalogue' }) });
   await catalogue.getByText('Add a service', { exact: true }).click();
   await catalogue.getByLabel('Service name').fill('Visa consultation');
+  await catalogue.locator('details[open] select[name="country_code"]').selectOption('CA');
   await catalogue.getByLabel('Included support').fill('A review of your preparation checklist.');
   await catalogue.getByLabel('Consulting fee').fill('1250');
   await catalogue.getByLabel('Government fees').fill('Pay the authority directly.');
   await catalogue.getByLabel('Third-party charges').fill('Confirm with the provider.');
   await catalogue.getByRole('button', { name: 'Save service' }).click();
-  await expect(catalogue.getByText('Visa consultation · Inactive')).toBeVisible();
+  await expect(catalogue.getByText('Visa consultation · CA · Inactive')).toBeVisible();
   await page.goto('/service-catalogue/');
   await expect(page.getByText('Contact Shiksha Guide to check which services are available')).toBeVisible();
   await page.goto('/workspace/');
-  await catalogue.getByText('Visa consultation · Inactive').click();
-  const edit = catalogue.locator('details[open]').filter({ has: page.getByText('Visa consultation · Inactive') });
+  await catalogue.getByText('Visa consultation · CA · Inactive').click();
+  const edit = catalogue.locator('details[open]').filter({ has: page.getByText('Visa consultation · CA · Inactive') });
   await edit.getByLabel('Service is active').check();
   await edit.getByLabel('Show service on the public website').check();
   await edit.getByRole('button', { name: 'Save service' }).click();
-  await expect(catalogue.getByText('Visa consultation · Public')).toBeVisible();
+  await expect(catalogue.getByText('Visa consultation · CA · Public')).toBeVisible();
   await page.goto('/service-catalogue/');
   await expect(page.getByRole('heading', { name: 'Visa consultation' })).toBeVisible();
   await expect(page.getByText('Pay the authority directly.')).toBeVisible();
   await expect(page.getByText('Confirm with the provider.')).toBeVisible();
+  await page.goto('/workspace/');
+  await catalogue.getByText('Visa consultation · CA · Public').click();
+  await catalogue.getByText('Create checklist draft', { exact: true }).click();
+  await catalogue.getByLabel('Official source URL').fill('https://www.canada.ca/');
+  await catalogue.getByLabel('Documents, one per line').fill('Passport\nApplication forms');
+  await catalogue.getByRole('button', { name: 'Save checklist draft' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  await catalogue.getByText('Visa consultation · CA · Public').click();
+  await catalogue.getByText('Checklist version 1 · draft').click();
+  await catalogue.getByRole('button', { name: 'Publish reviewed checklist' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  await page.goto('/service-catalogue/');
+  await page.getByText('Document checklist', { exact: true }).click();
+  await expect(page.getByText('Application forms')).toBeVisible();
+  await page.goto('/workspace/');
+  await catalogue.getByText('Show or hide a destination', { exact: true }).click();
+  const visibility = catalogue.locator('form[data-task-form="service-country-visibility"]');
+  await visibility.getByLabel('Destination').selectOption('CA');
+  await visibility.getByLabel('Website visibility').selectOption('hide');
+  await visibility.getByRole('button', { name: 'Save visibility' }).click();
+  await expect.poll(() => countryVisible).toBe(false);
+  await page.goto('/service-catalogue/');
+  await expect(page.getByRole('heading', { name: 'Visa consultation' })).toHaveCount(0);
 });
 
 
@@ -424,11 +466,27 @@ test('case workspace records a private file, an appointment, and approved billin
   await expect(panel.getByText(/Outstanding.*150/)).toBeVisible();
 });
 
+async function mockOffers(page) {
+  const offers = [
+    { id: ownerId, title: 'B1/B2 visitor visa', country_code: 'US', purpose: 'Tourist / Visitor' },
+    { id: visitorId, title: 'F-1 student visa', country_code: 'US', purpose: 'Student' },
+    { id: '10000000-0000-4000-8000-000000000005', title: 'Dubai visitor visa', country_code: 'AE', purpose: 'Tourist / Visitor' },
+  ];
+  await page.route('https://jvbjfodfqtyubnuocbsd.supabase.co/rest/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    const json = path.endsWith('/hub_services') ? offers : path.endsWith('/hub_country_visibility') ?
+      ['US','AE'].map(country_code => ({ country_code, visible: true })) : [];
+    return route.fulfill({json});
+  });
+}
+
 test('approved Lovable pages retain their content, artwork and original navigation', async ({ page }) => {
+  await mockOffers(page);
   await page.goto('/');
   await expect(page.getByRole('heading',{level:1})).toContainText('Your application.');
   await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','assets/sg-logo.png');
-  await expect(page.locator('header nav a')).toHaveCount(5);
+  await expect(page.locator('header nav a')).toHaveCount(6);
+  await expect(page.locator('header').getByRole('link', { name: 'Travel Help' })).toHaveAttribute('href', '/travel-essentials/');
   await expect(page.locator('canvas[data-engine]')).toBeVisible();
   await expect(page.getByRole('link',{name:'Client account',exact:true})).toHaveAttribute('href','/account/');
   await page.goto('/student-plan.html');
@@ -441,7 +499,40 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await page.goto('/services/');
   await expect(page.locator('main')).toContainText(/Student|Visitor|Business/);
   await expect(page.getByRole('link',{name:'Available services and fees',exact:true})).toHaveAttribute('href','/service-catalogue/');
+  const catalogue = page.frameLocator('iframe[title="Search Shiksha Guide visa services"]');
+  await catalogue.getByLabel('Service type').selectOption('Student');
+  await catalogue.getByRole('button', { name: 'Search services' }).click();
+  await expect(catalogue.getByRole('heading', { name: 'F-1 student visa' })).toBeVisible();
+  await expect(catalogue.getByRole('heading', { name: 'Dubai visitor visa' })).toHaveCount(0);
+});
+
+test('staging finder displays flags only for destinations with matching services', async ({ page }) => {
+  await mockOffers(page);
   await page.goto('/visa-finder/');
+  await expect(page.locator('#finder-results img')).toHaveCount(2);
+  await page.getByRole('searchbox',{name:'Search destination'}).fill('United States');
+  const flag=page.locator('#finder-results img');
+  await expect(flag).toHaveAttribute('src','/staging-destination-media/flags/us.svg');
+  await flag.scrollIntoViewIfNeeded();
+  await expect.poll(()=>flag.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
   await page.getByRole('searchbox',{name:'Search destination'}).fill('Singapore');
-  await expect(page.locator('#finder-results img')).toHaveAttribute('src','/assets/sg.svg');
+  await expect(flag).toHaveCount(0);
+});
+
+test('landmark photos are credited on country pages and omitted for unverified destinations', async ({ page }) => {
+  for (const path of ['/visa-us.html','/visa-guide/us/','/travel-essentials/us/']) {
+    await page.goto(path);
+    const figure=page.locator('.stage-landmark');
+    await expect(figure).toContainText('Statue of Liberty, New York');
+    await expect(figure).toContainText('Andrew Maiman');
+    await expect(figure.getByRole('link',{name:'CC BY-SA 3.0'})).toHaveAttribute('href','https://creativecommons.org/licenses/by-sa/3.0/');
+    await figure.scrollIntoViewIfNeeded();
+    await expect.poll(()=>figure.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.goto('/visa-ar.html');
+  const argentina=page.locator('#destination-landmark');
+  await expect(argentina).toContainText('Perito Moreno Glacier, Argentina');
+  await expect(argentina.getByRole('link',{name:'Wikimedia Commons'})).toHaveAttribute('href', /Perito/);
+  await page.goto('/visa-guide/ax/');
+  await expect(page.locator('.stage-landmark')).toHaveCount(0);
 });

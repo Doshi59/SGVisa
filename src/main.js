@@ -1,15 +1,17 @@
 import './style.css';
+import { landmarkFigure } from './landmark-media.js';
 import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
 import { directory, purposes, pathFor, pageFor, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
-import { loadServices, serviceCards } from './services.js';
+import { loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards, visaEntryResources } from './services.js';
 
 const app = document.querySelector('#app');
 const page = pageFor(location.pathname);
 const params = new URLSearchParams(location.search);
-let purpose = purposes.includes(params.get('purpose')) ? params.get('purpose') : purposes[0];
+let purpose = purposes.includes(params.get('purpose')) ? params.get('purpose') : page.pathname === '/visa-finder/' ? 'Tourist / Visitor' : purposes[0];
+let finderCatalogue;
 const invite = /^[a-f0-9-]{36}$/i.test(params.get('invite') || '') ? params.get('invite') : null;
 let account = null;
 let role = 'visitor';
@@ -32,9 +34,9 @@ document.documentElement.classList.toggle('dark', stored('sg-hub-dark', false));
 
 const button = (text, href, style = '') => '<a class="button ' + style + '" href="' + e(href) + '">' + e(text) + '</a>';
 const purposeOptions = value => purposes.map(item => '<option' + (item === value ? ' selected' : '') + '>' + e(item) + '</option>').join('');
-const countryOptions = () => directory.map(({ code, name }) => '<option value="' + code + '">' + e(name) + '</option>').join('');
+const countryOptions = selected => directory.map(({ code, name }) => '<option value="' + code + '"' + (selected === code ? ' selected' : '') + '>' + e(name) + '</option>').join('');
 const boardLink = () => role !== 'visitor' ? '<a href="/workspace/">Team workspace</a>' : '';
-const toolLinks = [['About Us', '/about.html'], ['Services', '/services.html'], ['Visa Finder', '/visa-finder/'], ['Guides & FAQs', '/guides.html']];
+const toolLinks = [['About Us', '/about.html'], ['Services', '/services.html'], ['Visa Finder', '/visa-finder/'], ['Guides & FAQs', '/guides.html'], ['Travel Help', '/travel-essentials/']];
 const shell = body => '<a class="skip" href="#main">Skip to content</a><header><div class="wrap header-inner">' +
   '<a class="brand" href="/"><img src="/assets/sg-logo.png" width="247" height="67" alt="Shiksha Guide — Your Compass to Success"></a>' +
   '<div class="row"><a href="/account/">' + (account ? 'Your account' : 'Sign in') + '</a>' + boardLink() +
@@ -50,13 +52,16 @@ function directoryCards(module, items) {
 }
 
 function directoryPage() {
+  if (page.module === 'visa') return '<h1>' + e(page.heading) + '</h1><p>Find visa services by destination or purpose of travel.</p>' +
+    button('Open Visa Finder', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
   return '<h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p>' +
     '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
     '<label class="field">Region<select id="region"><option value="">All regions</option>' +
     regions.map(item => '<option>' + e(item) + '</option>').join('') + '</select></label></div>' +
     '<p id="directory-count" role="status">' + directory.length + ' destinations</p>' +
-    '<div class="grid" id="destinations">' + directoryCards(page.module, directory) + '</div>';
+    '<div class="grid" id="destinations">' + directoryCards(page.module, directory) + '</div>' +
+    (page.module === 'travel' ? visaEntryResources() : '');
 }
 
 function destinationPage() {
@@ -68,7 +73,8 @@ function destinationPage() {
     button(module === 'visa' ? 'Travel checklist' : 'Visa guidance', pathFor(module === 'visa' ? 'travel' : 'visa', code) + '?purpose=' + encodeURIComponent(purpose)) +
     '</div><section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
     '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
-    (module === 'travel' ? '<div id="checklist"></div>' : '');
+    (module === 'travel' ? '<div id="checklist"></div>' : '<section class="panel" id="destination-offers" aria-label="Available services"></section>') +
+    (!import.meta.env.VITE_SITE_URL?.trim() && import.meta.env.VITE_STAGING_DESTINATION_MEDIA === 'true' ? landmarkFigure(code) : '');
 }
 
 function home() {
@@ -96,14 +102,16 @@ function accountPage() {
 }
 
 function contact() {
+  const service = (params.get('service') || '').slice(0, 120);
+  const next = encodeURIComponent('/enquire/' + location.search);
   return '<h1>Contact Us</h1><p>Email <a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a> or visit the ' +
     '<a href="https://www.shikshaguide.in/">official Shiksha Guide website</a>.</p>' +
     '<section class="panel"><h2>Send an enquiry</h2>' + (!account
-      ? '<p>Sign in to send an enquiry using your verified email.</p>' + button('Sign in', '/account/?next=%2Fenquire%2F')
+      ? '<p>Sign in to send an enquiry using your verified email.</p>' + button('Sign in', '/account/?next=' + next)
       : '<form class="stack" id="enquiry"><label class="field">Your name<input name="name" autocomplete="name" maxlength="150" required></label>' +
-        '<label class="field">Destination<select name="country"><option value="">Undecided</option>' + countryOptions() + '</select></label>' +
-        '<label class="field">Purpose<select name="purpose"><option value="">Undecided</option>' + purposeOptions('') + '</select></label>' +
-        '<label class="field">How can we help?<textarea name="message" maxlength="3000"></textarea></label>' +
+        '<label class="field">Destination<select name="country"><option value="">Undecided</option>' + countryOptions(params.get('country')) + '</select></label>' +
+        '<label class="field">Purpose<select name="purpose"><option value="">Undecided</option>' + purposeOptions(params.get('purpose')) + '</select></label>' +
+        '<label class="field">How can we help?<textarea name="message" maxlength="3000">' + (service ? e('Service: ' + service + '\n\n') : '') + '</textarea></label>' +
         '<p class="muted">Keep passport numbers, payment details and documents out of this form.</p>' +
         '<label class="check"><input name="consent" type="checkbox" required> I agree that Shiksha Guide may use my details to respond to this enquiry.</label>' +
         '<div><button class="primary">Send enquiry</button></div><p class="status" role="status"></p></form>') + '</section>';
@@ -121,28 +129,54 @@ function render() {
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
   else if (page.pathname === '/about/') body = '<h1>About Shiksha Guide</h1><p>Shiksha Guide was founded by Chirag Doshi in Surat, Gujarat. The Global Visa &amp; Travel Hub helps Indian passport holders research destinations and prepare for international travel.</p>' + button('Explore visa guidance', '/visa-guide/');
   else body = '<h1>Service catalogue</h1><div id="services-catalogue" aria-live="polite"><p>Check with Shiksha Guide for current availability.</p></div>' + button('Contact us', '/contact.html');
-  app.innerHTML = shell(body);
-  if (page.pathname === '/visa-finder/') refreshFinder(purpose);
+  app.innerHTML = page.pathname === '/service-catalogue/' && params.has('embed')
+    ? '<main class="wrap" id="main" aria-label="Visa services"><div id="services-catalogue" aria-live="polite">Checking available services…</div></main>' : shell(body);
+  if (page.pathname === '/visa-finder/') {
+    refreshFinder(purpose, finderCatalogue);
+    if (!finderCatalogue) loadCatalogue(db).then(rows => {
+      finderCatalogue = rows || [];
+      refreshFinder(purpose, finderCatalogue);
+    }).catch(() => {
+      const status = document.querySelector('#finder-count');
+      if (status) status.textContent = 'Available destinations could not be loaded. Try again shortly.';
+    });
+  }
   if (page.pathname === '/service-catalogue/') refreshServices();
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
+  if (page.destination && page.module === 'visa') loadDestinationOffers();
   if (account && page.pathname === '/account/') { loadCases(); loadSavedTrips(); }
 }
 
 async function refreshServices() {
   const outlet = document.querySelector('#services-catalogue');
-  const params = new URL(location.href).searchParams;
-  const current = Math.max(1, Math.min(10000, Number.parseInt(params.get('page'), 10) || 1));
+  const country = directory.find(item => item.code === params.get('country'))?.code || '';
+  const type = purposes.includes(params.get('type')) ? params.get('type') : '';
   try {
-    const rows = await loadServices(db, false, (current - 1) * 25);
+    const rows = await loadCatalogue(db);
     if (!rows || !outlet.isConnected) return;
-    const previous = current > 1 ? button('Previous services', '?page=' + (current - 1)) : '';
-    const next = rows.length > 25 ? button('Next services', '?page=' + (current + 1)) : '';
-    const navigation = previous || next ? '<nav class="row" aria-label="Service pages">' + previous + next + '</nav>' : '';
-    outlet.innerHTML = serviceCards(rows.slice(0, 25)) + navigation;
+    const priority = code => code === 'US' ? 0 : code === 'CA' ? 1 : 2;
+    const matches = rows.filter(row => (!country || row.country_code === country) && (!type || row.purpose === type));
+    matches.sort((a, b) => priority(a.country_code) - priority(b.country_code) || a.title.localeCompare(b.title));
+    const versions = await loadServiceChecklists(db, matches.map(row => row.id), true);
+    if (!outlet.isConnected) return;
+    outlet.innerHTML = catalogueFilters(rows, country, type, params.has('embed'), params.get('embed') === 'country') + serviceCards(matches, versions);
   } catch {
     outlet.textContent = 'The service catalogue is temporarily unavailable. Contact Shiksha Guide to check availability.';
+  }
+}
+
+async function loadDestinationOffers() {
+  const outlet = document.querySelector('#destination-offers');
+  try {
+    const rows = await loadCatalogue(db);
+    if (!rows || !outlet.isConnected) return;
+    const offers = rows.filter(row => row.country_code === page.destination.code);
+    const versions = await loadServiceChecklists(db, offers.map(row => row.id), true);
+    if (outlet.isConnected) outlet.innerHTML = '<h2>Available Shiksha Guide services</h2>' + serviceCards(offers, versions);
+  } catch {
+    outlet.textContent = 'Visa services are temporarily unavailable.';
   }
 }
 
@@ -302,7 +336,7 @@ async function refreshWorkspace() {
 
 app.addEventListener('input', ({ target }) => {
   if (target.id === 'finder-search' || target.id === 'finder-region') {
-    refreshFinder(purpose);
+    refreshFinder(purpose, finderCatalogue);
     return;
   }
   if (target.id !== 'search' && target.id !== 'region') return;
@@ -314,13 +348,13 @@ app.addEventListener('input', ({ target }) => {
   document.querySelector('#directory-count').textContent = items.length ? items.length + (items.length === 1 ? ' destination' : ' destinations') : 'No matching destinations.';
 });
 app.addEventListener('change', ({ target }) => {
-  if (target.id === 'finder-region') refreshFinder(purpose);
+  if (target.id === 'finder-region') refreshFinder(purpose, finderCatalogue);
   if (target.id === 'finder-purpose') {
     purpose = target.value;
     const next = new URL(location.href);
     next.searchParams.set('purpose', purpose);
     history.replaceState({}, '', next);
-    refreshFinder(purpose);
+    refreshFinder(purpose, finderCatalogue);
   }
   if (target.id === 'purpose') {
     purpose = target.value;
@@ -381,6 +415,7 @@ app.addEventListener('submit', async event => {
     location.assign(url);
     return;
   }
+  if (form.id === 'service-search') return;
   event.preventDefault();
   const data = new FormData(form, event.submitter);
   const submit = event.submitter || form.querySelector('button[type=submit],button:not([type])');
