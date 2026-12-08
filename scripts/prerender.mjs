@@ -29,7 +29,7 @@ const links = nav.map(([label, path]) => '<a href="' + path + '">' + escape(labe
 const directoryLinks = module => directory.map(({ code, name, region }) =>
   '<a class="tile" href="' + pathFor(module, code) + '"><strong>' + escape(name) +
   '</strong><small>' + escape(region) + '</small></a>').join('');
-const routes = [...top, '/account/', '/workspace/', '/enquire/', '/service-catalogue/', ...directory.flatMap(({ code }) => [pathFor('visa', code), pathFor('travel', code)])];
+const routes = [...top, '/account/', '/workspace/', '/enquire/', '/service-catalogue/', '/indian-passport-entry/', ...directory.flatMap(({ code }) => [pathFor('visa', code), pathFor('travel', code)])];
 
 for (const pathname of routes) {
   const page = pageFor(pathname);

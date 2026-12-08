@@ -1,5 +1,5 @@
 import { directory, purposes, pathFor, escape as e } from './shared.js';
-import { visaEntryResources } from './services.js';
+import { visaEntryResources } from './indian-passport-entry.js';
 
 const regionNames = [...new Set(directory.map(item => item.region))].sort();
 const normalize = text => String(text).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('en');

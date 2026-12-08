@@ -75,3 +75,9 @@ textarea{min-height:6rem;resize:vertical}
 #case-workspace{scroll-margin-top:5rem;overflow-wrap:anywhere}
 
 .finder-flag-image{display:block;object-fit:contain;width:44px;height:30px;flex:none}
+
+.entry-options .table-scroll { overflow-x: auto; }
+.entry-options table { width: 100%; border-collapse: collapse; }
+.entry-options th, .entry-options td { padding: .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line, #a7b4b6); }
+.entry-options tbody th { min-width: 8rem; }
+.entry-options td:last-child { min-width: 7rem; }

@@ -37,9 +37,9 @@ export function pageFor(inputPath) {
   const code = module ? pathname.slice(modules[module].length).replace(/\/$/, '').toUpperCase() : '';
   const destination = code ? directory.find(item => item.code === code) : undefined;
   const label = Object.fromEntries(nav.map(([name, path]) => [path, name]))[pathname];
-  const missing = !label && !destination && !['/account/', '/workspace/', '/enquire/', '/service-catalogue/'].includes(pathname);
+  const missing = !label && !destination && !['/account/', '/workspace/', '/enquire/', '/service-catalogue/', '/indian-passport-entry/'].includes(pathname);
   const heading = missing ? 'Page not found' : destination ? destination.name + ' ' + moduleNames[module] :
-    label || ({ '/account/': 'Your account', '/workspace/': 'Team workspace', '/enquire/': 'Send an enquiry', '/service-catalogue/': 'Service catalogue' })[pathname];
+    label || ({ '/account/': 'Your account', '/workspace/': 'Team workspace', '/enquire/': 'Send an enquiry', '/service-catalogue/': 'Service catalogue', '/indian-passport-entry/': 'Indian passport entry options' })[pathname];
   const description = destination
     ? (module === 'visa' ? 'Browse reviewed visa guidance for ' : 'Plan documents, baggage and arrival for ') +
       destination.name + ' as an Indian passport holder.'
@@ -53,6 +53,7 @@ export function pageFor(inputPath) {
       '/insights/': 'See recent visa and travel guidance checked against official sources and approved by Shiksha Guide.',
       '/contact/': 'Contact Shiksha Guide for visa guidance and travel preparation.',
       '/enquire/': 'Send Shiksha Guide an online enquiry about visa guidance and travel preparation.',
+      '/indian-passport-entry/': 'Look up visa-free and visa-on-arrival options for short visits on an ordinary Indian passport.',
       '/service-catalogue/': 'Browse currently offered Shiksha Guide support and service fee information.'
     })[pathname] || 'Shiksha Guide Global Visa & Travel Hub.';
   return { pathname, module, destination, heading, description, missing, private: pathname === '/account/' || pathname === '/workspace/' };

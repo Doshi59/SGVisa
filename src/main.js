@@ -5,7 +5,8 @@ import { db, result, knowledgeFields } from './client.js';
 import { directory, purposes, pathFor, pageFor, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
-import { loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards, visaEntryResources } from './services.js';
+import { loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
+import { entryPage, entryResults, visaEntryResources } from './indian-passport-entry.js';
 
 const app = document.querySelector('#app');
 const page = pageFor(location.pathname);
@@ -123,6 +124,7 @@ function render() {
   else if (page.module) body = page.destination ? destinationPage() : directoryPage();
   else if (page.pathname === '/') body = home();
   else if (page.pathname === '/visa-finder/') body = finderPage(purpose);
+  else if (page.pathname === '/indian-passport-entry/') body = entryPage();
   else if (['/contact/', '/enquire/'].includes(page.pathname)) body = contact();
   else if (page.pathname === '/account/') body = accountPage();
   else if (page.pathname === '/workspace/') body = workspace(role, workspaceState, { countryOptions, purposeOptions });
@@ -158,7 +160,9 @@ async function refreshServices() {
     if (!rows || !outlet.isConnected) return;
     const priority = code => code === 'US' ? 0 : code === 'CA' ? 1 : 2;
     const matches = rows.filter(row => (!country || row.country_code === country) && (!type || row.purpose === type));
-    matches.sort((a, b) => priority(a.country_code) - priority(b.country_code) || a.title.localeCompare(b.title));
+    const names = new Map(directory.map(item => [item.code, item.name]));
+    matches.sort((a, b) => priority(a.country_code) - priority(b.country_code) ||
+      (names.get(a.country_code) || '').localeCompare(names.get(b.country_code) || '') || a.title.localeCompare(b.title));
     const versions = await loadServiceChecklists(db, matches.map(row => row.id), true);
     if (!outlet.isConnected) return;
     outlet.innerHTML = catalogueFilters(rows, country, type, params.has('embed'), params.get('embed') === 'country') + serviceCards(matches, versions);
@@ -335,6 +339,11 @@ async function refreshWorkspace() {
 }
 
 app.addEventListener('input', ({ target }) => {
+  if (target.id === 'entry-search' || target.id === 'entry-type') {
+    document.querySelector('#entry-results').innerHTML = entryResults(
+      document.querySelector('#entry-search').value, document.querySelector('#entry-type').value);
+    return;
+  }
   if (target.id === 'finder-search' || target.id === 'finder-region') {
     refreshFinder(purpose, finderCatalogue);
     return;

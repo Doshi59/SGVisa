@@ -536,3 +536,25 @@ test('landmark photos are credited on country pages and omitted for unverified d
   await page.goto('/visa-guide/ax/');
   await expect(page.locator('.stage-landmark')).toHaveCount(0);
 });
+
+test('Indian passport entry lists separate exemptions, arrival visas and advance authorisations', async ({ page }) => {
+  await page.goto('/travel-essentials/');
+  await page.getByRole('link', { name: 'Search the Indian passport entry lists' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Indian passports');
+  const search = page.getByRole('searchbox', { name: 'Search destination' });
+  await search.fill('Thailand');
+  await expect(page.getByRole('row', { name: /Thailand/ })).toContainText('Up to 30 days');
+  await expect(page.getByRole('row', { name: /Thailand/ }).getByRole('link')).toHaveAttribute('href', /thaiembassy/);
+  await page.getByLabel('Entry type').selectOption('arrival');
+  await expect(page.getByRole('row', { name: /Thailand/ })).toHaveCount(0);
+  await search.fill('Maldives');
+  await expect(page.getByRole('row', { name: /Maldives/ })).toContainText('IMUGA');
+  await search.fill('Sri Lanka');
+  await expect(page.getByRole('row', { name: /Sri Lanka/ })).toHaveCount(0);
+  await page.getByLabel('Entry type').selectOption('other');
+  await expect(page.getByRole('row', { name: /Sri Lanka/ })).toContainText('Apply before arrival');
+  await page.clock.setFixedTime(new Date('2027-01-01T02:00:00+05:30'));
+  await page.getByLabel('Entry type').selectOption('free');
+  await search.fill('Malaysia');
+  await expect(page.getByRole('row', { name: /Malaysia/ })).toContainText('published entry window has ended');
+});

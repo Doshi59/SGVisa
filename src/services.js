@@ -1,6 +1,6 @@
 import { directory, escape as e, safeSource } from './shared.js';
 
-const serviceFields = 'id,title,country_code,purpose,included,excluded,currency,consulting_fee,government_fee_note,third_party_fee_note,active,public_visible';
+const serviceFields = 'id,title,country_code,purpose,included,excluded,currency,consulting_fee,government_fee_note,third_party_fee_note,official_source_url,active,public_visible';
 const noCatalogue = new Set(['42P01', 'PGRST205']);
 const input = (row, name, attrs) => '<input name="' + name + '" ' + attrs + ' value="' + e(row[name]) + '">';
 const area = (row, name, max, required = false) => '<textarea name="' + name + '" maxlength="' + max + '"' +
@@ -53,13 +53,6 @@ export async function loadServiceChecklists(db, ids, published = false) {
   return data;
 }
 
-export function visaEntryResources() {
-  return '<section class="panel" aria-label="Visa-free and visa-on-arrival guidance">' +
-    '<h2>Visa-free entry, visa on arrival and eVisa</h2>' +
-    '<p>India’s Ministry of External Affairs lists the options and conditions for ordinary Indian passport holders. Check the destination’s official rules for your travel purpose and transit route before booking.</p>' +
-    '<a href="https://www.mea.gov.in/VFFIN.htm" target="_blank" rel="noopener noreferrer">Check the official country lists</a></section>';
-}
-
 export function catalogueFilters(rows, country, type, embedded, fixedCountry) {
   const codes = new Set(rows.map(row => row.country_code));
   const regions = Map.groupBy(directory.filter(item => codes.has(item.code) || item.code === country), item => item.region);
@@ -88,6 +81,7 @@ export function serviceCards(rows, versions = []) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
     const country = directory.find(item => item.code === row.country_code)?.name;
+    const officialSource = safeSource(row.official_source_url);
     const checklist = versions.find(version => version.service_id === row.id);
     const fee = row.consulting_fee === null || row.consulting_fee === undefined ? 'Ask for a quotation' :
       new Intl.NumberFormat('en-IN', { style: 'currency', currency: row.currency }).format(Number(row.consulting_fee));
@@ -99,6 +93,7 @@ export function serviceCards(rows, versions = []) {
       '<dl><dt>Consulting fee</dt><dd>' + e(fee) + '</dd>' +
       '<dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Confirm separately') + '</dd>' +
       '<dt>Third-party charges</dt><dd>' + e(row.third_party_fee_note || 'Confirm separately') + '</dd></dl>' +
+      (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visitor visa information</a></p>' : '') +
       (checklist ? '<details><summary>Document checklist</summary>' + checklistDetails(checklist) + '</details>' : '') +
       '<p><a href="/enquire/?' + e(enquiry.toString()) + '" target="_top">Enquire about this service</a></p></article>';
   }).join('') + '</div>';
@@ -119,6 +114,7 @@ function serviceForm(row, controls) {
     label('Consulting fee', input(row, 'consulting_fee', 'type="number" min="0" max="9999999999.99" step="0.01"')) + '</div>' +
     label('Government fees', area(row, 'government_fee_note', 500)) +
     label('Third-party charges', area(row, 'third_party_fee_note', 500)) +
+    label('Official visa information URL', input(row, 'official_source_url', 'type="url" maxlength="1000"')) +
     checked(row, 'active', 'Service is active') + checked(row, 'public_visible', 'Show service on the public website') +
     '<div><button class="primary" type="submit">Save service</button></div><p class="status" role="status"></p></form>';
 }
@@ -165,10 +161,12 @@ export function serviceCatalogue(rows, controls, countries, versions = []) {
 export function servicePayload(data) {
   const values = Object.fromEntries(['title', 'country_code', 'purpose', 'included', 'excluded', 'government_fee_note', 'third_party_fee_note']
     .map(key => [key, data.get(key)?.trim() || null]));
+  const officialSource = data.get('official_source_url')?.trim();
+  if (officialSource && !safeSource(officialSource)) throw new Error('Use an HTTPS URL for official visa information.');
   const active = data.has('active');
   const visible = data.has('public_visible');
   if (visible && !values.country_code) throw new Error('Choose a destination before showing this service publicly.');
   if (visible && !active) throw new Error('Activate this service before showing it publicly.');
-  return { ...values, currency: data.get('currency').toUpperCase(), consulting_fee: data.get('consulting_fee') || null,
+  return { ...values, official_source_url: officialSource || null, currency: data.get('currency').toUpperCase(), consulting_fee: data.get('consulting_fee') || null,
     active, public_visible: visible };
 }
