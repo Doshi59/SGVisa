@@ -45,6 +45,13 @@ export async function restoreApprovedSite({ staging }) {
     }
   }
 
+  // The existing Ask feature runs on Lovable's server. Keep its link on the approved hosted tool.
+  const ask = 'https://sgvisa.lovable.app/ask.html';
+  await writeFile(join(output, 'ask.html'), '<!doctype html><html lang="en"><head>' +
+    '<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">' +
+    '<meta http-equiv="refresh" content="0;url=' + ask + '"><title>Ask Shiksha Guide</title></head>' +
+    '<body><p><a href="' + ask + '">Open Ask Shiksha Guide</a></p></body></html>');
+
   for (const [route, original] of originalPages) {
     const html = await readFile(join(output, original), 'utf8');
     const directory = join(output, route);

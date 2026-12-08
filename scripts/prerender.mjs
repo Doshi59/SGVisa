@@ -3,7 +3,14 @@ import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
 import { nav, directory, pageFor, pathFor, escape } from '../src/shared.js';
 
-const shell = await readFile('dist/index.html', 'utf8');
+const entry = await readFile('dist/index.html', 'utf8');
+const shellCache = 'node_modules/.cache/sg-visa-entry.html';
+const isHubEntry = entry.includes('<div id="app"></div>');
+const shell = isHubEntry ? entry : await readFile(shellCache, 'utf8');
+if (isHubEntry) {
+  await mkdir('node_modules/.cache', { recursive: true });
+  await writeFile(shellCache, shell);
+}
 const env = loadEnv('production', process.cwd(), 'VITE_');
 const siteSetting = env.VITE_SITE_URL?.trim();
 let origin;

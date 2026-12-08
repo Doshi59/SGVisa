@@ -431,6 +431,11 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await expect(page.locator('header nav a')).toHaveCount(5);
   await expect(page.locator('canvas[data-engine]')).toBeVisible();
   await expect(page.getByRole('link',{name:'Client account',exact:true})).toHaveAttribute('href','/account/');
+  await page.goto('/student-plan.html');
+  await expect(page.getByRole('heading',{level:1})).toContainText(/My study plan/i);
+  await page.goto('/checklist/');
+  await expect(page.locator('script[src="checklist-download.js"]')).toHaveCount(1);
+  expect((await page.request.get('/assets/checklist-jspdf.js')).ok()).toBe(true);
   await page.goto('/about/');
   await expect(page.getByRole('heading',{level:1})).toContainText('Your journey deserves');
   await page.goto('/services/');
