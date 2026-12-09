@@ -8,7 +8,7 @@ const flag = code => /^[A-Z]{2}$/.test(code)
   ? String.fromCodePoint(...[...code].map(letter => letter.charCodeAt(0) - 65 + 0x1f1e6))
   : '';
 
-function flagMarkup(code) {
+export function flagMarkup(code) {
   if (approvedFlags.has(code)) {
     return '<img class="finder-flag-image" src="/assets/' + code.toLowerCase() + '.svg" width="44" height="30" alt="" loading="lazy">';
   }

@@ -1,6 +1,7 @@
-import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { landmarkFigure } from '../src/landmark-media.js';
+import { servicesView, servicesTitle, servicesDescription } from './services-view.mjs';
 
 const source = 'approved-site';
 const output = 'dist';
@@ -27,21 +28,20 @@ function noIndex(html) {
     .replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>');
 }
 
-const scopedServices = [
+const scopedCountry = [
   '',
   ';{',
   '  if (typeof render === "function" && typeof app !== "undefined") {',
   '  const approvedRender = render;',
   '  render = function () {',
   '    approvedRender();',
-  '    const services = state.page === "services" ? app.querySelector("#destinations .cards") :',
-  '      state.page === "country" ? app.querySelector("#categories .cards") : null;',
+  '    const services = state.page === "country" ? app.querySelector("#categories .cards") : null;',
   '    if (!services) return;',
   '    if (state.page === "country") app.querySelector(".destination-photo")?.remove();',
   '    const frame = document.createElement("iframe");',
   '    frame.title = "Search Shiksha Guide visa services";',
-  '    frame.src = state.page === "country" ? "/service-catalogue/?embed=country&country=" +',
-  '      encodeURIComponent(state.country.toUpperCase() === "UK" ? "GB" : state.country.toUpperCase()) : "/service-catalogue/?embed=1";',
+  '    frame.src = "/service-catalogue/?embed=country&country=" +',
+  '      encodeURIComponent(state.country.toUpperCase() === "UK" ? "GB" : state.country.toUpperCase());',
   '    frame.style.cssText = "display:block;width:100%;height:20rem;border:0;";',
   '    frame.addEventListener("load", () => {',
   '      const content = frame.contentDocument?.querySelector("#app");',
@@ -52,7 +52,7 @@ const scopedServices = [
   '    });',
   '    services.replaceWith(frame);',
   '  };',
-  '  if (typeof state !== "undefined" && ["services", "country"].includes(state.page)) render();',
+  '  if (typeof state !== "undefined" && state.page === "country") render();',
   '  }',
   '}',
   '',
@@ -60,6 +60,12 @@ const scopedServices = [
 
 export async function restoreApprovedSite({ staging, stagingMedia }) {
   if (stagingMedia) await cp('staging-destination-media', join(output, 'staging-destination-media'), { recursive: true });
+  const explorerPath = join(output, 'services-explorer.html');
+  const entry = await readFile(explorerPath, 'utf8');
+  await unlink(explorerPath);
+  const explorerTags = entry.match(/<script type="module"[^>]*><\/script>|<link rel="(?:stylesheet|modulepreload)"[^>]*>/g)?.join('\n');
+  if (!explorerTags) throw new Error('Services explorer assets missing.');
+  const explorer = servicesView(stagingMedia);
   const entries = await readdir(source, { withFileTypes: true });
   for (const entry of entries) {
     const name = entry.name;
@@ -73,7 +79,16 @@ export async function restoreApprovedSite({ staging, stagingMedia }) {
       await writeFile(to, script.replace(duplicateNavLink, staging ? travelLink : ''));
     } else if (entry.isFile() && name.endsWith('.html')) {
       let html = appendLinks(await readFile(from,'utf8'), alternateEntries[name]);
-      if (staging) html = html.replace('</body>', '<script>' + scopedServices + '</script></body>');
+      if (staging && name === 'services.html') {
+        html = html.replace(/<title>[^<]*<\/title>/, '<title>' + servicesTitle + '</title>')
+          .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, '$1' + servicesDescription)
+          .replace(/(<meta property="og:title" content=")[^"]*/g, '$1' + servicesTitle)
+          .replace(/(<main\b[^>]*>)[\s\S]*?<\/main>/i, (_, main) => main + explorer + '</main>')
+          .replace('</head>', explorerTags + '</head>');
+        const initialise = 'document.getElementById("app").innerHTML=' + JSON.stringify(explorer).replaceAll('<','\\u003c') + ';' +
+          'document.title=' + JSON.stringify(servicesTitle) + ';';
+        html = html.replace('</body>', '<script>' + initialise + '</script></body>');
+      } else if (staging) html = html.replace('</body>', '<script>' + scopedCountry + '</script></body>');
       const country = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
       const figure = stagingMedia && country ? landmarkFigure(country === 'UK' ? 'GB' : country) : '';
       if (figure) html = html.replace('</main>', '</main>' + figure)

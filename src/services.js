@@ -9,11 +9,11 @@ const label = (text, html) => '<label class="field">' + text + html + '</label>'
 const checked = (row, name, text) => '<label><input type="checkbox" name="' + name + '"' +
   (row[name] ? ' checked' : '') + '> ' + text + '</label>';
 
-export async function loadServices(db, forOwner = false, offset = 0) {
+export async function loadServices(db, forOwner = false, offset = 0, pageSize = 25) {
   if (!db) return null;
   const query = db.from('hub_services').select(serviceFields).order('title').order('id');
   if (!forOwner) query.eq('active', true).eq('public_visible', true);
-  const { data, error } = await query.range(offset, offset + 25);
+  const { data, error } = await query.range(offset, offset + pageSize);
   if (error && noCatalogue.has(error.code)) return null;
   if (error) throw new Error(error.message);
   return data;
@@ -33,11 +33,12 @@ export async function loadCatalogue(db) {
   const countries = await loadCountryVisibility(db);
   if (!countries?.length) return [];
   const rows = [];
-  for (let offset = 0; ; offset += 25) {
-    const batch = await loadServices(db, false, offset);
+  const pageSize = 100;
+  for (let offset = 0; ; offset += pageSize) {
+    const batch = await loadServices(db, false, offset, pageSize);
     if (!batch) return [];
-    rows.push(...batch.slice(0, 25));
-    if (batch.length < 26) break;
+    rows.push(...batch.slice(0, pageSize));
+    if (batch.length <= pageSize) break;
   }
   const visible = new Set(countries.map(row => row.country_code));
   return rows.filter(row => visible.has(row.country_code));
@@ -77,7 +78,7 @@ export function checklistDetails(version) {
     (source ? '<p><a href="' + e(source) + '" target="_blank" rel="noopener noreferrer">Official checklist source</a></p>' : '');
 }
 
-export function serviceCards(rows, versions = []) {
+export function serviceCards(rows, versions = [], compact = false) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
     const country = directory.find(item => item.code === row.country_code)?.name;
@@ -86,13 +87,21 @@ export function serviceCards(rows, versions = []) {
     const fee = row.consulting_fee === null || row.consulting_fee === undefined ? 'Ask for a quotation' :
       new Intl.NumberFormat('en-IN', { style: 'currency', currency: row.currency }).format(Number(row.consulting_fee));
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
+    const fees = '<dl><dt>Consulting fee</dt><dd>' + e(fee) + '</dd>' +
+      '<dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Confirm separately') + '</dd>' +
+      '<dt>Third-party charges</dt><dd>' + e(row.third_party_fee_note || 'Confirm separately') + '</dd></dl>';
+    const link = '/enquire/?' + e(enquiry.toString());
+    if (compact) return '<article class="tile"><p class="sx-offer-type">' + e(row.purpose) + '</p><h2>' + e(row.title) + '</h2>' +
+      '<details><summary>What’s included and fees</summary><p>' + e(row.included) + '</p>' +
+      (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
+      (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visa requirements</a></p>' : '') +
+      (checklist ? '<details><summary>Document checklist</summary>' + checklistDetails(checklist) + '</details>' : '') +
+      '<p><a class="sx-primary" href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
     return '<article class="tile"><h2>' + e(row.title) + '</h2>' +
       ([country, row.purpose].some(Boolean) ? '<p>' + [country, row.purpose].filter(Boolean).map(e).join(' · ') + '</p>' : '') +
       '<p class="prose">' + e(row.included) + '</p>' +
       (row.excluded ? '<p class="prose"><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') +
-      '<dl><dt>Consulting fee</dt><dd>' + e(fee) + '</dd>' +
-      '<dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Confirm separately') + '</dd>' +
-      '<dt>Third-party charges</dt><dd>' + e(row.third_party_fee_note || 'Confirm separately') + '</dd></dl>' +
+      fees +
       (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visitor visa information</a></p>' : '') +
       (checklist ? '<details><summary>Document checklist</summary>' + checklistDetails(checklist) + '</details>' : '') +
       '<p><a href="/enquire/?' + e(enquiry.toString()) + '" target="_top">Enquire about this service</a></p></article>';

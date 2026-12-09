@@ -499,11 +499,21 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await page.goto('/services/');
   await expect(page.locator('main')).toContainText(/Student|Visitor|Business/);
   await expect(page.getByRole('link',{name:'Available services and fees',exact:true})).toHaveAttribute('href','/service-catalogue/');
-  const catalogue = page.frameLocator('iframe[title="Search Shiksha Guide visa services"]');
-  await catalogue.getByLabel('Service type').selectOption('Student');
-  await catalogue.getByRole('button', { name: 'Search services' }).click();
+  const catalogue = page.locator('#find-services');
+  await catalogue.getByRole('button', { name: 'By visa type' }).click();
+  await catalogue.getByRole('button', { name: 'Study', exact: true }).click();
+  await expect(catalogue.locator('.sx-country-grid img')).toHaveCount(1);
+  await catalogue.getByRole('link', { name: 'United States Study' }).click();
   await expect(catalogue.getByRole('heading', { name: 'F-1 student visa' })).toBeVisible();
   await expect(catalogue.getByRole('heading', { name: 'Dubai visitor visa' })).toHaveCount(0);
+  await expect(catalogue.getByRole('link', { name: 'Enquire about F-1 student visa' })).toHaveAttribute('href', /country=US/);
+  await expect(page.locator('iframe[title="Search Shiksha Guide visa services"]')).toHaveCount(0);
+  await catalogue.getByRole('button', { name: 'By country' }).click();
+  await catalogue.getByLabel('Region').selectOption('Asia');
+  await catalogue.getByRole('searchbox').fill('Dubai');
+  await expect(catalogue.locator('.sx-country-grid a')).toHaveCount(1);
+  await catalogue.locator('.sx-country-grid a').click();
+  await expect(catalogue.getByRole('heading', { name: 'Dubai visitor visa' })).toBeVisible();
 });
 
 test('staging finder displays flags only for destinations with matching services', async ({ page }) => {

@@ -1,0 +1,36 @@
+const features = [
+  ['US', 'United States', 'B1/B2 visitor and F-1 student visas', '/visa-us.html', 'Statue of Liberty', 'Andrew Maiman', 'Statue_of_Liberty_from_front.jpg'],
+  ['CA', 'Canada', 'Study, visit, family and work permits', '/visa-ca.html', 'Toronto skyline', 'Runner1928', 'CN_Tower_Toronto_Canada_and_Rogers_Centre.jpg'],
+];
+
+export const servicesTitle = 'Visitor & Student Visa Services from India | Shiksha Guide';
+export const servicesDescription = 'Find Shiksha Guide visa application support by country or visa type. Compare US and Canada services, explore visitor and student visas, and check Indian passport entry options.';
+
+export function servicesView(media) {
+  const featured = features.map(([code, name, summary, href, landmark, author, file]) =>
+    '<figure class="sx-feature"><a href="' + href + '" data-sx-country="' + code + '"' +
+    ' class="sx-feature-link">' +
+    (media ? '<img class="sx-landmark" src="/staging-destination-media/photos/' + code.toLowerCase() +
+      '.jpg" width="900" height="600" alt="" decoding="async">' : '') +
+    '<span class="sx-feature-copy">' +
+    (media ? '<img class="sx-flag" src="/staging-destination-media/flags/' + code.toLowerCase() +
+      '.svg" width="30" height="20" alt="">' : '') +
+    '<strong>' + name + '</strong><span>' + summary + '</span></span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
+    (media ? '<figcaption><a href="https://commons.wikimedia.org/wiki/File:' + file + '">' + landmark + ' · ' + author +
+      '</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized</figcaption>' : '') +
+    '</figure>').join('');
+  return '<div id="services-experience" class="sx">' +
+    '<div class="sx-hero"><div class="shell sx-hero-layout"><div class="sx-intro">' +
+    '<h1>Visa services for Indian travellers</h1>' +
+    '<p>Choose a destination or a visa type to see how Shiksha Guide can help you apply.</p>' +
+    '<a class="sx-primary" href="#find-services">Find visa services ↓</a>' +
+    '</div><div class="sx-featured" aria-label="Featured destinations">' + featured + '</div></div></div>' +
+    '<div class="shell sx-body"><section id="find-services" class="sx-explorer" aria-labelledby="sx-title">' +
+    '<h2 id="sx-title">Find your visa service</h2>' +
+    '<div id="sx-controls"><p><a href="/service-catalogue/">Browse the service catalogue</a> or <a href="/contact.html">contact Shiksha Guide</a>.</p></div>' +
+    '<div id="sx-results"></div></section>' +
+    '<section class="sx-travel" aria-label="Entry rules and travel preparation">' +
+    '<a href="/indian-passport-entry/"><strong>Visa-free and visa on arrival</strong><span>Check short-visit entry options for an Indian passport.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
+    '<a href="/travel-essentials/"><strong>Travel Help</strong><span>Prepare your documents, baggage and airport checklist.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
+    '</section></div></div>';
+}
