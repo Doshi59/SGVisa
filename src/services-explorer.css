@@ -69,3 +69,20 @@
 .sx-search select { font:inherit; font-weight:500; min-height:46px; width:100%; color:var(--sx-ink); border:1px solid #aea99f; background:#fff; border-radius:.55rem; padding:.6rem .75rem; }
 .sx .sx-travel { padding:0; }
 @media (max-width:490px) { .sx-destination-filters { grid-template-columns:1fr; } }
+
+.sx-country-experience { background:#fffdf9; border:1px solid #ddd8ce; margin-block:1rem; border-radius:1rem; padding:clamp(.8rem,2.5vw,1.5rem); }
+.sx-country-experience .sx-country-title { margin-bottom:.7rem; }
+.sx-country-experience .sx-country-title h2 { margin:0; }
+.sx-country-experience .sx-status { margin:.6rem 0; }
+.sx-country-experience .sx-country-links { margin:.8rem 0 0; }
+.sx-country-experience .sx-country-links a { color:#303b54; }
+.sx-finder-hero { background:radial-gradient(ellipse at right bottom,#38445e,transparent 80%),#161d37; color:#fffaf2; border-radius:1rem; padding:clamp(1.1rem,4vw,2.7rem); }
+.sx-finder-hero h1,.sx-finder-hero p { color:inherit; }
+.finder-shortcuts,.finder-purpose-chips { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.7rem; }
+.finder-shortcuts a,.finder-purpose-chips button { display:inline-flex; align-items:center; gap:.45rem; min-height:44px; background:#fff9ed; color:#17213b; border:1px solid #dbd0bc; border-radius:.6rem; padding:.35rem .65rem; font-weight:700; }
+.finder-purpose-chips button[aria-pressed=true] { background:#161d37; color:#fff9ed; border-color:#161d37; }
+.finder-shortcuts img { width:29px; height:19px; object-fit:cover; }
+.finder-card-heading { color:inherit; text-decoration:none; }
+.finder-card-heading:hover strong { text-decoration:underline; }
+.finder-card-heading > span:last-child { margin-left:auto; }
+.finder-card-heading:focus-visible,.finder-shortcuts a:focus-visible,.finder-purpose-chips button:focus-visible { outline:3px solid #a06c28; outline-offset:3px; }

@@ -1,5 +1,6 @@
 import './services-explorer.css';
 import { db } from './client.js';
+import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { flagMarkup } from './finder.js';
 import { loadCatalogue, loadServiceChecklists, serviceCards } from './services.js';
 import { directory, escape as e, pathFor } from './shared.js';
@@ -16,6 +17,18 @@ const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 const countryNames = new Map(directory.map(item => [item.code, item]));
 const section = document.querySelector('#services-experience');
 if (section) start(section);
+const legacy = document.querySelector('[data-legacy-visa-country]');
+const oldCategories = document.querySelector('#categories .cards');
+if (legacy && oldCategories) {
+  oldCategories.insertAdjacentHTML('beforebegin', countryServicesMarkup(legacy.dataset.legacyVisaCountry));
+  oldCategories.remove();
+  const panel = document.querySelector('[data-country-catalogue]');
+  mountCountryServices(panel, loadCatalogue(db));
+  document.querySelector('.countryhero .destination-photo')?.remove();
+  const verified = document.querySelector('.stage-landmark');
+  const hero = document.querySelector('.countryhero');
+  if (verified && hero) hero.after(verified);
+}
 
 async function start(panel) {
   const controls = panel.querySelector('#sx-controls');

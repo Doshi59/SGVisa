@@ -1,4 +1,6 @@
 import './style.css';
+import './services-explorer.css';
+import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { landmarkFigure } from './landmark-media.js';
 import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
@@ -72,9 +74,9 @@ function destinationPage() {
     '<h1>' + e(page.heading) + '</h1><p>For Indian passport holders travelling to ' + e(name) + '.</p>' +
     '<div class="row no-print"><label class="field">Purpose of travel<select id="purpose">' + purposeOptions(purpose) + '</select></label>' +
     button(module === 'visa' ? 'Travel checklist' : 'Visa guidance', pathFor(module === 'visa' ? 'travel' : 'visa', code) + '?purpose=' + encodeURIComponent(purpose)) +
-    '</div><section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
+    '</div>' + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
     '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
-    (module === 'travel' ? '<div id="checklist"></div>' : '<section class="panel" id="destination-offers" aria-label="Available services"></section>') +
+    (module === 'travel' ? '<div id="checklist"></div>' : '') +
     (!import.meta.env.VITE_SITE_URL?.trim() && import.meta.env.VITE_STAGING_DESTINATION_MEDIA === 'true' ? landmarkFigure(code) : '');
 }
 
@@ -147,7 +149,7 @@ function render() {
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
-  if (page.destination && page.module === 'visa') loadDestinationOffers();
+  if (page.destination && page.module === 'visa') mountCountryServices(document.querySelector('[data-country-catalogue]'), loadCatalogue(db));
   if (account && page.pathname === '/account/') { loadCases(); loadSavedTrips(); }
 }
 
@@ -168,19 +170,6 @@ async function refreshServices() {
     outlet.innerHTML = catalogueFilters(rows, country, type, params.has('embed'), params.get('embed') === 'country') + serviceCards(matches, versions);
   } catch {
     outlet.textContent = 'The service catalogue is temporarily unavailable. Contact Shiksha Guide to check availability.';
-  }
-}
-
-async function loadDestinationOffers() {
-  const outlet = document.querySelector('#destination-offers');
-  try {
-    const rows = await loadCatalogue(db);
-    if (!rows || !outlet.isConnected) return;
-    const offers = rows.filter(row => row.country_code === page.destination.code);
-    const versions = await loadServiceChecklists(db, offers.map(row => row.id), true);
-    if (outlet.isConnected) outlet.innerHTML = '<h2>Available Shiksha Guide services</h2>' + serviceCards(offers, versions);
-  } catch {
-    outlet.textContent = 'Visa services are temporarily unavailable.';
   }
 }
 
@@ -378,6 +367,13 @@ app.addEventListener('change', ({ target }) => {
   if (target.matches('[data-task]')) saveChecklist(target);
 });
 app.addEventListener('click', async ({ target }) => {
+  const filter = target.closest('[data-finder-purpose]');
+  if (filter) {
+    const dropdown = document.querySelector('#finder-purpose');
+    dropdown.value = filter.dataset.finderPurpose;
+    dropdown.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
   if (target.closest('[data-theme]')) store('sg-hub-dark', document.documentElement.classList.toggle('dark'));
   if (target.closest('[data-print]')) window.print();
   if (target.closest('[data-signout]') && db) {

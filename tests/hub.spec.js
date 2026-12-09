@@ -590,3 +590,23 @@ test('Explore footer stacks the heading and links on desktop and mobile', async 
     }
   }
 });
+
+test('Finder flags open country results and legacy country pages filter services inline', async ({ page }) => {
+  await mockOffers(page);
+  await page.goto('/visa-finder/');
+  await page.getByRole('button', { name: 'Study', exact: true }).click();
+  const match = page.locator('#finder-results .finder-card-heading');
+  await expect(match).toHaveCount(1);
+  await expect(match).toHaveAccessibleName(/United States/);
+  await match.click();
+  await expect(page.locator('.sx-offers').getByRole('heading', { name: 'F-1 student visa' })).toBeVisible();
+  await expect(page.locator('.sx-offers article')).toHaveCount(1);
+  await page.goto('/visa-us.html');
+  const offers = page.locator('[data-country-catalogue]');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(offers.getByRole('heading', { name: 'Visa services for United States' })).toBeVisible();
+  await expect(offers.locator('article')).toHaveCount(2);
+  await offers.getByRole('button', { name: 'Visitor', exact: true }).click();
+  await expect(offers.locator('article')).toHaveCount(1);
+  await expect(offers.getByRole('heading', { name: 'B1/B2 visitor visa' })).toBeVisible();
+});
