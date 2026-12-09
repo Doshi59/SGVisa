@@ -29,3 +29,7 @@
 .ask-cta{padding:18px 0;background:#fff;border-bottom:1px solid var(--line)}.ask-cta .shell{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}.ask-cta span{font-weight:700;color:var(--ink)}
 .guide-sidebar .ask-link{margin-top:10px}
 
+/* Keep the shared footer links readable after navigation re-renders. */
+.footgrid > :nth-child(2) { display: grid; align-content: start; justify-items: start; gap: 4px; }
+.footgrid > :nth-child(2) > b { margin-bottom: 4px; }
+.footgrid > :nth-child(2) > :is(a, button) { display: flex; align-items: center; min-height: 44px; line-height: 1.4; text-align: left; }

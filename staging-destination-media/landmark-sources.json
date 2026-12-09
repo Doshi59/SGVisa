@@ -41,13 +41,13 @@
   },
   "AM": {
     "code": "AM",
-    "file": "Lake Sevan 2022-08-14 Sentinel-2 L2A.jpg",
+    "file": "Lake Sevan in Armenia.jpg",
     "title": "Lake Sevan, Armenia",
-    "author": "Copernicus Sentinel-2 L2A",
-    "licence": "by/3.0",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Lake_Sevan_2022-08-14_Sentinel-2_L2A.jpg",
+    "author": "Arthur Chapman",
+    "licence": "by/2.0",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Lake_Sevan_in_Armenia.jpg",
     "landmarkArticle": "https://en.wikipedia.org/wiki/Lake_Sevan",
-    "verification": "verified from Commons description or file title"
+    "verification": "verified photograph from the Commons file description and license"
   },
   "AT": {
     "code": "AT",
@@ -709,16 +709,6 @@
     "landmarkArticle": "https://en.wikipedia.org/wiki/Etosha_National_Park",
     "verification": "verified from Commons description or file title"
   },
-  "NR": {
-    "code": "NR",
-    "file": "Living on a Blue Planet - Nauru.jpg",
-    "title": "Anibare Bay, Nauru",
-    "author": "Hadi Zaher from Melbourne, Australia",
-    "licence": "by/2.0",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Living_on_a_Blue_Planet_-_Nauru.jpg",
-    "landmarkArticle": "https://en.wikipedia.org/wiki/Anibare_Bay",
-    "verification": "Commons camera coordinates are 0.6 km from the landmark coordinates"
-  },
   "NP": {
     "code": "NP",
     "file": "Mt. Everest from Gokyo Ri November 5, 2012.jpg",
@@ -1081,13 +1071,13 @@
   },
   "AF": {
     "code": "AF",
-    "file": "Stamp of Afghanistan - 1961 - Colnect 486094 - Band e Amir Lakes.jpeg",
-    "title": "Band-e Amir Lakes, Afghanistan",
-    "author": "Post of Afghanistan",
-    "licence": "public-domain",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Stamp_of_Afghanistan_-_1961_-_Colnect_486094_-_Band_e_Amir_Lakes.jpeg",
+    "file": "Lake Band-e-Amir Afghanistan.jpg",
+    "title": "Band-e Amir National Park, Afghanistan",
+    "author": "Carl Montgomery",
+    "licence": "by/2.0",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Lake_Band-e-Amir_Afghanistan.jpg",
     "landmarkArticle": "https://en.wikipedia.org/wiki/Band-e_Amir_National_Park",
-    "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
+    "verification": "verified photograph from the Commons file description and license"
   },
   "DZ": {
     "code": "DZ",
@@ -1409,26 +1399,6 @@
     "landmarkArticle": "https://en.wikipedia.org/wiki/Kuang_Si_Falls",
     "verification": "Commons file identifies landmark and country; country bounds match camera coordinates"
   },
-  "MW": {
-    "code": "MW",
-    "file": "Mammals of Lake Malawi area exhibit - Lake Malawi Museum.jpg",
-    "title": "Lake Malawi, Malawi",
-    "author": "TimCowley",
-    "licence": "by-sa/4.0",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Mammals_of_Lake_Malawi_area_exhibit_-_Lake_Malawi_Museum.jpg",
-    "landmarkArticle": "https://en.wikipedia.org/wiki/Lake_Malawi",
-    "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
-  },
-  "MV": {
-    "code": "MV",
-    "file": "2025-08-14 Mohamed Muizzu arrives back in Malé following trip to Baa Atoll (3).jpg",
-    "title": "Baa Atoll, Maldives",
-    "author": "The President's Office of the Republic of Maldives",
-    "licence": "by/4.0",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:2025-08-14_Mohamed_Muizzu_arrives_back_in_Mal%C3%A9_following_trip_to_Baa_Atoll_(3).jpg",
-    "landmarkArticle": "https://en.wikipedia.org/wiki/Baa_Atoll",
-    "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
-  },
   "FM": {
     "code": "FM",
     "file": "Nan Madol megalithic site, Pohnpei (Federated States of Micronesia) 5.jpg",
@@ -1457,16 +1427,6 @@
     "licence": "public-domain",
     "imageSource": "https://commons.wikimedia.org/wiki/File:Monte_Carlo_Casino,_Monaco_(Riviera)-LCCN2002707976.jpg",
     "landmarkArticle": "https://en.wikipedia.org/wiki/Monte_Carlo_Casino",
-    "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
-  },
-  "MZ": {
-    "code": "MZ",
-    "file": "Bazaruto Archipelago National Park (154448 - zm oli2 20240803).jpg",
-    "title": "Bazaruto Archipelago, Mozambique",
-    "author": "NASA",
-    "licence": "public-domain",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Bazaruto_Archipelago_National_Park_(154448_-_zm_oli2_20240803).jpg",
-    "landmarkArticle": "https://en.wikipedia.org/wiki/Bazaruto_Archipelago",
     "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
   },
   "NL": {
@@ -1507,16 +1467,6 @@
     "licence": "by-sa/4.0",
     "imageSource": "https://commons.wikimedia.org/wiki/File:Wawel_Bernardine_Gate-Wawel_Castle-Krak%C3%B3w.jpg",
     "landmarkArticle": "https://en.wikipedia.org/wiki/Wawel_Castle",
-    "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
-  },
-  "QA": {
-    "code": "QA",
-    "file": "Tombstone of carved marble, Egypt, Fatimid or Ayyubid era, 12th cent.; Museum of Islamic Art, Cairo (2).jpg",
-    "title": "Museum of Islamic Art, Qatar",
-    "author": "Richard Mortel",
-    "licence": "by/2.0",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Tombstone_of_carved_marble,_Egypt,_Fatimid_or_Ayyubid_era,_12th_cent.;_Museum_of_Islamic_Art,_Cairo_(2).jpg",
-    "landmarkArticle": "https://en.wikipedia.org/wiki/Museum_of_Islamic_Art%2C_Doha",
     "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
   },
   "RO": {
@@ -1588,16 +1538,6 @@
     "imageSource": "https://commons.wikimedia.org/wiki/File:Barcelona_-_Exterior_of_the_Apse_of_the_Sagrada_Fam%C3%ADlia_-_Western_exposure.jpg",
     "landmarkArticle": null,
     "verification": "Commons file identifies landmark and country; country bounds match camera coordinates"
-  },
-  "SD": {
-    "code": "SD",
-    "file": "Aethiopen. Dynastie XXV, 3. Barkal (Jebel Barkal). Grosser Felsentempel, Westwand der Cella (NYPL b14291191-44158).jpg",
-    "title": "Jebel Barkal, Sudan",
-    "author": "Scan by NYPL",
-    "licence": "public-domain",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Aethiopen._Dynastie_XXV,_3._Barkal_(Jebel_Barkal)._Grosser_Felsentempel,_Westwand_der_Cella_(NYPL_b14291191-44158).jpg",
-    "landmarkArticle": "https://en.wikipedia.org/wiki/Jebel_Barkal",
-    "verification": "Commons file identifies landmark; landmark article corroborates its country and coordinates"
   },
   "TH": {
     "code": "TH",

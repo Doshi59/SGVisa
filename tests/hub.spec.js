@@ -558,3 +558,25 @@ test('Indian passport entry lists separate exemptions, arrival visas and advance
   await search.fill('Malaysia');
   await expect(page.getByRole('row', { name: /Malaysia/ })).toContainText('published entry window has ended');
 });
+
+test('Explore footer stacks the heading and links on desktop and mobile', async ({ page }) => {
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const path of ['/', '/services.html']) {
+      await page.goto(path);
+      const explore = page.locator('.footgrid > :nth-child(2)');
+      await expect(explore).toBeVisible();
+      const positions = await explore.locator(':scope > b, :scope > a, :scope > button').evaluateAll(items =>
+        items.map(item => {
+          const { top, bottom, left } = item.getBoundingClientRect();
+          return { top, bottom, left };
+        }));
+      expect(positions).toHaveLength(4);
+      for (let i = 1; i < positions.length; i++) {
+        expect(positions[i].top - positions[i - 1].bottom).toBeGreaterThanOrEqual(4);
+        expect(positions[i].left).toBe(positions[0].left);
+        expect(positions[i].bottom - positions[i].top).toBeGreaterThanOrEqual(44);
+      }
+    }
+  }
+});

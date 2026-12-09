@@ -14,10 +14,10 @@ const verifiedLandmarks = {
     "by/2.0"
   ],
   "AF": [
-    "Stamp of Afghanistan - 1961 - Colnect 486094 - Band e Amir Lakes.jpeg",
-    "Band-e Amir Lakes, Afghanistan",
-    "Post of Afghanistan",
-    "public-domain"
+    "Lake Band-e-Amir Afghanistan.jpg",
+    "Band-e Amir National Park, Afghanistan",
+    "Carl Montgomery",
+    "by/2.0"
   ],
   "AG": [
     "Unnamed Road, Antigua and Barbuda - panoramio (2).jpg",
@@ -32,10 +32,10 @@ const verifiedLandmarks = {
     "by/2.0"
   ],
   "AM": [
-    "Lake Sevan 2022-08-14 Sentinel-2 L2A.jpg",
+    "Lake Sevan in Armenia.jpg",
     "Lake Sevan, Armenia",
-    "Copernicus Sentinel-2 L2A",
-    "by/3.0"
+    "Arthur Chapman",
+    "by/2.0"
   ],
   "AO": [
     "Kalandula Falls Pan.jpg",
@@ -673,18 +673,6 @@ const verifiedLandmarks = {
     "\"dronepicr\"",
     "by/2.0"
   ],
-  "MV": [
-    "2025-08-14 Mohamed Muizzu arrives back in Malé following trip to Baa Atoll (3).jpg",
-    "Baa Atoll, Maldives",
-    "The President's Office of the Republic of Maldives",
-    "by/4.0"
-  ],
-  "MW": [
-    "Mammals of Lake Malawi area exhibit - Lake Malawi Museum.jpg",
-    "Lake Malawi, Malawi",
-    "TimCowley",
-    "by-sa/4.0"
-  ],
   "MX": [
     "Chichen Itza 3.jpg",
     "Chichén Itzá, Mexico",
@@ -696,12 +684,6 @@ const verifiedLandmarks = {
     "Batu Caves, Malaysia",
     "Chainwit.",
     "by-sa/4.0"
-  ],
-  "MZ": [
-    "Bazaruto Archipelago National Park (154448 - zm oli2 20240803).jpg",
-    "Bazaruto Archipelago, Mozambique",
-    "NASA",
-    "public-domain"
   ],
   "NA": [
     "Dust Cloud in Etosha National Park.jpg",
@@ -744,12 +726,6 @@ const verifiedLandmarks = {
     "Mount Everest, Nepal",
     "Rdevany",
     "by-sa/3.0"
-  ],
-  "NR": [
-    "Living on a Blue Planet - Nauru.jpg",
-    "Anibare Bay, Nauru",
-    "Hadi Zaher from Melbourne, Australia",
-    "by/2.0"
   ],
   "NZ": [
     "Milford_Sound,_Mitre_Peak.jpg",
@@ -817,12 +793,6 @@ const verifiedLandmarks = {
     "Lukas from Munich, Germany",
     "by/2.0"
   ],
-  "QA": [
-    "Tombstone of carved marble, Egypt, Fatimid or Ayyubid era, 12th cent.; Museum of Islamic Art, Cairo (2).jpg",
-    "Museum of Islamic Art, Qatar",
-    "Richard Mortel",
-    "by/2.0"
-  ],
   "RO": [
     "Bran castle courtyard round tower.jpg",
     "Bran Castle, Romania",
@@ -852,12 +822,6 @@ const verifiedLandmarks = {
     "Anse Source d'Argent, Seychelles",
     "Tobias Alt, Tobi 87",
     "by-sa/4.0"
-  ],
-  "SD": [
-    "Aethiopen. Dynastie XXV, 3. Barkal (Jebel Barkal). Grosser Felsentempel, Westwand der Cella (NYPL b14291191-44158).jpg",
-    "Jebel Barkal, Sudan",
-    "Scan by NYPL",
-    "public-domain"
   ],
   "SE": [
     "Gamla stan September 2014 01.jpg",
