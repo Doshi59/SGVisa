@@ -81,3 +81,14 @@ textarea{min-height:6rem;resize:vertical}
 .entry-options th, .entry-options td { padding: .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line, #a7b4b6); }
 .entry-options tbody th { min-width: 8rem; }
 .entry-options td:last-child { min-width: 7rem; }
+
+.entry-filters > .field, .entry-filters select, .entry-options .table-scroll { min-width: 0; max-width: 100%; }
+@media (max-width: 560px) {
+  .entry-filters { display: grid; }
+  .entry-filters > .field { width: 100%; }
+  .entry-filters select { white-space: normal; }
+  .entry-options table { table-layout: fixed; }
+  .entry-options th, .entry-options td { min-width: 0; padding: .45rem .32rem; overflow-wrap: anywhere; }
+  .entry-options thead th:first-child { width: 30%; }
+  .entry-options thead th:last-child { width: 22%; }
+}

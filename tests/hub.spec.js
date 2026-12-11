@@ -548,8 +548,11 @@ test('landmark photos are credited on country pages and omitted for unverified d
 });
 
 test('Indian passport entry lists separate exemptions, arrival visas and advance authorisations', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/travel-essentials/');
   await page.getByRole('link', { name: 'Search the Indian passport entry lists' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect(await page.locator('.entry-options .table-scroll').evaluateAll(tables => tables.every(table => table.scrollWidth === table.clientWidth))).toBe(true);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Indian passports');
   const search = page.getByRole('searchbox', { name: 'Search destination' });
   await search.fill('Thailand');

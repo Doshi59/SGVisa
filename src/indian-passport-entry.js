@@ -123,7 +123,7 @@ export function entryPage() {
     '<p>For short visits on an ordinary Indian passport. Some entries require advance registration, a permit, or an eligible third-country visa. Check transit, purpose and entry-point rules with the destination before booking.</p>' +
     '<p>Sources checked <time datetime="' + checked + '">8 December 2026</time>. ' +
     '<a href="' + ministry + '" target="_blank" rel="noopener noreferrer">India’s Ministry of External Affairs overview</a>.</p>' +
-    '<div class="row"><label class="field">Search destination<input id="entry-search" type="search" autocomplete="off"></label>' +
+    '<div class="row entry-filters"><label class="field">Search destination<input id="entry-search" type="search" autocomplete="off"></label>' +
     '<label class="field">Entry type<select id="entry-type"><option value="">Both lists</option>' +
     '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Advance authorisation or direct confirmation</option></select></label></div>' +
     '<div id="entry-results" aria-live="polite">' + entryResults() + '</div>';
