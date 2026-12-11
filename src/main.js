@@ -5,7 +5,7 @@ import { countryServicesMarkup, mountCountryServices } from './country-services.
 import { landmarkFigure } from './landmark-media.js';
 import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
-import { directory, purposes, pathFor, pageFor, publicNavLinks, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
+import { directory, purposes, pathFor, pageFor, publicHeader, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
 import { loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
@@ -42,13 +42,13 @@ const button = (text, href, style = '') => '<a class="button ' + style + '" href
 const purposeOptions = value => purposes.map(item => '<option' + (item === value ? ' selected' : '') + '>' + e(item) + '</option>').join('');
 const countryOptions = selected => directory.map(({ code, name }) => '<option value="' + code + '"' + (selected === code ? ' selected' : '') + '>' + e(name) + '</option>').join('');
 const boardLink = () => role !== 'visitor' ? '<a href="/workspace/">Team workspace</a>' : '';
-const shell = body => '<a class="skip" href="#main">Skip to content</a><header><div class="wrap header-inner">' +
-  '<a class="brand" href="/"><img src="/assets/sg-logo.png" width="247" height="67" alt="Shiksha Guide — Your Compass to Success"></a>' +
-  '<div class="row"><a href="/account/">' + (account ? 'Your account' : 'Sign in') + '</a>' + boardLink() +
-  '<button type="button" data-theme aria-label="Toggle light and dark mode">◐</button></div><nav aria-label="Main">' +
-  publicNavLinks(page.module === 'visa' ? '/visa-finder/' : page.module === 'travel' ? '/travel-essentials/' :
-    page.pathname === '/enquire/' ? '/contact.html' : page.pathname) + '</nav></div></header><main class="wrap" id="main">' + body +
-  '</main><footer><div class="wrap"><p><a href="/contact.html">Contact Shiksha Guide</a> · <a href="/guides.html">Guides &amp; FAQs</a> · Surat, Gujarat</p><p>Confirm current visa and travel rules with the relevant authority.</p></div></footer>';
+const shell = body => '<a class="skip" href="#main">Skip to content</a>' +
+  publicHeader(publicNavigationSection(page)) +
+  '<main class="wrap" id="main">' + body + '</main><footer><div class="wrap">' +
+  '<p><a href="/contact.html">Contact Shiksha Guide</a> · Surat, Gujarat</p>' +
+  '<div class="row"><a href="/account/">' + (account ? 'Your account' : 'Client account') + '</a>' + boardLink() +
+  '<button type="button" data-theme aria-label="Toggle light and dark mode">◐</button></div>' +
+  '<p>Confirm current visa and travel rules with the relevant authority.</p></div></footer>';
 
 function directoryCards(module, items) {
   return items.map(({ code, name, region }) => '<a class="tile" href="' + pathFor(module, code) +
@@ -57,7 +57,7 @@ function directoryCards(module, items) {
 
 function directoryPage() {
   if (page.module === 'visa') return '<h1>' + e(page.heading) + '</h1><p>Find visa services by destination or purpose of travel.</p>' +
-    button('Open Visa Finder', '/visa-finder/') + visaEntryResources();
+    button('Browse visas by destination', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
   return '<h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p>' +
     '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +

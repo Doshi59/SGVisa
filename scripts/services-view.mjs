@@ -3,8 +3,8 @@ const features = [
   ['CA', 'Canada', 'Study, visit, family and work permits', '/visa-ca.html', 'Toronto skyline', 'Runner1928', 'CN_Tower_Toronto_Canada_and_Rogers_Centre.jpg'],
 ];
 
-export const servicesTitle = 'Visitor & Student Visa Services from India | Shiksha Guide';
-export const servicesDescription = 'Find Shiksha Guide visa application support by country or visa type. Compare US and Canada services, explore visitor and student visas, and check Indian passport entry options.';
+export const servicesTitle = 'Visa Services from India | Visitor, Study, Family & Work | Shiksha Guide';
+export const servicesDescription = 'Find Shiksha Guide visa application support by country or visa type. Browse visitor, study, family and work visa support, then check services for your destination.';
 
 export function servicesView(media) {
   const featured = features.map(([code, name, summary, href, landmark, author, file]) =>
@@ -23,10 +23,12 @@ export function servicesView(media) {
     '<div class="sx-hero"><div class="shell sx-hero-layout"><div class="sx-intro">' +
     '<h1>Visa services for Indian travellers</h1>' +
     '<p>Choose a destination or a visa type to see how Shiksha Guide can help you apply.</p>' +
-    '<a class="sx-primary" href="#find-services">Find visa services ↓</a>' +
+    '<a class="sx-primary" href="#visa-service-list">See all visa services ↓</a>' +
     '</div><div class="sx-featured" aria-label="Featured destinations">' + featured + '</div></div></div>' +
-    '<div class="shell sx-body"><section id="find-services" class="sx-explorer" aria-labelledby="sx-title">' +
-    '<h2 id="sx-title">Find your visa service</h2>' +
+    '<div class="shell sx-body"><section id="visa-service-list" class="sx-explorer" aria-labelledby="visa-service-title">' +
+    '<h2 id="visa-service-title">Visa services we offer</h2><div id="sx-service-overview"><p>Browse <a href="/service-catalogue/">all available visa services</a>.</p></div></section>' +
+    '<section id="find-services" class="sx-explorer" aria-labelledby="sx-title">' +
+    '<h2 id="sx-title">Find your visa service</h2><p><a href="/visa-finder/">Browse visas by destination</a></p>' +
     '<div id="sx-controls"><p><a href="/service-catalogue/">Browse the service catalogue</a> or <a href="/contact.html">contact Shiksha Guide</a>.</p></div>' +
     '<div id="sx-results"></div></section>' +
     '<section class="sx-travel" aria-label="Entry rules and travel preparation">' +

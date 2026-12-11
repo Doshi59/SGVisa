@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promise
 import { join } from 'node:path';
 import { landmarkFigure } from '../src/landmark-media.js';
 import { servicesView, servicesTitle, servicesDescription, contactView } from './services-view.mjs';
-import { publicNavLinks } from '../src/shared.js';
+import { publicHeader, publicNavLinks } from '../src/shared.js';
 
 const source = 'approved-site';
 const output = 'dist';
@@ -11,9 +11,9 @@ const originalPages = new Map([
   ['guides', 'guides.html'], ['faqs', 'faqs.html'], ['study', 'study.html'], ['checklist', 'checklist.html'],
 ]);
 const alternateEntries = {
-  'index.html': [['Visa Finder', '/visa-finder/'], ['Client account', '/account/']],
+  'index.html': [['Visa by Destination', '/visa-finder/'], ['Client account', '/account/']],
   'services.html': [['Available services and fees', '/service-catalogue/']],
-  'guides.html': [['Visa Finder', '/visa-finder/']],
+  'guides.html': [['Visa by Destination', '/visa-finder/']],
 };
 
 function appendLinks(html, links) {
@@ -48,7 +48,7 @@ export async function restoreApprovedSite({ staging, stagingMedia }) {
       const travelLink = '+\'<a class="navigation-link" href="/travel-essentials/">Travel Help</a>\'';
       const base = script.replace(duplicateNavLink, staging ? travelLink : '');
       const nav = 'nav.innerHTML=' + JSON.stringify(publicNavLinks()) + ';' +
-        'const section={home:"/",about:"/about.html",services:"/services.html",contact:"/contact.html",country:"/visa-finder/",category:"/services.html",checklist:"/travel-essentials/","checklist-start":"/travel-essentials/"}[state.page];' +
+        'const section={home:"/",about:"/about.html",services:"/services.html",resources:"/guides.html",contact:"/contact.html",country:"/services.html",category:"/services.html",checklist:"/travel-essentials/","checklist-start":"/travel-essentials/"}[state.page];' +
         'for(const link of nav.querySelectorAll("a")){if(link.getAttribute("href")===section){link.classList.add("active");link.setAttribute("aria-current","page")}}';
       await writeFile(to, staging ? base.replace(/nav\.innerHTML=[^\n]*?(?=\}const explore)/, () => nav) : base);
     } else if (entry.isFile() && name.endsWith('.html')) {
@@ -56,8 +56,9 @@ export async function restoreApprovedSite({ staging, stagingMedia }) {
       const rawCountry = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
       const country = rawCountry === 'UK' ? 'GB' : rawCountry;
       if (staging) {
-        const section = ({'index.html':'/','about.html':'/about.html','services.html':'/services.html','contact.html':'/contact.html'})[name] || (country ? '/visa-finder/' : '');
-        html = html.replace(/(<nav\b[^>]*\bid="links"[^>]*>)[\s\S]*?<\/nav>/i, (_, open) => open + publicNavLinks(section) + '</nav>');
+        const section = ({'index.html':'/','about.html':'/about.html','services.html':'/services.html','contact.html':'/contact.html'})[name] || (country ? '/services.html' : ['guides.html','faqs.html'].includes(name) ? '/guides.html' : '');
+        html = html.replace(/<header\b[\s\S]*?<\/header>/i, () => publicHeader(section))
+          .replace('</head>', '<link rel="stylesheet" href="/visa-hub-nav.css"></head>');
       }
       if (staging && name === 'contact.html') {
         const contact = contactView();

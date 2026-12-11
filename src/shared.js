@@ -3,17 +3,33 @@ import { regions } from './destinations.js';
 export const purposes = ['Student', 'Tourist / Visitor', 'Business', 'Work', 'Family / Dependent',
   'Permanent Residency', 'Medical', 'Transit'];
 export const publicNav = [
-  ['Home', '/'], ['About Us', '/about.html'], ['Services', '/services.html'],
-  ['Visa Finder', '/visa-finder/'], ['Travel Help', '/travel-essentials/'], ['Contact Us', '/contact.html'],
+  ['Home', '/'], ['About Us', '/about.html'], ['Visa Services', '/services.html'],
+  ['Guides & FAQs', '/guides.html'], ['Travel Help', '/travel-essentials/'], ['Contact Us', '/contact.html'],
 ];
 
 export function publicNavLinks(current = '') {
   return publicNav.map(([name, href]) => '<a class="navigation-link' + (current === href ? ' active' : '') +
-    '" href="' + href + '"' + (current === href ? ' aria-current="page"' : '') + '>' + name + '</a>').join('');
+    '" href="' + href + '"' + (current === href ? ' aria-current="page"' : '') + '>' + escape(name) + '</a>').join('');
+}
+
+export function publicNavigationSection({ pathname, module }) {
+  if (module === 'visa' || ['/services/', '/service-catalogue/', '/visa-finder/', '/indian-passport-entry/'].includes(pathname)) return '/services.html';
+  if (module === 'travel') return '/travel-essentials/';
+  if (['/enquire/', '/contact/'].includes(pathname)) return '/contact.html';
+  if (pathname === '/about/') return '/about.html';
+  return pathname;
+}
+
+export function publicHeader(current = '') {
+  return '<header class="nav hubnav"><div class="shell navin"><a class="brand" href="/" aria-label="Shiksha Guide Home">' +
+    '<img class="sg-logo" src="/assets/sg-logo.png" width="248" height="67" alt="Shiksha Guide — Your Compass to Success"></a>' +
+    '<button type="button" class="menu" aria-label="Open menu" aria-controls="links" aria-expanded="false" ' +
+    'onclick="this.setAttribute(\'aria-expanded\',this.nextElementSibling.classList.toggle(\'show\'))">☰</button>' +
+    '<nav class="links" id="links" aria-label="Main">' + publicNavLinks(current) + '</nav></div></header>';
 }
 
 export const nav = [
-  ['Home', '/'], ['About Us', '/about/'], ['Services', '/services/'], ['Visa Finder', '/visa-finder/'], ['Visa Guide', '/visa-guide/'],
+  ['Home', '/'], ['About Us', '/about/'], ['Visa Services', '/services/'], ['Visa by Destination', '/visa-finder/'], ['Visa Guide', '/visa-guide/'],
   ['Travel Essentials', '/travel-essentials/'], ['Insights', '/insights/'], ['Contact Us', '/contact/']
 ];
 

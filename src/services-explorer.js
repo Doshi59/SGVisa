@@ -54,6 +54,7 @@ async function start(panel) {
     controls.removeAttribute('aria-busy');
   }
   const countries = Map.groupBy(offers, offer => offer.country_code);
+  const categoryHeadings = { 'Tourist / Visitor': 'Visitor & tourist visas', Student: 'Study visas & permits', 'Family / Dependent': 'Family & dependent visas', Work: 'Work permits' };
   const availableTypes = [...new Set(offers.map(offer => offer.purpose).filter(Boolean))];
   const typeLabel = value => types[value] || value;
   const countLabel = count => count === 1 ? '1 service' : count + ' services';
@@ -65,6 +66,17 @@ async function start(panel) {
   let limit = pageSize;
   let revision = 0;
 
+  const overview = panel.querySelector('#sx-service-overview');
+  const byPurpose = Map.groupBy(offers, offer => offer.purpose || 'Other visa services');
+  overview.innerHTML = '<div class="sx-service-grid">' + [...byPurpose].sort(([a], [b]) => {
+    const rank = key => Object.keys(categoryHeadings).includes(key) ? Object.keys(categoryHeadings).indexOf(key) : 9;
+    return rank(a) - rank(b) || a.localeCompare(b);
+  }).map(([purpose, rows]) => {
+    const titles = [...new Set(rows.map(row => row.title))].sort();
+    return '<article class="sx-service-group"><h3>' + e(categoryHeadings[purpose] || purpose) + '</h3><ul>' +
+      titles.map(title => '<li>' + e(title) + '</li>').join('') + '</ul>' + (availableTypes.includes(purpose) ?
+        '<a data-sx-overview="' + e(purpose) + '" href="?type=' + encodeURIComponent(purpose) + '#find-services">Browse destinations <span class="sr-only">for ' + e(categoryHeadings[purpose] || purpose) + '</span></a>' : '') + '</article>';
+  }).join('') + '</div>';
   const regions = [...new Set(directory.filter(item => countries.has(item.code)).map(item => item.region))].sort();
   controls.innerHTML =
     '<div class="sx-modes" role="group" aria-label="Browse visa services">' +
@@ -164,6 +176,20 @@ async function start(panel) {
   }
 
   panel.addEventListener('click', event => {
+    const category = event.target.closest('[data-sx-overview]');
+    if (category && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      mode = 'type';
+      visaType = category.dataset.sxOverview;
+      selected = '';
+      search.value = region.value = '';
+      limit = pageSize;
+      render();
+      history.pushState({}, '', urlFor());
+      controls.closest('section').scrollIntoView({ block: 'start' });
+      search.focus({ preventScroll: true });
+      return;
+    }
     const countryLink = event.target.closest('[data-sx-country]');
     if (countryLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       if (select(countryLink.dataset.sxCountry, countryLink.classList.contains('sx-feature-link'))) event.preventDefault();

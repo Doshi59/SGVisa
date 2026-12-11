@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { landmarkFigure } from '../src/landmark-media.js';
 import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
-import { nav, directory, pageFor, pathFor, escape } from '../src/shared.js';
+import { nav, directory, pageFor, pathFor, publicHeader, publicNavigationSection, escape } from '../src/shared.js';
 
 const entry = await readFile('dist/index.html', 'utf8');
 const shellCache = 'node_modules/.cache/sg-visa-entry.html';
@@ -25,7 +25,6 @@ if (siteSetting) {
 
 const stagingMedia = !origin && env.VITE_STAGING_DESTINATION_MEDIA === 'true';
 const top = nav.map(([, path]) => path);
-const links = nav.map(([label, path]) => '<a href="' + path + '">' + escape(label) + '</a>').join(' ');
 const directoryLinks = module => directory.map(({ code, name, region }) =>
   '<a class="tile" href="' + pathFor(module, code) + '"><strong>' + escape(name) +
   '</strong><small>' + escape(region) + '</small></a>').join('');
@@ -60,8 +59,7 @@ for (const pathname of routes) {
       (addr ? '<link rel="canonical" href="' + escape(addr) + '">\n<meta property="og:url" content="' + escape(addr) + '">\n' : '') +
       (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>\n' : '') +
       '</head>')
-    .replace('<div id="app"></div>', '<div id="app"><header><div class="wrap header-inner"><a class="brand" href="/">Shiksha Guide</a>' +
-      '<nav aria-label="Main">' + links + '</nav></div></header><main class="wrap" id="main">' + content + '</main></div>');
+    .replace('<div id="app"></div>', '<div id="app">' + publicHeader(publicNavigationSection(page)) + '<main class="wrap" id="main">' + content + '</main></div>');
   const output = 'dist' + pathname;
   await mkdir(output, { recursive: true });
   await writeFile(output + 'index.html', html);

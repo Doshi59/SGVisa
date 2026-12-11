@@ -37,7 +37,7 @@ function cards(items, purpose, offered) {
 
 export function finderPage(purpose) {
   return '<div class="finder-intro sx-finder-hero">' +
-    '<h1>Find visa and travel guidance</h1>' +
+    '<h1>Visa by Destination</h1>' +
     '<p>Choose your destination and reason for travel to find the visa services we offer.</p><div class="finder-shortcuts" aria-label="Featured destinations">' +
     popular.slice(0, 2).map(code => '<a href="' + pathFor('visa', code) + '">' + flagMarkup(code) + e(directory.find(item => item.code === code).name) + '</a>').join('') +
     '</div></div>' +

@@ -125,7 +125,7 @@ test('owner can submit a research snapshot for human review', async ({ page }) =
 test('visa finder filters destinations and preserves purpose across both guide links', async ({ page }) => {
   await mockOffers(page);
   await page.goto('/visa-finder/');
-  await expect(page.getByRole('heading', { name: 'Find visa and travel guidance' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visa by Destination' })).toBeVisible();
   await expect(page.locator('#finder-count')).toHaveText('2 destinations');
   await page.getByLabel('Region').selectOption('North America');
   await page.getByRole('searchbox', { name: 'Search destination' }).fill('United States');
@@ -147,7 +147,7 @@ test('visa finder filters destinations and preserves purpose across both guide l
 test('visa finder fits a small mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/visa-finder/');
-  await expect(page.getByRole('heading', { name: 'Find visa and travel guidance' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visa by Destination' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
@@ -485,7 +485,7 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await mockOffers(page);
   await page.goto('/');
   await expect(page.getByRole('heading',{level:1})).toContainText('Your application.');
-  await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','assets/sg-logo.png');
+  await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','/assets/sg-logo.png');
   await expect(page.locator('header nav a')).toHaveCount(6);
   await expect(page.locator('header').getByRole('link', { name: 'Travel Help' })).toHaveAttribute('href', '/travel-essentials/');
   await expect(page.locator('canvas[data-engine]')).toBeVisible();
@@ -642,7 +642,7 @@ test('Contact stays inside the hub and service checklists keep the visa context'
   await mockOffers(page);
   await page.goto('/contact.html');
   const nav = page.locator('header nav');
-  await expect(nav.getByRole('link')).toHaveText(['Home','About Us','Services','Visa Finder','Travel Help','Contact Us']);
+  await expect(nav.getByRole('link')).toHaveText(['Home','About Us','Visa Services','Guides & FAQs','Travel Help','Contact Us']);
   await expect(nav.getByRole('link', { name:'Contact Us' })).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('heading', { name: 'Contact Shiksha Guide Visa Hub' })).toBeVisible();
   await expect(page.getByLabel('Email address')).toBeVisible();
@@ -652,4 +652,26 @@ test('Contact stays inside the hub and service checklists keep the visa context'
   await student.getByText('Visa application checklist').click();
   await expect(student.getByRole('link',{name:'Ask for the document checklist'})).toHaveAttribute('href', /purpose=Student/);
   await expect(student.getByRole('link',{name:'Travel preparation checklist'})).toHaveAttribute('href','/travel-essentials/us/?purpose=Student');
+});
+
+test('public header stays consistent and Services lists the available visa types', async ({ page }) => {
+  await mockOffers(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const labels = ['Home','About Us','Visa Services','Guides & FAQs','Travel Help','Contact Us'];
+  for (const route of ['/', '/services.html', '/visa-finder/', '/travel-essentials/', '/guides.html', '/contact.html']) {
+    await page.goto(route);
+    const header = page.locator('header.hubnav');
+    const menu = header.getByRole('button', { name: 'Open menu' });
+    await expect(menu).toBeVisible();
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(header.locator('nav a')).toHaveText(labels);
+  }
+  await page.goto('/services.html');
+  const overview = page.locator('#visa-service-list');
+  await expect(overview.getByText('B1/B2 visitor visa', { exact: true })).toBeVisible();
+  await expect(overview.getByText('F-1 student visa', { exact: true })).toBeVisible();
+  await overview.getByRole('link', { name: 'Browse destinations for Study visas & permits' }).click();
+  await expect(page.locator('#sx-results .sx-country-grid > a')).toHaveCount(1);
+  await expect(page.locator('#sx-results .sx-country-grid > a')).toContainText('United States');
 });
