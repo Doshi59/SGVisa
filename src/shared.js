@@ -3,8 +3,8 @@ import { regions } from './destinations.js';
 export const purposes = ['Student', 'Tourist / Visitor', 'Business', 'Work', 'Family / Dependent',
   'Permanent Residency', 'Medical', 'Transit'];
 export const publicNav = [
-  ['Home', '/'], ['About Us', '/about.html'], ['Visa Services', '/services.html'],
-  ['Guides & FAQs', '/guides.html'], ['Travel Help', '/travel-essentials/'], ['Contact Us', '/contact.html'],
+  ['Home', '/'], ['Visa Services', '/services.html'], ['Guides & FAQs', '/guides.html'],
+  ['Travel Help', '/travel-essentials/'], ['About Us', '/about.html'], ['Contact Us', '/contact.html'],
 ];
 
 export function publicNavLinks(current = '') {

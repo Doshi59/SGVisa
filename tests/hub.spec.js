@@ -642,7 +642,7 @@ test('Contact stays inside the hub and service checklists keep the visa context'
   await mockOffers(page);
   await page.goto('/contact.html');
   const nav = page.locator('header nav');
-  await expect(nav.getByRole('link')).toHaveText(['Home','About Us','Visa Services','Guides & FAQs','Travel Help','Contact Us']);
+  await expect(nav.getByRole('link')).toHaveText(['Home','Visa Services','Guides & FAQs','Travel Help','About Us','Contact Us']);
   await expect(nav.getByRole('link', { name:'Contact Us' })).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('heading', { name: 'Contact Shiksha Guide Visa Hub' })).toBeVisible();
   await expect(page.getByLabel('Email address')).toBeVisible();
@@ -657,7 +657,7 @@ test('Contact stays inside the hub and service checklists keep the visa context'
 test('public header stays consistent and Services lists the available visa types', async ({ page }) => {
   await mockOffers(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const labels = ['Home','About Us','Visa Services','Guides & FAQs','Travel Help','Contact Us'];
+  const labels = ['Home','Visa Services','Guides & FAQs','Travel Help','About Us','Contact Us'];
   for (const route of ['/', '/services.html', '/visa-finder/', '/travel-essentials/', '/guides.html', '/contact.html']) {
     await page.goto(route);
     const header = page.locator('header.hubnav');
