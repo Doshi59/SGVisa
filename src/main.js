@@ -1,4 +1,5 @@
 import './style.css';
+import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
 import './services-explorer.css';
 import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { landmarkFigure } from './landmark-media.js';
@@ -9,6 +10,8 @@ import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
 import { loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
 import { entryPage, entryResults, visaEntryResources } from './indian-passport-entry.js';
+
+bindPublicEnquiry();
 
 const app = document.querySelector('#app');
 const page = pageFor(location.pathname);
@@ -105,22 +108,12 @@ function accountPage() {
 }
 
 function contact() {
-  const service = (params.get('service') || '').slice(0, 120);
-  const next = encodeURIComponent('/enquire/' + location.search);
-  return '<h1>Contact Us</h1><p>Email <a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a> or visit the ' +
-    '<a href="https://www.shikshaguide.in/">official Shiksha Guide website</a>.</p>' +
-    '<section class="panel"><h2>Send an enquiry</h2>' + (!account
-      ? '<p>Sign in to send an enquiry using your verified email.</p>' + button('Sign in', '/account/?next=' + next)
-      : '<form class="stack" id="enquiry"><label class="field">Your name<input name="name" autocomplete="name" maxlength="150" required></label>' +
-        '<label class="field">Destination<select name="country"><option value="">Undecided</option>' + countryOptions(params.get('country')) + '</select></label>' +
-        '<label class="field">Purpose<select name="purpose"><option value="">Undecided</option>' + purposeOptions(params.get('purpose')) + '</select></label>' +
-        '<label class="field">How can we help?<textarea name="message" maxlength="3000">' + (service ? e('Service: ' + service + '\n\n') : '') + '</textarea></label>' +
-        '<p class="muted">Keep passport numbers, payment details and documents out of this form.</p>' +
-        '<label class="check"><input name="consent" type="checkbox" required> I agree that Shiksha Guide may use my details to respond to this enquiry.</label>' +
-        '<div><button class="primary">Send enquiry</button></div><p class="status" role="status"></p></form>') + '</section>';
+  return '<h1>Send a visa enquiry</h1><p>Tell us what you need help with and we’ll reply by email.</p>' +
+    '<section class="panel" aria-label="Visa enquiry">' + enquiryForm(params, account?.email) + '</section>';
 }
 
 function render() {
+  if (['/contact/', '/enquire/'].includes(page.pathname) && app.querySelector('[data-public-enquiry]')) return;
   let body;
   if (page.missing) body = '<h1>Page not found</h1>' + button('Go to the homepage', '/');
   else if (page.module) body = page.destination ? destinationPage() : directoryPage();
@@ -420,7 +413,7 @@ app.addEventListener('submit', async event => {
     location.assign(url);
     return;
   }
-  if (form.id === 'service-search') return;
+  if (form.id === 'service-search' || form.matches('[data-public-enquiry]')) return;
   event.preventDefault();
   const data = new FormData(form, event.submitter);
   const submit = event.submitter || form.querySelector('button[type=submit],button:not([type])');
@@ -446,11 +439,6 @@ app.addEventListener('submit', async event => {
       document.querySelector('[name=code]')?.focus();
     } else if (form.id === 'otp-confirm') {
       await result(db.auth.verifyOtp({ email: sentTo, token: String(data.get('code')), type: 'email' }));
-    } else if (form.id === 'enquiry') {
-      await result(db.rpc('hub_submit_enquiry', { p_name: data.get('name'), p_country: data.get('country'),
-        p_purpose: data.get('purpose'), p_message: data.get('message'), p_consent: data.has('consent') }));
-      form.reset();
-      status.textContent = 'Enquiry received.';
     } else {
       await handleWorkspace.submit(db, form.dataset.taskForm, data);
       await refreshWorkspace();

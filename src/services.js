@@ -96,7 +96,7 @@ export function serviceCards(rows, versions = [], compact = false) {
       (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
       (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visa requirements</a></p>' : '') +
       (checklist ? '<details><summary>Document checklist</summary>' + checklistDetails(checklist) + '</details>' : '') +
-      '<p><a class="sx-primary" href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
+      '<p><a class="sx-primary" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
     return '<article class="tile"><h2>' + e(row.title) + '</h2>' +
       ([country, row.purpose].some(Boolean) ? '<p>' + [country, row.purpose].filter(Boolean).map(e).join(' · ') + '</p>' : '') +
       '<p class="prose">' + e(row.included) + '</p>' +
@@ -104,7 +104,7 @@ export function serviceCards(rows, versions = [], compact = false) {
       fees +
       (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visitor visa information</a></p>' : '') +
       (checklist ? '<details><summary>Document checklist</summary>' + checklistDetails(checklist) + '</details>' : '') +
-      '<p><a href="/enquire/?' + e(enquiry.toString()) + '" target="_top">Enquire about this service</a></p></article>';
+      '<p><a data-enquiry-link href="/enquire/?' + e(enquiry.toString()) + '" target="_top">Enquire about this service</a></p></article>';
   }).join('') + '</div>';
 }
 

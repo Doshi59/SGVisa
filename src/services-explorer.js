@@ -1,9 +1,12 @@
 import './services-explorer.css';
+import { bindPublicEnquiry } from './public-enquiry.js';
 import { db } from './client.js';
 import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { flagMarkup } from './finder.js';
 import { loadCatalogue, loadServiceChecklists, serviceCards } from './services.js';
 import { directory, escape as e, pathFor } from './shared.js';
+
+bindPublicEnquiry();
 
 const views = { country: 'By country', type: 'By visa type' };
 const types = {

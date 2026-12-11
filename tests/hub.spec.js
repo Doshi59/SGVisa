@@ -56,7 +56,7 @@ async function mockProject(page, role, extra) {
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
     if (path === '/rest/v1/rpc/hub_claim_access') return reply(role);
-    if (path === '/rest/v1/rpc/hub_submit_enquiry') return reply(visitorId);
+    if (path === '/rest/v1/rpc/hub_submit_public_enquiry') return reply(visitorId);
     if (path === '/rest/v1/rpc/hub_review_knowledge') {
       expect(route.request().postDataJSON().p_publish).toBe(true);
       record.status = 'published';
@@ -94,7 +94,8 @@ test('visitor can complete the OTP screen, save to their account and submit an e
   await expect(page.getByRole('checkbox', { name: 'Passport', exact: true })).toBeChecked();
   await page.goto('/enquire/');
   await page.getByLabel('Your name').fill('Test Visitor');
-  await page.getByLabel('I agree that Shiksha Guide').check();
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Shiksha Guide may contact me').check();
   await page.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(page.getByText('Enquiry received.')).toBeVisible();
   await page.goto('/workspace/');
@@ -612,4 +613,27 @@ test('Finder flags open country results and legacy country pages filter services
   await offers.getByRole('button', { name: 'Visitor', exact: true }).click();
   await expect(offers.locator('article')).toHaveCount(1);
   await expect(offers.getByRole('heading', { name: 'B1/B2 visitor visa' })).toBeVisible();
+});
+
+test('guests enquire from a service without signing in or losing context', async ({ page }) => {
+  await mockOffers(page);
+  await page.route('**/rest/v1/rpc/hub_submit_public_enquiry', route => route.fulfill({ status: 204 }));
+  await page.goto('/visa-us.html');
+  const offer = page.getByRole('link', { name: 'Enquire about B1/B2 visitor visa' });
+  await offer.click();
+  const form = page.getByRole('dialog');
+  await expect(form).toContainText('United States · B1/B2 visitor visa');
+  await form.getByLabel('Your name').fill('Example Traveller');
+  await form.getByLabel('Email address').fill('traveller@example.test');
+  await form.getByLabel('Shiksha Guide may contact me').check();
+  const sent = page.waitForRequest('**/rest/v1/rpc/hub_submit_public_enquiry');
+  await form.getByRole('button', { name: 'Send enquiry' }).click();
+  expect((await sent).postDataJSON()).toMatchObject({ p_country: 'US', p_purpose: 'Tourist / Visitor', p_email: 'traveller@example.test', p_message: 'Service: B1/B2 visitor visa' });
+  await expect(form.getByRole('status')).toContainText('Enquiry received');
+  await form.getByRole('button', { name: 'Close enquiry' }).click();
+  await expect(offer).toBeFocused();
+  await expect(page).toHaveURL(/\/visa-us\.html$/);
+  await page.goto('/enquire/?country=US&purpose=Student');
+  await expect(page.getByRole('heading', { name: 'Send a visa enquiry' })).toBeVisible();
+  await expect(page.getByLabel('Email address')).toBeVisible();
 });
