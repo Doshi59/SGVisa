@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11172f">
+  <meta name="description" content="Build a temporary study-abroad plan with your goals, budget, destination choices and guide-reading progress.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="design.css">
+  <link rel="stylesheet" href="final-design.css">
+  <link rel="canonical" href="https://visa.shikshaguide.in/student-plan.html">
+  <link rel="icon" href="/assets/sg-logo.png">
+  <title>My Study Plan | Shiksha Guide</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="My Study Plan | Shiksha Guide">
+  <meta property="og:description" content="Track your study-abroad goals, estimated budget, destination choices and guide progress in one temporary plan.">
+  <meta name="twitter:card" content="summary">
+  <style>
+    .plan-main{max-width:1240px;margin:0 auto;padding:0 36px 80px}
+    .plan-head{padding:52px 0 25px}
+    .plan-head h1{margin:12px 0 10px}
+    .plan-head p{max-width:760px;color:var(--muted)}
+    .plan-note{font-size:14px;color:var(--muted);margin-top:14px}
+    .plan-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.92fr);gap:42px;align-items:start}
+    .plan-section{padding:30px 0;border-top:1px solid var(--line)}
+    .plan-section h2{font-size:26px;line-height:1.35;margin:0 0 8px}
+    .plan-section>p{margin:0 0 22px;color:var(--muted);font-size:16px}
+    .plan-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .plan-fields .field{display:grid;gap:7px}
+    .plan-fields .field.full{grid-column:1 / -1}
+    .plan-fields label,.plan-field-label{font-size:15px;font-weight:700}
+    .plan-fields textarea,.plan-fields input,.plan-fields select,.plan-filter input,.plan-filter select{width:100%;min-height:50px;border:1px solid #a7b0bf;border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:11px 13px}
+    .plan-fields textarea{min-height:110px;resize:vertical}
+    .plan-fields input:focus-visible,.plan-fields textarea:focus-visible,.plan-fields select:focus-visible,.plan-filter input:focus-visible,.plan-filter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .country-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px}
+    .country-option{display:flex;align-items:center;gap:11px;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:15px;line-height:1.35}
+    .country-option input,.guide-progress-item input{width:19px;height:19px;flex:0 0 auto;accent-color:var(--accent)}
+    .budget-total{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0 0;margin-top:18px;border-top:1px solid var(--line)}
+    .budget-total strong{font-size:25px;overflow-wrap:anywhere}
+    .plan-form-actions{display:flex;justify-content:flex-end;margin-top:26px}
+    .plan-form-actions .btn{font-size:15px;min-height:45px;padding:11px 17px}
+    .plan-progress{position:sticky;top:115px;padding-top:30px}
+    .progress-numbers{display:flex;justify-content:space-between;gap:15px;align-items:baseline;margin:20px 0 10px}
+    .progress-numbers strong{font-size:22px}
+    .progress-numbers span{font-size:14px;color:var(--muted)}
+    .plan-progress .progress{height:10px}
+    .plan-filter{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+    .plan-filter label{display:grid;gap:6px;font-weight:700;font-size:14px}
+    .plan-filter input,.plan-filter select{min-height:46px;font-size:15px}
+    .guide-progress-list{display:grid;gap:10px}
+    .guide-progress-item{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:7px;background:#fff}
+    .guide-progress-item input{margin:3px 0 0}
+    .guide-progress-item a{font-weight:700;line-height:1.45;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+    .guide-progress-item small{display:block;margin-top:5px;color:var(--muted);font-size:13px;line-height:1.5}
+    .empty-guides{padding:18px 0;color:var(--muted)}
+    .guide-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+    .guide-pagination span{font-size:14px;color:var(--muted)}
+    .guide-pagination .btn{min-height:42px;padding:8px 14px;font-size:14px}
+    .plan-status{min-height:24px;margin:14px 0 0;font-size:14px;color:var(--muted)}
+    @media(max-width:850px){.plan-layout{grid-template-columns:1fr;gap:0}.plan-progress{position:static}.plan-main{max-width:720px}.plan-progress{padding-top:15px}}
+    @media(max-width:580px){.plan-main{padding:0 20px 55px}.plan-head{padding-top:36px}.plan-fields,.plan-filter{grid-template-columns:1fr}.plan-fields .field.full{grid-column:auto}.country-options{gap:8px}.country-option{font-size:14px}.budget-total strong{font-size:21px}.plan-section{padding:25px 0}.guide-pagination{gap:8px}.guide-pagination .btn{padding:8px 11px}}
+  </style>
+</head>
+<body class="static-article">
+  <header class="nav">
+    <div class="shell navin">
+      <a class="brand" href="index.html"><img class="sg-logo" src="assets/sg-logo.png" alt="Shiksha Guide — Your Compass to Success" width="285" height="73"></a>
+      <button class="menu" aria-label="Open navigation" aria-expanded="false" onclick="const n=document.getElementById('plan-nav');this.setAttribute('aria-expanded',n.classList.toggle('show'))">☰</button>
+      <nav class="links" id="plan-nav"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="study.html">Study abroad</a><a href="guides.html">Guides &amp; FAQs</a><a href="student-plan.html" aria-current="page">My study plan</a></nav>
+    </div>
+  </header>
+  <main>
+    <div class="plan-main">
+      <div class="plan-head">
+        <span class="eyebrow">YOUR STUDY ABROAD PLANS</span>
+        <h1>My study plan</h1>
+        <p>Keep your study goal, budget, destination shortlist and guide progress together as you explore your options.</p>
+        <p class="plan-note">This plan is kept only in this browser tab’s session. It is not an account or permanent record, and it clears when the session ends.</p>
+      </div>
+
+      <div class="plan-layout">
+        <form id="student-plan-form" autocomplete="off">
+          <section class="plan-section" aria-labelledby="goal-heading">
+            <h2 id="goal-heading">Your goal</h2>
+            <p>Set down what you want to study and when you hope to begin.</p>
+            <div class="plan-fields">
+              <div class="field full"><label for="study-goal">What would you like to study?</label><textarea id="study-goal" name="goal" maxlength="600" placeholder="For example: A master’s in environmental science, with practical research experience."></textarea></div>
+              <div class="field"><label for="target-intake">Target start</label><input id="target-intake" name="targetIntake" type="month"></div>
+            </div>
+          </section>
+
+          <section class="plan-section" aria-labelledby="destination-heading">
+            <h2 id="destination-heading">Country choices</h2>
+            <p>Choose the places you want to compare. You can change this shortlist anytime.</p>
+            <div class="country-options" id="country-options"></div>
+          </section>
+
+          <section class="plan-section" aria-labelledby="budget-heading">
+            <h2 id="budget-heading">Estimated study budget</h2>
+            <p>Add the main costs you want to plan for. These are your estimates, not published fees or a quote.</p>
+            <div class="plan-fields">
+              <div class="field"><label for="budget-currency">Currency</label><select id="budget-currency" name="currency"><option value="INR">INR · Indian rupee</option><option value="USD">USD · US dollar</option><option value="GBP">GBP · British pound</option><option value="CAD">CAD · Canadian dollar</option><option value="AUD">AUD · Australian dollar</option><option value="EUR">EUR · Euro</option></select></div>
+              <div class="field"><label for="budget-tuition">Tuition</label><input id="budget-tuition" name="tuition" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+              <div class="field"><label for="budget-living">Living costs</label><input id="budget-living" name="living" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+              <div class="field"><label for="budget-travel">Travel</label><input id="budget-travel" name="travel" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+              <div class="field"><label for="budget-application">Application &amp; setup</label><input id="budget-application" name="application" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+              <div class="field"><label for="budget-other">Other</label><input id="budget-other" name="other" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+            </div>
+            <div class="budget-total"><span>Estimated total</span><strong id="budget-total" aria-live="polite">INR 0</strong></div>
+          </section>
+          <div class="plan-form-actions"><button class="btn outline" id="clear-plan" type="button">Clear this session’s plan</button></div>
+          <p class="plan-status" id="plan-status" role="status" aria-live="polite">Changes are kept only for this browser session.</p>
+        </form>
+
+        <section class="plan-progress plan-section" aria-labelledby="progress-heading">
+          <span class="eyebrow">YOUR READING PROGRESS</span>
+          <h2 id="progress-heading">Guides to explore</h2>
+          <p>Mark a guide complete as you read. You can update your progress from a guide page too.</p>
+          <div class="progress-numbers"><strong id="progress-count">0 complete</strong><span id="progress-total">of 0 guides</span></div>
+          <div class="progress" role="progressbar" aria-label="Guide reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-bar" style="width:0%"></div></div>
+          <div class="plan-filter">
+            <label for="guide-country-filter">Destination<select id="guide-country-filter"></select></label>
+            <label for="guide-search">Find a guide<input id="guide-search" type="search" placeholder="Search titles or topics"></label>
+          </div>
+          <div class="guide-progress-list" id="guide-progress-list" aria-live="polite"></div>
+          <div class="guide-pagination"><button class="btn outline" id="guide-previous" type="button" aria-label="Previous guides">← Previous</button><span id="guide-page-label">Page 1</span><button class="btn outline" id="guide-next" type="button" aria-label="Next guides">Next →</button></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><div class="shell footgrid"><div><img class="footer-logo" src="assets/sg-logo.png" alt="Shiksha Guide — Your Compass to Success" width="310" height="80"><p>Visa guidance and global education pathways.<br>Independent consultancy. Visa decisions belong to the relevant authorities.</p></div><div><b>Explore</b><p><a href="study.html">Study abroad</a><br><a href="guides.html">Guides &amp; FAQs</a><br><a href="ask.html">Ask a question</a></p></div><div><b>Contact Shiksha Guide</b><p><a href="tel:+919924619959">+91 99246 19959</a><br><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a></p></div></div></footer>
+  <script src="blogs-data.js"></script>
+  <script type="module" src="student-plan.js"></script>
+</body>
+</html>

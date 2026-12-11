@@ -1,0 +1,187 @@
+import { directory, escape as e, safeSource, pathFor } from './shared.js';
+
+const serviceFields = 'id,title,country_code,purpose,included,excluded,currency,consulting_fee,government_fee_note,third_party_fee_note,official_source_url,active,public_visible';
+const noCatalogue = new Set(['42P01', 'PGRST205']);
+const input = (row, name, attrs) => '<input name="' + name + '" ' + attrs + ' value="' + e(row[name]) + '">';
+const area = (row, name, max, required = false) => '<textarea name="' + name + '" maxlength="' + max + '"' +
+  (required ? ' required' : '') + '>' + e(row[name]) + '</textarea>';
+const label = (text, html) => '<label class="field">' + text + html + '</label>';
+const checked = (row, name, text) => '<label><input type="checkbox" name="' + name + '"' +
+  (row[name] ? ' checked' : '') + '> ' + text + '</label>';
+
+export async function loadServices(db, forOwner = false, offset = 0, pageSize = 25) {
+  if (!db) return null;
+  const query = db.from('hub_services').select(serviceFields).order('title').order('id');
+  if (!forOwner) query.eq('active', true).eq('public_visible', true);
+  const { data, error } = await query.range(offset, offset + pageSize);
+  if (error && noCatalogue.has(error.code)) return null;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function loadCountryVisibility(db, owner = false) {
+  const query = db.from('hub_country_visibility').select('country_code,visible').order('country_code');
+  if (!owner) query.eq('visible', true);
+  const { data, error } = await query;
+  if (error && noCatalogue.has(error.code)) return null;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function loadCatalogue(db) {
+  if (!db) return null;
+  const countries = await loadCountryVisibility(db);
+  if (!countries?.length) return [];
+  const rows = [];
+  const pageSize = 100;
+  for (let offset = 0; ; offset += pageSize) {
+    const batch = await loadServices(db, false, offset, pageSize);
+    if (!batch) return [];
+    rows.push(...batch.slice(0, pageSize));
+    if (batch.length <= pageSize) break;
+  }
+  const visible = new Set(countries.map(row => row.country_code));
+  return rows.filter(row => visible.has(row.country_code));
+}
+
+export async function loadServiceChecklists(db, ids, published = false) {
+  if (!ids.length) return [];
+  const query = db.from('hub_service_checklist_versions').select('id,service_id,version,items,source_url,state').in('service_id', ids).order('version', { ascending: false });
+  if (published) query.eq('state', 'published');
+  const { data, error } = await query;
+  if (error && noCatalogue.has(error.code)) return [];
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export function catalogueFilters(rows, country, type, embedded, fixedCountry) {
+  const codes = new Set(rows.map(row => row.country_code));
+  const regions = Map.groupBy(directory.filter(item => codes.has(item.code) || item.code === country), item => item.region);
+  const option = (value, name, selected) => '<option value="' + e(value) + '"' + (value === selected ? ' selected' : '') + '>' + e(name) + '</option>';
+  const countryOptions = ['US','CA'].filter(code => codes.has(code)).map(code => option(code, directory.find(item => item.code === code).name, country)).join('') +
+    [...regions].map(([region, items]) => {
+      const options = items.filter(item => !['US', 'CA'].includes(item.code)).map(item => option(item.code, item.name, country)).join('');
+      return options ? '<optgroup label="' + e(region) + '">' + options + '</optgroup>' : '';
+    }).join('');
+  const types = [...new Set(rows.map(row => row.purpose).filter(Boolean))].sort();
+  return '<form id="service-search" class="row" action="/service-catalogue/" method="get" aria-label="Search services">' +
+    (embedded ? '<input type="hidden" name="embed" value="' + (fixedCountry ? 'country' : '1') + '">' : '') +
+    (fixedCountry ? '<input type="hidden" name="country" value="' + e(country) + '">' :
+      label('Destination', '<select name="country"><option value="">All destinations</option>' + countryOptions + '</select>')) +
+    label('Service type', '<select name="type"><option value="">All service types</option>' + types.map(value => option(value, value, type)).join('') + '</select>') +
+    '<button type="submit">Search services</button></form>';
+}
+
+export function checklistDetails(version) {
+  const source = safeSource(version.source_url);
+  return '<ul>' + version.items.map(item => '<li>' + e(item) + '</li>').join('') + '</ul>' +
+    (source ? '<p><a href="' + e(source) + '" target="_blank" rel="noopener noreferrer">Official checklist source</a></p>' : '');
+}
+
+export function serviceCards(rows, versions = [], compact = false) {
+  if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
+  return '<div class="grid">' + rows.map(row => {
+    const country = directory.find(item => item.code === row.country_code)?.name;
+    const officialSource = safeSource(row.official_source_url);
+    const checklist = versions.find(version => version.service_id === row.id);
+    const fee = row.consulting_fee === null || row.consulting_fee === undefined ? 'Ask for a quotation' :
+      new Intl.NumberFormat('en-IN', { style: 'currency', currency: row.currency }).format(Number(row.consulting_fee));
+    const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
+    const fees = '<dl><dt>Consulting fee</dt><dd>' + e(fee) + '</dd>' +
+      '<dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Confirm separately') + '</dd>' +
+      '<dt>Third-party charges</dt><dd>' + e(row.third_party_fee_note || 'Confirm separately') + '</dd></dl>';
+    const link = '/enquire/?' + e(enquiry.toString());
+    const reviewed = checklist ? checklistDetails(checklist) :
+      '<p>A reviewed document checklist is not available online for this service. ' +
+      '<a data-enquiry-link href="' + link + '">Ask for the document checklist</a>.</p>';
+    const documents = '<details><summary>Visa application checklist</summary>' + reviewed + '</details>';
+    const trip = row.country_code && row.purpose ? '<p><a href="' + e(pathFor('travel', row.country_code) +
+      '?purpose=' + encodeURIComponent(row.purpose)) + '">Travel preparation checklist</a></p>' : '';
+    if (compact) return '<article class="tile"><p class="sx-offer-type">' + e(row.purpose) + '</p><h2>' + e(row.title) + '</h2>' +
+      '<details><summary>What’s included and fees</summary><p>' + e(row.included) + '</p>' +
+      (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
+      (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visa requirements</a></p>' : '') +
+      documents + trip +
+      '<p><a class="sx-primary" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
+    return '<article class="tile"><h2>' + e(row.title) + '</h2>' +
+      ([country, row.purpose].some(Boolean) ? '<p>' + [country, row.purpose].filter(Boolean).map(e).join(' · ') + '</p>' : '') +
+      '<p class="prose">' + e(row.included) + '</p>' +
+      (row.excluded ? '<p class="prose"><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') +
+      fees +
+      (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visitor visa information</a></p>' : '') +
+      documents + trip +
+      '<p><a data-enquiry-link href="/enquire/?' + e(enquiry.toString()) + '" target="_top">Enquire about this service</a></p></article>';
+  }).join('') + '</div>';
+}
+
+function serviceForm(row, controls) {
+  const selected = code => row.country_code === code ? ' selected' : '';
+  return '<form class="stack" data-task-form="service-save"><input type="hidden" name="id" value="' + e(row.id) + '">' +
+    label('Service name', input(row, 'title', 'required maxlength="120"')) +
+    label('Destination', '<select name="country_code"><option value="">Any destination</option>' + directory.map(({ code, name }) =>
+      '<option value="' + code + '"' + selected(code) + '>' + e(name) + '</option>').join('') + '</select>') +
+    label('Visa purpose', '<select name="purpose"><option value="">Any purpose</option>' +
+      controls.purposeOptions(row.purpose || '') + '</select>') +
+    label('Included support', area(row, 'included', 2000, true)) +
+    label('Excluded support', area(row, 'excluded', 2000)) +
+    '<div class="row">' +
+    label('Currency (three-letter code)', input({ currency: 'INR', ...row }, 'currency', 'required maxlength="3" pattern="[A-Za-z]{3}"')) +
+    label('Consulting fee', input(row, 'consulting_fee', 'type="number" min="0" max="9999999999.99" step="0.01"')) + '</div>' +
+    label('Government fees', area(row, 'government_fee_note', 500)) +
+    label('Third-party charges', area(row, 'third_party_fee_note', 500)) +
+    label('Official visa information URL', input(row, 'official_source_url', 'type="url" maxlength="1000"')) +
+    checked(row, 'active', 'Service is active') + checked(row, 'public_visible', 'Show service on the public website') +
+    '<div><button class="primary" type="submit">Save service</button></div><p class="status" role="status"></p></form>';
+}
+
+function checklistEditor(service, version = {}) {
+  return '<form class="stack" data-task-form="service-checklist-save">' +
+    '<input type="hidden" name="service" value="' + e(service) + '"><input type="hidden" name="id" value="' + e(version.id) + '">' +
+    label('Official source URL', input(version, 'source_url', 'type="url" required maxlength="1000"')) +
+    label('Documents, one per line', area({ items: version.items?.join('\n') }, 'items', 12050, true)) +
+    '<div><button type="submit">Save checklist draft</button></div><p class="status" role="status"></p></form>';
+}
+
+function checklistVersions(row, versions) {
+  return '<details><summary>Create checklist draft</summary>' + checklistEditor(row.id) + '</details>' +
+    versions.map(version => '<details><summary>Checklist version ' + version.version + ' · ' + e(version.state) + '</summary>' +
+      (version.state === 'draft' ? checklistEditor(row.id, version) : checklistDetails(version)) +
+      (version.state === 'archived' ? '' : '<form data-task-form="service-checklist-state">' +
+        '<input type="hidden" name="id" value="' + e(version.id) + '"><div class="row">' +
+        (version.state === 'draft' ? '<button name="action" value="publish">Publish reviewed checklist</button>' : '') +
+        '<button name="action" value="archive">Archive checklist</button></div><p class="status" role="status"></p></form>') + '</details>').join('');
+}
+
+function countryVisibility(countries) {
+  const options = directory.map(({code, name}) => {
+    const visible = countries.some(item => item.country_code === code && item.visible);
+    return '<option value="' + e(code) + '">' + e(name) + (visible ? ' · visible' : ' · hidden') + '</option>';
+  }).join('');
+  return '<details><summary>Show or hide a destination</summary><form class="row" data-task-form="service-country-visibility">' +
+    label('Destination', '<select name="country" required><option value="">Choose a destination</option>' + options + '</select>') +
+    label('Website visibility', '<select name="visibility"><option value="show">Show approved services</option><option value="hide">Hide all services</option></select>') +
+    '<button type="submit">Save visibility</button><p class="status" role="status"></p></form></details>';
+}
+
+export function serviceCatalogue(rows, controls, countries, versions = []) {
+  if (!rows) return '';
+  return '<section class="panel"><h2>Service catalogue</h2><p>List only the services Shiksha Guide is authorised to offer.</p>' +
+    (countries ? countryVisibility(countries) : '') +
+    '<details><summary>Add a service</summary>' + serviceForm({}, controls) + '</details>' +
+    rows.map(row => '<details><summary>' + e(row.title) + ' · ' + e(row.country_code || 'No destination') + ' · ' +
+      (row.public_visible ? 'Public' : row.active ? 'Internal' : 'Inactive') + '</summary>' + serviceForm(row, controls) + (countries ? checklistVersions(row, versions.filter(version => version.service_id === row.id)) : '') + '</details>').join('') +
+    '</section>';
+}
+
+export function servicePayload(data) {
+  const values = Object.fromEntries(['title', 'country_code', 'purpose', 'included', 'excluded', 'government_fee_note', 'third_party_fee_note']
+    .map(key => [key, data.get(key)?.trim() || null]));
+  const officialSource = data.get('official_source_url')?.trim();
+  if (officialSource && !safeSource(officialSource)) throw new Error('Use an HTTPS URL for official visa information.');
+  const active = data.has('active');
+  const visible = data.has('public_visible');
+  if (visible && !values.country_code) throw new Error('Choose a destination before showing this service publicly.');
+  if (visible && !active) throw new Error('Activate this service before showing it publicly.');
+  return { ...values, official_source_url: officialSource || null, currency: data.get('currency').toUpperCase(), consulting_fee: data.get('consulting_fee') || null,
+    active, public_visible: visible };
+}
