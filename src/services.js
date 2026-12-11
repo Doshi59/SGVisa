@@ -1,4 +1,4 @@
-import { directory, escape as e, safeSource } from './shared.js';
+import { directory, escape as e, safeSource, pathFor } from './shared.js';
 
 const serviceFields = 'id,title,country_code,purpose,included,excluded,currency,consulting_fee,government_fee_note,third_party_fee_note,official_source_url,active,public_visible';
 const noCatalogue = new Set(['42P01', 'PGRST205']);
@@ -91,11 +91,17 @@ export function serviceCards(rows, versions = [], compact = false) {
       '<dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Confirm separately') + '</dd>' +
       '<dt>Third-party charges</dt><dd>' + e(row.third_party_fee_note || 'Confirm separately') + '</dd></dl>';
     const link = '/enquire/?' + e(enquiry.toString());
+    const reviewed = checklist ? checklistDetails(checklist) :
+      '<p>A reviewed document checklist is not available online for this service. ' +
+      '<a data-enquiry-link href="' + link + '">Ask for the document checklist</a>.</p>';
+    const documents = '<details><summary>Visa application checklist</summary>' + reviewed + '</details>';
+    const trip = row.country_code && row.purpose ? '<p><a href="' + e(pathFor('travel', row.country_code) +
+      '?purpose=' + encodeURIComponent(row.purpose)) + '">Travel preparation checklist</a></p>' : '';
     if (compact) return '<article class="tile"><p class="sx-offer-type">' + e(row.purpose) + '</p><h2>' + e(row.title) + '</h2>' +
       '<details><summary>What’s included and fees</summary><p>' + e(row.included) + '</p>' +
       (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
       (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visa requirements</a></p>' : '') +
-      (checklist ? '<details><summary>Document checklist</summary>' + checklistDetails(checklist) + '</details>' : '') +
+      documents + trip +
       '<p><a class="sx-primary" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
     return '<article class="tile"><h2>' + e(row.title) + '</h2>' +
       ([country, row.purpose].some(Boolean) ? '<p>' + [country, row.purpose].filter(Boolean).map(e).join(' · ') + '</p>' : '') +
@@ -103,7 +109,7 @@ export function serviceCards(rows, versions = [], compact = false) {
       (row.excluded ? '<p class="prose"><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') +
       fees +
       (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visitor visa information</a></p>' : '') +
-      (checklist ? '<details><summary>Document checklist</summary>' + checklistDetails(checklist) + '</details>' : '') +
+      documents + trip +
       '<p><a data-enquiry-link href="/enquire/?' + e(enquiry.toString()) + '" target="_top">Enquire about this service</a></p></article>';
   }).join('') + '</div>';
 }

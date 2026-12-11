@@ -1,7 +1,8 @@
 import { cp, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { landmarkFigure } from '../src/landmark-media.js';
-import { servicesView, servicesTitle, servicesDescription } from './services-view.mjs';
+import { servicesView, servicesTitle, servicesDescription, contactView } from './services-view.mjs';
+import { publicNavLinks } from '../src/shared.js';
 
 const source = 'approved-site';
 const output = 'dist';
@@ -11,7 +12,6 @@ const originalPages = new Map([
 ]);
 const alternateEntries = {
   'index.html': [['Visa Finder', '/visa-finder/'], ['Client account', '/account/']],
-  'contact.html': [['Send an online enquiry', '/enquire/']],
   'services.html': [['Available services and fees', '/service-catalogue/']],
   'guides.html': [['Visa Finder', '/visa-finder/']],
 };
@@ -46,12 +46,27 @@ export async function restoreApprovedSite({ staging, stagingMedia }) {
       const script = await readFile(from, 'utf8');
       const duplicateNavLink = `+'<a class="navigation-link" href="student-plan.html">My study plan</a>'`;
       const travelLink = '+\'<a class="navigation-link" href="/travel-essentials/">Travel Help</a>\'';
-      await writeFile(to, script.replace(duplicateNavLink, staging ? travelLink : ''));
+      const base = script.replace(duplicateNavLink, staging ? travelLink : '');
+      const nav = 'nav.innerHTML=' + JSON.stringify(publicNavLinks()) + ';' +
+        'const section={home:"/",about:"/about.html",services:"/services.html",contact:"/contact.html",country:"/visa-finder/",category:"/services.html",checklist:"/travel-essentials/","checklist-start":"/travel-essentials/"}[state.page];' +
+        'for(const link of nav.querySelectorAll("a")){if(link.getAttribute("href")===section){link.classList.add("active");link.setAttribute("aria-current","page")}}';
+      await writeFile(to, staging ? base.replace(/nav\.innerHTML=[^\n]*?(?=\}const explore)/, () => nav) : base);
     } else if (entry.isFile() && name.endsWith('.html')) {
       let html = appendLinks(await readFile(from,'utf8'), alternateEntries[name]);
       const rawCountry = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
       const country = rawCountry === 'UK' ? 'GB' : rawCountry;
-      if (staging && name === 'services.html') {
+      if (staging) {
+        const section = ({'index.html':'/','about.html':'/about.html','services.html':'/services.html','contact.html':'/contact.html'})[name] || (country ? '/visa-finder/' : '');
+        html = html.replace(/(<nav\b[^>]*\bid="links"[^>]*>)[\s\S]*?<\/nav>/i, (_, open) => open + publicNavLinks(section) + '</nav>');
+      }
+      if (staging && name === 'contact.html') {
+        const contact = contactView();
+        html = html.replace(/(<main\b[^>]*>)[\s\S]*?<\/main>/i, (_, open) => open + contact + '</main>')
+          .replace(/<footer\b[\s\S]*?<\/footer>/i, footer => footer.replace(/<a\b[^>]*href="https?:[^>]*>[\s\S]*?<\/a>/gi, ''))
+          .replace('</head>', explorerTags + '<style>.whatsapp-float{display:none!important}</style></head>');
+        const initialise = 'document.getElementById("app").innerHTML=' + JSON.stringify(contact).replaceAll('<','\\u003c') + ';';
+        html = html.replace('</body>', '<script>' + initialise + '</script></body>');
+      } else if (staging && name === 'services.html') {
         html = html.replace(/<title>[^<]*<\/title>/, '<title>' + servicesTitle + '</title>')
           .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, '$1' + servicesDescription)
           .replace(/(<meta property="og:title" content=")[^"]*/g, '$1' + servicesTitle)

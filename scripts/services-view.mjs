@@ -34,3 +34,15 @@ export function servicesView(media) {
     '<a href="/travel-essentials/"><strong>Travel Help</strong><span>Prepare your documents, baggage and airport checklist.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
     '</section></div></div>';
 }
+
+export function contactView() {
+  return '<div class="sx sx-contact"><div class="sx-hero"><div class="shell sx-contact-heading">' +
+    '<h1>Contact Shiksha Guide Visa Hub</h1><p>Ask about a visa service or tell us about your trip.</p></div></div>' +
+    '<div class="shell sx-contact-layout"><section class="sx-explorer" id="enquiry" aria-labelledby="contact-enquiry-title">' +
+    '<h2 id="contact-enquiry-title">Send a visa enquiry</h2><div data-visa-contact>' +
+    '<a href="/enquire/">Open the enquiry form</a></div></section>' +
+    '<section aria-labelledby="contact-office-title"><h2 id="contact-office-title">Surat office</h2>' +
+    '<p><a href="tel:+919924619959">+91 99246 19959</a><br><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a></p>' +
+    '<address>C6, 1812, The Junomoneta Tower, Opp. Pal RTO, Pal Gam, Surat, Gujarat – 395009</address>' +
+    '<p>Monday–Saturday, 10:30 AM–7:30 PM<br>Sunday by appointment only</p></section></div></div>';
+}

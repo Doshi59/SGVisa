@@ -2,6 +2,16 @@ import { regions } from './destinations.js';
 
 export const purposes = ['Student', 'Tourist / Visitor', 'Business', 'Work', 'Family / Dependent',
   'Permanent Residency', 'Medical', 'Transit'];
+export const publicNav = [
+  ['Home', '/'], ['About Us', '/about.html'], ['Services', '/services.html'],
+  ['Visa Finder', '/visa-finder/'], ['Travel Help', '/travel-essentials/'], ['Contact Us', '/contact.html'],
+];
+
+export function publicNavLinks(current = '') {
+  return publicNav.map(([name, href]) => '<a class="navigation-link' + (current === href ? ' active' : '') +
+    '" href="' + href + '"' + (current === href ? ' aria-current="page"' : '') + '>' + name + '</a>').join('');
+}
+
 export const nav = [
   ['Home', '/'], ['About Us', '/about/'], ['Services', '/services/'], ['Visa Finder', '/visa-finder/'], ['Visa Guide', '/visa-guide/'],
   ['Travel Essentials', '/travel-essentials/'], ['Insights', '/insights/'], ['Contact Us', '/contact/']

@@ -36,8 +36,7 @@ export async function mountCountryServices(panel, catalogue) {
     [['', 'All services'], ...types.map(type => [type, typeNames[type] || type])].map(([key, label]) =>
       '<button type="button" data-country-purpose="' + e(key) + '">' + e(label) + '</button>').join('') +
     '</div><p class="sx-status" role="status"></p><div class="sx-offers"></div>' +
-    '<p class="sx-country-links"><a href="/visa-finder/">Find another destination</a><a href="' + pathFor('travel', code) +
-    '">Open the travel checklist</a></p>';
+    '<p class="sx-country-links"><a href="/visa-finder/">Find another destination</a></p>';
   const cards = outlet.querySelector('.sx-offers');
   const status = outlet.querySelector('.sx-status');
   let versions = [];

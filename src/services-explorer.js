@@ -1,5 +1,5 @@
 import './services-explorer.css';
-import { bindPublicEnquiry } from './public-enquiry.js';
+import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
 import { db } from './client.js';
 import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { flagMarkup } from './finder.js';
@@ -7,6 +7,12 @@ import { loadCatalogue, loadServiceChecklists, serviceCards } from './services.j
 import { directory, escape as e, pathFor } from './shared.js';
 
 bindPublicEnquiry();
+
+const contact = document.querySelector('[data-visa-contact]');
+if (contact) {
+  contact.innerHTML = enquiryForm(new URLSearchParams(location.search));
+  document.querySelectorAll('footer a[href^="https:"], footer a[href^="http:"], #whatsapp-float').forEach(link => link.remove());
+}
 
 const views = { country: 'By country', type: 'By visa type' };
 const types = {
@@ -94,7 +100,7 @@ async function start(panel) {
       '<button type="button" class="sx-back" data-sx-reset>← All matching destinations</button></div>' +
       '<div class="sx-offers">' + serviceCards(matching, [], true) + '</div>' +
       '<p class="sx-country-links"><a href="' + pathFor('visa', selected) + '">Read the ' + e(country.name) +
-      ' visa guide</a><a href="' + pathFor('travel', selected) + '">Open the travel checklist</a></p>';
+      ' visa guide</a></p>';
     const outlet = results.querySelector('.sx-offers');
     loadServiceChecklists(db, matching.map(offer => offer.id), true).then(versions => {
       if (revision !== active || !versions.length) return;

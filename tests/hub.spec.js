@@ -375,7 +375,7 @@ test('owner controls which service entries appear on the public Services page', 
   await catalogue.getByRole('button', { name: 'Publish reviewed checklist' }).click();
   await expect(page.getByText('Changes saved.')).toBeVisible();
   await page.goto('/service-catalogue/');
-  await page.getByText('Document checklist', { exact: true }).click();
+  await page.getByText('Visa application checklist', { exact: true }).click();
   await expect(page.getByText('Application forms')).toBeVisible();
   await page.goto('/workspace/');
   await catalogue.getByText('Show or hide a destination', { exact: true }).click();
@@ -636,4 +636,20 @@ test('guests enquire from a service without signing in or losing context', async
   await page.goto('/enquire/?country=US&purpose=Student');
   await expect(page.getByRole('heading', { name: 'Send a visa enquiry' })).toBeVisible();
   await expect(page.getByLabel('Email address')).toBeVisible();
+});
+
+test('Contact stays inside the hub and service checklists keep the visa context', async ({ page }) => {
+  await mockOffers(page);
+  await page.goto('/contact.html');
+  const nav = page.locator('header nav');
+  await expect(nav.getByRole('link')).toHaveText(['Home','About Us','Services','Visa Finder','Travel Help','Contact Us']);
+  await expect(nav.getByRole('link', { name:'Contact Us' })).toHaveAttribute('aria-current','page');
+  await expect(page.getByRole('heading', { name: 'Contact Shiksha Guide Visa Hub' })).toBeVisible();
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(page.locator('main a[href^="http"], footer a[href^="http"]')).toHaveCount(0);
+  await page.goto('/visa-us.html');
+  const student = page.locator('.sx-offers article').filter({ has:page.getByRole('heading', {name:'F-1 student visa'}) });
+  await student.getByText('Visa application checklist').click();
+  await expect(student.getByRole('link',{name:'Ask for the document checklist'})).toHaveAttribute('href', /purpose=Student/);
+  await expect(student.getByRole('link',{name:'Travel preparation checklist'})).toHaveAttribute('href','/travel-essentials/us/?purpose=Student');
 });
