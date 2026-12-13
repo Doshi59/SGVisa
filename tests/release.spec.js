@@ -1,0 +1,128 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+const origin = process.env.VITE_SITE_URL || '';
+const routes = ['/', '/services.html', '/guides.html', '/travel-essentials/', '/about.html', '/contact.html'];
+const records = ['US','AU','CA','AE'].map(code => ({
+  id: code, country_code: code, title: code + ' visitor visa', purpose: 'Tourist / Visitor',
+  active: true, public_visible: true, included: 'Document review'
+}));
+test.beforeEach(async ({page}) => {
+  await page.route('**/*.supabase.co/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    const json = path.endsWith('/hub_services') ? records :
+      path.endsWith('/hub_country_visibility') ? records.map(row => ({country_code:row.country_code,visible:true})) : [];
+    return route.fulfill({json});
+  });
+});
+
+for (const width of [390,1280]) test('six main pages, keyboard navigation and metadata at ' + width, async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width, height:844 });
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  for (const path of routes) {
+    const response = await page.goto(path);
+    expect(response.status()).toBe(200);
+    const title = await page.title();
+    expect(title).not.toMatch(/yournext|deservesa/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content',title);
+    await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+    const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+    expect(schema.name).toBe(title);
+    const canonical = page.locator('link[rel="canonical"]');
+    if (origin) await expect(canonical).toHaveAttribute('href',origin + path);
+    else {
+      await expect(canonical).toHaveCount(0);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    if (width < 500) {
+      await expect(page.locator('#whatsapp-float:visible, .whatsapp-float:visible')).toHaveCount(0);
+      const menu = page.locator('header .menu');
+      await menu.press('Enter');
+      await page.keyboard.press('Tab');
+      await expect(page.locator('header nav a').first()).toBeFocused();
+    }
+    await expect(page.locator('header nav a')).toHaveText(['Home','Visa Services','Guides & FAQs','Travel Help','About Us','Contact Us']);
+    if (path === '/guides.html') {
+      await expect(page.getByRole('tablist')).toHaveCount(0);
+      await expect(page.locator('main h2, main h3').first()).toHaveText('Preparation guides');
+    }
+    if (path === '/contact.html') await expect(page.locator('[data-public-enquiry]')).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('public services respect scope, region cards, aliases and country changes', async ({page}) => {
+  await page.goto('/services/');
+  const results = page.locator('#sx-results [data-sx-country]');
+  await expect(results).toHaveCount(3);
+  await expect(results.first()).toHaveAttribute('data-sx-country','CA');
+  await expect(results.nth(1)).toHaveAttribute('data-sx-country','US');
+  await expect(page.locator('#sx-service-overview')).not.toContainText('AU visitor');
+  await page.getByRole('button',{name:'Asia',exact:true}).click();
+  await expect(results).toHaveCount(1);
+  await page.locator('#sx-query').fill('USA');
+  await expect(results.first()).toHaveAttribute('data-sx-country','US');
+  await page.goto('/visa-finder/');
+  await expect(page.locator('#finder-results article')).toHaveCount(3);
+  await expect(page.locator('#finder-results article').first()).toContainText('Canada');
+  await page.goto('/service-catalogue/');
+  await expect(page.locator('#services-catalogue article')).toHaveCount(3);
+  await expect(page.locator('#services-catalogue article').first()).toContainText('Canada');
+  await page.goto('/visa-guide/ca/');
+  await expect(page.locator('.sx-offers')).toContainText('CA visitor visa');
+  await page.locator('#purpose').selectOption('Student');
+  await expect(page.locator('.sx-offers article')).toHaveCount(0);
+  await page.locator('[data-country-purpose="Tourist / Visitor"]').click();
+  await expect(page.locator('#purpose')).toHaveValue('Tourist / Visitor');
+  await page.goto('/service-au-student.html');
+  await expect(page).toHaveURL(/\/travel-essentials\/au\/$/);
+  await page.goto('/travel-essentials/');
+  await page.locator('#search').fill('Australia');
+  await expect(page.locator('#destinations')).toContainText('Australia');
+});
+
+test('Ask searches the local guide index and keeps question text off the network', async ({page}) => {
+  const requests = [];
+  page.on('request', req => requests.push(req.url() + ' ' + (req.postData() || '')));
+  await page.goto('/ask.html');
+  await expect(page.locator('meta[http-equiv="refresh"]')).toHaveCount(0);
+  await page.getByRole('searchbox').fill('Canada study budget');
+  await page.getByRole('searchbox').press('Enter');
+  await expect(page.getByRole('link',{name:'Canada visa guidance'})).toBeVisible();
+  const link = page.locator('#ask-results a[href^="/blogs/"]').first();
+  await expect(link).toBeVisible();
+  expect(requests.some(request => /Canada(?:%20|\+| )study/i.test(request))).toBe(false);
+  await link.click();
+  await expect(page.locator('header nav a')).toHaveCount(6);
+  await expect(page.locator('main h1')).toBeVisible();
+});
+
+test('preparation worksheet downloads a real branded PDF without contacting anyone', async ({ page }) => {
+  await page.goto('/checklist/');
+  await page.locator('#starter-destination').selectOption('ca');
+  await page.locator('#starter-category').selectOption('ca-visitor');
+  await page.locator('#open-checklist-button').click();
+  const pdf = page.getByRole('button',{name:'Download checklist PDF'});
+  await expect(pdf).toBeEnabled();
+  const download = page.waitForEvent('download',{timeout:10000});
+  await pdf.click();
+  const file = await download;
+  const bytes = await readFile(await file.path());
+  expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
+  expect(bytes.length).toBeGreaterThan(5000);
+  expect(bytes.toString('latin1')).toContain('Shiksha Guide');
+  expect(file.suggestedFilename()).toMatch(/canada.*pdf/i);
+});
+
+test('a service without a stored URL still has an exact authority link and no unreviewed checklist', async ({page}) => {
+  await page.route('**/rest/v1/hub_services?*',route => route.fulfill({json:[
+    {id:'study',country_code:'CA',purpose:'Student',title:'Study permit extension'}
+  ]}));
+  await page.goto('/services.html?country=CA');
+  await expect(page.getByRole('link',{name:'Official visa requirements'})).toHaveAttribute('href',/canada\.ca.*extend-study-permit/);
+  await page.locator('.sx-offers summary').last().click();
+  await expect(page.getByRole('link',{name:'Ask for the document checklist'})).toBeVisible();
+});

@@ -1,0 +1,12 @@
+create unique index single_super_admin on public.team_members ((role)) where role='super_admin';
+alter table public.team_members add constraint allowed_team_roles check(role in ('super_admin','staff','researcher'));
+alter table public.team_members add constraint super_admin_active check(role <> 'super_admin' or active);
+alter table public.team_members add column display_name text;
+alter table public.team_members add column designation text;
+create table public.staff_invitations(id uuid primary key default gen_random_uuid(),email text not null,role text not null check(role in ('staff','researcher')),display_name text not null,designation text,created_by uuid not null default auth.uid() references auth.users(id),created_at timestamptz not null default now(),status text not null default 'pending' check(status in ('pending','sent','accepted','revoked')));
+alter table public.staff_invitations enable row level security;
+revoke all on public.staff_invitations from anon,authenticated;
+grant select,insert,update on public.staff_invitations to authenticated;
+create policy owner_invites_read on public.staff_invitations for select to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.role='super_admin' and t.active));
+create policy owner_invites_insert on public.staff_invitations for insert to authenticated with check(created_by=(select auth.uid()) and status='pending' and exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.role='super_admin' and t.active));
+create policy owner_invites_update on public.staff_invitations for update to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.role='super_admin' and t.active)) with check(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.role='super_admin' and t.active));

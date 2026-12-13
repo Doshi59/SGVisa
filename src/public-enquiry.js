@@ -1,0 +1,87 @@
+import './enquiry.css';
+import { db } from './client.js';
+import { directory, escape as e, purposes } from './shared.js';
+
+function options(values, selected) {
+  return values.map(([value, label]) => '<option value="' + e(value) +
+    '"' + (value === selected ? ' selected' : '') + '>' + e(label) + '</option>').join('');
+}
+
+export function enquiryForm(query, email = '', fixed = false) {
+  const country = directory.find(item => item.code === query.get('country'));
+  const purpose = purposes.includes(query.get('purpose')) ? query.get('purpose') : '';
+  const service = (query.get('service') || '').trim().slice(0, 120);
+  const scope = [country?.name, service || purpose].filter(Boolean).map(e).join(' · ');
+  return (scope ? '<p class="enquiry-context">' + scope + '</p>' : '') +
+    '<form class="enquiry-form" data-public-enquiry data-service="' + e(service) + '">' +
+    '<label>Your name<input name="name" autocomplete="name" required maxlength="150"></label>' +
+    '<label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="' + e(email) + '"></label>' +
+    (fixed ? '<input type="hidden" name="country" value="' + e(country?.code) + '"><input type="hidden" name="purpose" value="' + e(purpose) + '">' :
+      '<div class="enquiry-options"><label>Destination <small>(optional)</small><select name="country"><option value="">Undecided</option>' +
+      options(directory.map(item => [item.code, item.name]), country?.code) + '</select></label>' +
+      '<label>Visa type <small>(optional)</small><select name="purpose"><option value="">Undecided</option>' +
+      options(purposes.map(value => [value, value]), purpose) + '</select></label></div>') +
+    '<label>How can we help? <small>(optional)</small><textarea name="message" maxlength="2800" rows="3" aria-describedby="enquiry-note"></textarea></label>' +
+    '<small id="enquiry-note">Please leave out passport numbers, documents and payment details.</small>' +
+    '<label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
+    '<label class="enquiry-consent"><input name="consent" type="checkbox" required><span>Shiksha Guide may contact me about this enquiry.</span></label>' +
+    '<button class="enquiry-send" type="submit">Send enquiry</button><p class="enquiry-status" role="status"></p></form>';
+}
+
+async function submitEnquiry(event) {
+  const form = event.target.closest('[data-public-enquiry]');
+  if (!form) return;
+  event.preventDefault();
+  const submit = form.querySelector('.enquiry-send');
+  if (submit.disabled) return;
+  const status = form.querySelector('[role="status"]');
+  const values = new FormData(form);
+  const note = values.get('message').trim();
+  const service = form.dataset.service;
+  submit.disabled = true;
+  status.textContent = 'Sending your enquiry…';
+  status.dataset.state = '';
+  try {
+    if (!db) throw new Error('Enquiries are temporarily unavailable.');
+    const response = await db.rpc('hub_submit_public_enquiry', {
+      p_name: values.get('name'),
+      p_email: values.get('email'),
+      p_country: values.get('country'),
+      p_purpose: values.get('purpose'),
+      p_message: [service && 'Service: ' + service, note].filter(Boolean).join('\n\n'),
+      p_consent: values.has('consent'),
+      p_website: values.get('website'),
+    });
+    if (response.error) throw response.error;
+    form.reset();
+    status.textContent = 'Enquiry received. Shiksha Guide will reply by email.';
+  } catch (error) {
+    status.dataset.state = 'error';
+    status.textContent = error.code === 'PT429' || error.code === '22023'
+      ? error.message : 'We couldn’t send your enquiry. Please try again or email chirag@shikshaguide.in.';
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+function openEnquiry(event) {
+  const link = event.target.closest('a[data-enquiry-link]');
+  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+    typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+  event.preventDefault();
+  const dialog = document.createElement('dialog');
+  dialog.className = 'enquiry-dialog';
+  dialog.setAttribute('aria-labelledby', 'enquiry-dialog-title');
+  dialog.innerHTML = '<div class="enquiry-dialog-head"><h2 id="enquiry-dialog-title">Ask about this visa service</h2>' +
+    '<button type="button" aria-label="Close enquiry" data-close-enquiry>×</button></div>' +
+    enquiryForm(new URL(link.href).searchParams, '', true);
+  document.body.append(dialog);
+  dialog.querySelector('[data-close-enquiry]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { dialog.remove(); link.focus(); }, { once: true });
+  dialog.showModal();
+}
+
+export function bindPublicEnquiry() {
+  document.addEventListener('click', openEnquiry);
+  document.addEventListener('submit', submitEnquiry);
+}

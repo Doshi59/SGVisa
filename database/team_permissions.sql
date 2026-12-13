@@ -1,0 +1,18 @@
+create table public.team_members(user_id uuid primary key references auth.users(id) on delete cascade,role text not null check(role in ('super_admin','admin','staff','researcher')),active boolean not null default true);
+alter table public.team_members enable row level security;
+revoke all on public.team_members from anon,authenticated;
+grant select on public.team_members to authenticated;
+create policy own_team_membership on public.team_members for select to authenticated using(user_id=(select auth.uid()));
+grant select,update on public.enquiries to authenticated;
+grant select,insert,update on public.research_jobs to authenticated;
+grant insert,update on public.knowledge to authenticated;
+grant insert,update on public.visa_cases to authenticated;
+create policy enquiry_team_read on public.enquiries for select to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and (t.role in ('super_admin','admin') or (t.role='staff' and assigned_to=t.user_id))));
+create policy enquiry_admin_update on public.enquiries for update to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin'))) with check(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin')));
+create policy case_team_read on public.visa_cases for select to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and (t.role in ('super_admin','admin') or (t.role='staff' and assigned_to=t.user_id))));
+create policy case_admin_insert on public.visa_cases for insert to authenticated with check(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin')));
+create policy case_admin_update on public.visa_cases for update to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin'))) with check(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin')));
+create policy research_team on public.research_jobs for all to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin','researcher'))) with check(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin','researcher')));
+create policy knowledge_team_read on public.knowledge for select to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin','researcher')));
+create policy knowledge_draft_insert on public.knowledge for insert to authenticated with check(status in ('draft','review') and reviewed_by is null and exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin','researcher')));
+create policy knowledge_admin_update on public.knowledge for update to authenticated using(exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin'))) with check((status <> 'published' or reviewed_by=(select auth.uid())) and exists(select 1 from public.team_members t where t.user_id=(select auth.uid()) and t.active and t.role in ('super_admin','admin')));

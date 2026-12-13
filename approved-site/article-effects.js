@@ -1,0 +1,2 @@
+// Lightweight effects for standalone article pages; no application bundle required.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');observer.unobserve(e.target)}})},{threshold:.05});document.querySelectorAll('.guide-body section,.action-box,.source-box,.related-guides').forEach(el=>{el.classList.add('scroll-effect');observer.observe(el)})}
