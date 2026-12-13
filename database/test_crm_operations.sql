@@ -23,8 +23,8 @@ begin
   exception when unique_violation then null;
   end;
 end $$;
-insert into public.hub_services(title,included,consulting_fee,active,public_visible) values
- ('CRM test public service','Test',1250,true,true),('CRM test internal service','Test',null,true,false);
+insert into public.hub_services(country_code,title,included,consulting_fee,active,public_visible) values
+ ('CA','CRM test public service','Test',1250,true,true),('CA','CRM test internal service','Test',null,true,false);
 do $$
 begin
   if (select count(*) from public.hub_services where title like 'CRM test %') <> 2 then

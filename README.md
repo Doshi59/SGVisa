@@ -17,6 +17,8 @@ The build copies the approved Lovable public site from `approved-site/`. The Vis
 
 Target project: SG-Visa-Hub, `jvbjfodfqtyubnuocbsd`. The base SQL in `database/` is retained. For a new compatible database, apply `initial_secure_core.sql`, `team_permissions.sql`, `single_owner_staff_invitations.sql`, `destinations.sql`, `hub_workflows.sql`, `official_source_review_queue.sql`, `research_editorial_timezone.sql`, `bulk_research_review.sql`, `crm_operations.sql`, `crm_applications.sql`, `crm_document_checklists.sql`, `crm_services.sql`, `crm_customers.sql`, `crm_case_files.sql`, `crm_scheduling.sql`, `crm_billing.sql`, `crm_workflow_templates.sql`, `crm_staff_operations.sql`, `crm_owner_report.sql`, `crm_service_publication.sql` and `staging_public_enquiry.sql`. The optional staging service seeds `staging_visitor_visa_coverage.sql` and `staging_gulf_visitor_coverage.sql` follow the service publication migration. Check migration history first on an existing database. Never rerun staging seeds over owner-maintained data.
 
+Apply [release_controls.sql](database/release_controls.sql) once, after the above migrations and any applicable staging seeds, before using the new workspace and customer screens. On the existing staging schema only this final migration is new. It adds no public content and does not link existing accounts automatically. Run the SQL tests only in the disposable local harness. Do not run fixtures on a connected project.
+
 ### Email delivery and team access
 
 - Configure Supabase Auth with a mail sender authorised for staff and public visitor addresses. The built-in sender has restricted recipients. Use the organisation's existing provider if available. Check both the sign-up confirmation and magic link templates for an email code using `{{ .Token }}`. If using a sign-in link during setup, allowlist the actual account redirect URL in Supabase and keep the exact environment origin in the test.
@@ -48,5 +50,6 @@ For an isolated test with the CI placeholder key, use `npm run prepare:preview -
 ## Verification
 
 - `npm run build` checks the bundle and prerenders the public directory and metadata.
+- Run `npm run test:database` to create a disposable PostgreSQL instance, replay the schema and execute the four SQL test suites. This also runs before `npm run test:browser`. Supabase Auth and Storage interfaces are local substitutes.
 - With the local publishable-key configuration, run `npx playwright install chromium`, then `npm run test:browser`. The browser tests use stubbed Auth/CRM/approval responses for deterministic checks and avoid mailing anyone.
 - Run `database/test_hub_workflows.sql` on an isolated database that has no existing account for the owner email. The checks simulate confirmed/unconfirmed identities, test permissions against the actual schema, then roll back. Run `database/test_crm_operations.sql` on the same isolated setup after applying the CRM migrations. A separate inbox check is required to verify real mail delivery and first sign-in before launch.

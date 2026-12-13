@@ -9,7 +9,7 @@ import { db, result, knowledgeFields } from './client.js';
 import { directory, matchesDestination, purposes, pathFor, pageFor, pageTitle, publicHeader, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
-import { loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
+import { checklistDetails, loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
 import { entryPage, entryResults, visaEntryResources } from './indian-passport-entry.js';
 
 bindPublicEnquiry();
@@ -279,18 +279,33 @@ async function loadSavedTrips() {
   } catch { target.textContent = 'Saved checklists are temporarily unavailable.'; }
 }
 
+function clientDetails(update) {
+  if (!update) return '';
+  const date = value => new Date(value).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short'
+  });
+  return (update.checklist ? '<h4>Document checklist · Version ' + e(update.checklist.version) +
+    '</h4>' + checklistDetails(update.checklist) : '') +
+    (update.appointments?.length ? '<h4>Upcoming appointments (India time)</h4><ul>' +
+      update.appointments.map(a => '<li>' + e(a.kind.replaceAll('_',' ')) + ' · ' +
+        e(date(a.starts_at)) + ' to ' + e(date(a.ends_at)) + '</li>').join('') + '</ul>' : '');
+}
+
 async function loadCases() {
   const target = document.querySelector('#account-cases');
   try {
     const rows = await result(db.from('visa_cases').select('id,stage,created_at').eq('client_id', account.id)
       .order('created_at', { ascending: false }).limit(100));
+    const updates = rows.length ? await db.rpc('hub_client_updates') : { data: [] };
+    const summaries = new Map((updates.data || []).map(item => [item.case_id, item]));
     const stages = { assessment:'Initial assessment', documents:'Preparing documents', submitted:'Application submitted',
       decision:'Decision stage', closed:'Closed' };
     target.innerHTML = rows.length ? rows.map(row => '<article class="tile"><h3>Case ' + e(row.id.slice(0,8)) + '</h3>' +
       '<p>Opened ' + e(row.created_at?.slice(0,10)) + ' · <strong>' + e(stages[row.stage] || row.stage) + '</strong></p>' +
       '<ol class="case-tracker" aria-label="Case progress">' + Object.entries(stages).map(([stage,label]) =>
         '<li' + (row.stage === stage ? ' aria-current="step"' : '') + '>' + label + '</li>').join('') +
-      '</ol></article>').join('') + '<p>This shows the stage recorded by our team. Please contact us for the official outcome.</p>' :
+      '</ol>' + clientDetails(summaries.get(row.id)) + '</article>').join('') +
+      (updates.error ? '<p>Appointment and checklist updates are temporarily unavailable.</p>' : '') + '<p>This shows the stage recorded by our team. Please contact us for the official outcome.</p>' :
       'No cases are linked to this account. For an enquiry sent as a guest, contact our team for an update.';
   } catch { target.textContent = 'Your cases are temporarily unavailable.'; }
 }
@@ -428,7 +443,7 @@ app.addEventListener('submit', async event => {
     }
     const review = form.dataset.workspaceFilter === 'review';
     url.searchParams.delete(review ? 'reviewPage' : 'page');
-    url.hash = review ? 'review' : '';
+    url.hash = review ? 'review' : form.dataset.workspaceFilter === 'catalogue' ? 'catalogue' : '';
     location.assign(url);
     return;
   }

@@ -172,6 +172,19 @@ function research(data, owner, controls) {
     '<section id="review" class="panel"><h2>Guidance review</h2>' + reviewControls(data, controls) + review + '</section>';
 }
 
+function releasePanel(report) {
+  if (!report?.gaps) return '<p>Catalogue totals unavailable. Check the release controls migration.</p>';
+  return '<section class="panel"><h2>Publication readiness</h2>' +
+    '<p>Across ' + e(report.total) + ' visible services · ' + e(report.current) + ' current checklists · ' +
+    e(report.missing) + ' missing · ' + e(report.overdue) + ' overdue</p>' +
+    '<p><a href="/workspace/?reviewStatus=review#review">' + e(report.pending) +
+    ' guidance records awaiting review</a> · ' + e(report.recheck) + ' need a new source check.</p>' +
+    (report.gaps.length ? '<details><summary>Find missing or overdue checklists</summary><ul>' +
+      report.gaps.map(gap => '<li><a href="/workspace/?serviceCountry=' + encodeURIComponent(gap.code) +
+        '#catalogue">' + e(gap.code) + ' · ' + e(gap.title) + '</a> · ' + e(gap.status) + '</li>').join('') +
+      '</ul></details>' : '') + '</section>';
+}
+
 export function workspace(role, data, controls) {
   if (role === 'visitor') return '<h1>Team workspace</h1><p>Sign in with your authorised team email.</p><a class="button" href="/account/">Sign in or check your account</a>';
   let body = '<h1>Team workspace</h1><p>' + e({ super_admin: 'Super Admin', staff: 'Staff', researcher: 'Researcher' }[role]) +
@@ -183,11 +196,12 @@ export function workspace(role, data, controls) {
     (owner || role === 'staff' ? '<a href="#cases">Cases &amp; enquiries</a>' : '') +
     (owner || role === 'researcher' ? '<a href="#research">Research</a><a href="#review">Guidance review</a>' : '') +
     (owner ? '<a href="#customers">Customers</a><a href="#catalogue">Services</a><a href="#team">Team</a>' : '') + '</nav>';
+  if (owner) body += releasePanel(data.report);
   if (owner || role === 'staff') body += '<div id="cases">' + crm(data, owner, controls) + '</div>';
   if (owner || role === 'researcher') body += '<div id="research">' + research(data, owner, controls) + '</div>';
   if (owner) body += templatesPanel(data.crm?.workflow, caseForm)
     + '<div id="customers">' + customerDirectory(data.customers, data.filters.customers, workspaceLink) + '</div>'
-    + '<div id="catalogue">' + serviceCatalogue(data.services, controls, data.countryVisibility, data.checklistVersions) + '</div>'
+    + '<div id="catalogue">' + serviceCatalogue(data.services, controls, data.countryVisibility, data.checklistVersions, data.filters.serviceCountry) + '</div>'
     + '<div id="team">' + team(data) + staffOperations(data.staffRecords, data.team, caseForm) + '</div>';
   const n = data.page;
   if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="' + workspaceLink({ page: n - 1 }) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="' + workspaceLink({ page: n + 1 }) + '">Next page</a>' : '') + '</nav>';
@@ -196,6 +210,8 @@ export function workspace(role, data, controls) {
 
 async function load(db, role, viewer) {
   const filters = crmFilters();
+  const country = new URL(location.href).searchParams.get('serviceCountry');
+  filters.serviceCountry = directory.some(item => item.code === country) ? country : '';
   const page = Math.max(1, Math.min(100000, parseInt(new URL(location.href).searchParams.get('page'), 10) || 1));
   const offset = (page - 1) * 25;
   const queries = {};
@@ -226,8 +242,8 @@ async function load(db, role, viewer) {
     queries.invitations = tail('staff_invitations');
   }
   const entries = await Promise.all(Object.entries(queries).map(async ([name, query]) => [name, await result(query)]));
-  const [services, customers, staffRecords, countryVisibility] = role === 'super_admin' ? await Promise.all([
-    loadServices(db, true, offset), customersFor(db, filters.customers, offset), loadStaffRecords(db, page), loadCountryVisibility(db, true),
+  const [services, customers, staffRecords, countryVisibility, summary] = role === 'super_admin' ? await Promise.all([
+    loadServices(db, true, offset, 25, filters.serviceCountry), customersFor(db, filters.customers, offset), loadStaffRecords(db, page), loadCountryVisibility(db, true), db.rpc('hub_release_summary'),
   ]) : [];
   const more = staffRecords?.length > 25 || services?.length > 25 || customers?.records.length > 25 || entries.some(([key, rows]) => key !== 'team' && key !== 'knowledge' && rows.length > 25);
   const data = Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)]));
@@ -235,7 +251,7 @@ async function load(db, role, viewer) {
   const currentServices = services?.slice(0, 25);
   const checklistVersions = countryVisibility ? await loadServiceChecklists(db, currentServices?.map(row => row.id) || []) : [];
   const moreGuidance = entries.some(([key,rows]) => key === 'knowledge' && rows.length > 25);
-  return { ready: true, page, more, reviewFilters: review, moreGuidance, filters, services: currentServices, countryVisibility, checklistVersions, customers, staffRecords, ...data };
+  return { ready: true, report: summary?.data, page, more, reviewFilters: review, moreGuidance, filters, services: currentServices, countryVisibility, checklistVersions, customers, staffRecords, ...data };
 }
 
 async function updateRow(db, table, fields, id) {
@@ -316,6 +332,8 @@ async function submit(db, task, data) {
     }
     case 'service-checklist-state':
       return result(db.rpc('hub_set_service_checklist', { p_version: id, p_publish: data.get('action') === 'publish' }));
+    case 'link-client':
+      return result(db.rpc('hub_link_verified_client', { p_case: data.get('case'), p_confirmed: data.has('confirmed') }));
     case 'case-checklist-pin':
       return result(db.rpc('hub_pin_case_checklist', { p_case: data.get('case'), p_version: data.get('version') }));
     case 'service-save': {

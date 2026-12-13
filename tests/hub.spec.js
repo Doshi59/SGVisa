@@ -51,7 +51,7 @@ async function mockProject(page, role, extra) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
-    if (extra && (method === 'HEAD' || ['enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
+    if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/verify') return reply(sessionResponse);
@@ -156,7 +156,7 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   const leadId = '10000000-0000-4000-8000-000000000011';
   const taskId = '10000000-0000-4000-8000-000000000012';
   const created = '2026-12-03T05:00:00Z';
-  const lead = { id: leadId, name: 'Test Applicant', email: 'applicant@example.test',
+  const lead = { id: leadId, name: 'Test Applicant', email: 'applicant@example.test', public_intake: true, consent: true,
     country_code: 'GB', purpose: 'Tourist / Visitor', status: 'new', created_at: created };
   const visaCase = { id: caseId, enquiry_id: leadId, stage: 'documents', created_at: created };
   let note;
@@ -175,6 +175,11 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
     if (path === '/rest/v1/enquiries') {
       if (url.searchParams.has('or')) filter = url.searchParams.get('or');
       return reply([lead]);
+    }
+    if (path === '/rest/v1/rpc/hub_link_verified_client') {
+      expect(route.request().postDataJSON()).toEqual({p_case:caseId,p_confirmed:true});
+      visaCase.client_id = visitorId;
+      return reply(null);
     }
     if (path === '/rest/v1/visa_cases') return reply([visaCase]);
     if (path === '/rest/v1/rpc/hub_log_enquiry') {
@@ -271,6 +276,9 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   await page.getByRole('link', { name: 'Open case workspace' }).click();
   const details = page.locator('#case-workspace');
   await expect(details.getByText(/Case opened · You/)).toBeVisible();
+  await details.getByLabel(/I confirmed the customer/).check();
+  await details.getByRole('button',{name:'Link verified account'}).click();
+  await expect(details.getByText('Verified account linked.')).toBeVisible();
   await details.getByLabel('Linked customer').selectOption(customer.id);
   await details.getByRole('button', { name: 'Save applicant link' }).click();
   await expect(details.locator('p').getByText('Household Applicant', { exact: true })).toBeVisible();
@@ -717,12 +725,44 @@ test('independent review pages filter by destination and flag stale sources', as
 test('client case tracker stays on the verified visitor account', async ({page}) => {
   const email = await mockProject(page,'visitor',route => {
     const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/rpc/hub_client_updates')) return route.fulfill({json:[{
+      case_id:visitorId, checklist:{version:2,items:['Test document'],source_url:'https://example.test'},
+      appointments:[{kind:'consultation',starts_at:'2027-01-02T10:00:00Z',ends_at:'2027-01-02T11:00:00Z'}]
+    }]});
     const own = url.pathname.endsWith('/visa_cases') && url.searchParams.get('client_id') === 'eq.' + visitorId;
     return route.fulfill({json:own ? [{id:visitorId,stage:'documents',created_at:'2026-12-03'}] : []});
   });
   await signIn(page,email);
   await expect(page.locator('.case-tracker [aria-current="step"]')).toHaveText('Preparing documents');
+  await expect(page.locator('#account-cases')).toContainText('Test document');
+  await expect(page.locator('#account-cases')).toContainText('consultation');
   await expect(page.locator('#account-cases')).not.toContainText('Private case files');
   await page.getByRole('button',{name:'Sign out'}).click();
   await expect(page.locator('#account-cases')).toHaveCount(0);
+});
+
+test('owner can follow a catalogue gap to an unsaved service-specific suggestion', async ({page}) => {
+  const email = await mockProject(page,'super_admin', (route,path,method) => {
+    const url = new URL(route.request().url());
+    if (method === 'HEAD') return route.fulfill({status:200,headers:{'Content-Range':'*/0'}});
+    if (path.endsWith('/hub_release_summary')) return route.fulfill({json:{
+      total:1,current:0,missing:1,overdue:0,pending:2,recheck:1,
+      gaps:[{code:'US',title:'B1/B2 visitor visa',status:'Missing'}]
+    }});
+    if (path.endsWith('/hub_services') && url.searchParams.get('country_code') === 'eq.US')
+      return route.fulfill({json:[{id:visitorId,title:'B1/B2 visitor visa',country_code:'US',
+        purpose:'Tourist / Visitor',active:true,public_visible:true}]});
+    return route.fulfill({json:[]});
+  });
+  await signIn(page,email);
+  await page.goto('/workspace/');
+  await page.getByText('Find missing or overdue checklists').click();
+  await page.getByRole('link',{name:'US · B1/B2 visitor visa'}).click();
+  const panel = page.locator('#catalogue');
+  await expect(panel.getByLabel('Filter services by destination')).toHaveValue('US');
+  await panel.getByText('B1/B2 visitor visa · US · Public').click();
+  await panel.getByText('Create checklist draft').click();
+  await expect(panel.getByLabel('Documents, one per line')).toHaveValue(/DS-160/);
+  await expect(panel.getByLabel('Official source URL')).toHaveValue(/^https:\/\/travel\.state\.gov\//);
+  await expect(panel.getByText('Publish reviewed checklist')).toHaveCount(0);
 });

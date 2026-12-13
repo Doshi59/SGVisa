@@ -1,3 +1,4 @@
+import { suggestedChecklist } from './checklist-drafts.js';
 import { suggestedAuthority } from './authority-links.js';
 import { directory, serviceDestination, escape as e, safeSource, pathFor } from './shared.js';
 
@@ -10,9 +11,10 @@ const label = (text, html) => '<label class="field">' + text + html + '</label>'
 const checked = (row, name, text) => '<label><input type="checkbox" name="' + name + '"' +
   (row[name] ? ' checked' : '') + '> ' + text + '</label>';
 
-export async function loadServices(db, forOwner = false, offset = 0, pageSize = 25) {
+export async function loadServices(db, forOwner = false, offset = 0, pageSize = 25, country = '') {
   if (!db) return null;
   const query = db.from('hub_services').select(serviceFields).order('title').order('id');
+  if (forOwner && country) query.eq('country_code', country);
   if (!forOwner) query.neq('country_code', 'AU').eq('active', true).eq('public_visible', true);
   const { data, error } = await query.range(offset, offset + pageSize);
   if (error && noCatalogue.has(error.code)) return null;
@@ -53,8 +55,8 @@ export async function loadServiceChecklists(db, ids, published = false) {
     for (let i = 0; i < ids.length; i += 30) chunks.push(loadServiceChecklists(db, ids.slice(i, i+30), published));
     return (await Promise.all(chunks)).flat();
   }
-  const query = db.from('hub_service_checklist_versions').select('id,service_id,version,items,source_url,state').in('service_id', ids).order('version', { ascending: false });
-  if (published) query.eq('state', 'published');
+  const query = db.from('hub_service_checklist_versions').select('id,service_id,version,items,source_url,state,updated_at').in('service_id', ids).order('version', { ascending: false });
+  if (published) query.eq('state', 'published').gte('updated_at', new Date(Date.now() - 90 * 86400000).toISOString());
   const { data, error } = await query;
   if (error && noCatalogue.has(error.code)) return [];
   if (error) throw new Error(error.message);
@@ -143,7 +145,8 @@ function serviceForm(row, controls) {
     '<div><button class="primary" type="submit">Save service</button></div><p class="status" role="status"></p></form>';
 }
 
-function checklistEditor(service, version = {}) {
+function checklistEditor(row, version = {}) {
+  const service = row.id;
   return '<form class="stack" data-task-form="service-checklist-save">' +
     '<input type="hidden" name="service" value="' + e(service) + '"><input type="hidden" name="id" value="' + e(version.id) + '">' +
     label('Official source URL', input(version, 'source_url', 'type="url" required maxlength="1000"')) +
@@ -152,9 +155,19 @@ function checklistEditor(service, version = {}) {
 }
 
 function checklistVersions(row, versions) {
-  return '<details><summary>Create checklist draft</summary>' + checklistEditor(row.id) + '</details>' +
+  const current = versions.find(v => v.state === 'published');
+  const expired = current && Date.parse(current.updated_at) < Date.now() - 90 * 86400000;
+  const start = current ? { items: current.items, source_url: current.source_url } : suggestedChecklist(row);
+  return '<p>' + (expired ? 'Review overdue. This version is hidden from new visitors.' :
+    current ? 'Published checklist' : 'No published checklist') + ' · ' +
+    versions.filter(v => v.state === 'draft').length + ' drafts</p>' +
+    '<details><summary>Create checklist draft</summary><p>' +
+    (current ? 'Copied from the published version. Recheck each item against the current source.' :
+      start ? 'Editorial suggestions from 13 December 2026. Check the route, applicant and current authority instructions before approval.' :
+      'Use the destination authority’s document list for this purpose. Entry summaries alone do not establish document requirements.') +
+    '</p>' + checklistEditor(row, start) + '</details>' +
     versions.map(version => '<details><summary>Checklist version ' + version.version + ' · ' + e(version.state) + '</summary>' +
-      (version.state === 'draft' ? checklistEditor(row.id, version) : checklistDetails(version)) +
+      (version.state === 'draft' ? checklistEditor(row, version) : checklistDetails(version)) +
       (version.state === 'archived' ? '' : '<form data-task-form="service-checklist-state">' +
         '<input type="hidden" name="id" value="' + e(version.id) + '"><div class="row">' +
         (version.state === 'draft' ? '<button name="action" value="publish">Publish reviewed checklist</button>' : '') +
@@ -172,9 +185,15 @@ function countryVisibility(countries) {
     '<button type="submit">Save visibility</button><p class="status" role="status"></p></form></details>';
 }
 
-export function serviceCatalogue(rows, controls, countries, versions = []) {
+export function serviceCatalogue(rows, controls, countries, versions = [], country = '') {
   if (!rows) return '';
   return '<section class="panel"><h2>Service catalogue</h2><p>List only the services Shiksha Guide is authorised to offer.</p>' +
+    '<form class="row" data-workspace-filter="catalogue">' +
+    label('Filter services by destination', '<select name="serviceCountry"><option value="">All destinations</option>' +
+      directory.map(d => '<option value="' + e(d.code) + '"' + (country === d.code ? ' selected' : '') +
+        '>' + e(d.name) + '</option>').join('') + '</select>') +
+    '<button type="submit">Filter services</button></form>' +
+    (!rows.length ? '<p>No services on this page.</p>' : '') +
     (countries ? countryVisibility(countries) : '') +
     '<details><summary>Add a service</summary>' + serviceForm({}, controls) + '</details>' +
     rows.map(row => '<details><summary>' + e(row.title) + ' · ' + e(row.country_code || 'No destination') + ' · ' +

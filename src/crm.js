@@ -120,7 +120,7 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
   const allCases = selected ? [...cases, selected] : cases;
   const ids = [...new Set(allCases.map(row => row.enquiry_id).filter(Boolean))];
   const caseLeads = ids.length ? await result(db.from('enquiries')
-    .select('id,name,country_code,purpose').in('id', ids)) : [];
+    .select('id,name,country_code,purpose,email,public_intake,consent,submitted_by').in('id', ids)) : [];
   const response = await db.from('hub_case_tasks').select('id', { count: 'exact', head: true }).is('completed_at', null);
   if (response.error && missingSchema.has(response.error.code)) {
     return { caseLeads, viewer, selected, pendingMigration: true };
@@ -233,6 +233,11 @@ export function caseWorkspace(data, filters, stages, destination) {
     e(destination(lead?.country_code)) + ' · ' + e(lead?.purpose || 'Purpose unavailable') + ' · ' + e(stages[row.stage]) +
     '</p><p class="muted">Case reference ' + e(row.id) + '</p>' + (data.pendingMigration ?
       '<p>The CRM database update is required to record follow-ups and notes.</p>' :
+      (data.owner && lead?.public_intake && !lead.submitted_by && lead.consent && row.stage !== 'closed' ?
+        (row.client_id ? '<p>Verified account linked.</p>' : caseForm('link-client', row.id,
+          '<h3>Guest account access</h3><p>The matching account will see case progress, current document guidance and upcoming appointments.</p>' +
+          '<label><input required type="checkbox" name="confirmed"> I confirmed the customer’s identity and permission to share this case with ' +
+          e(lead.email) + '.</label>', 'Link verified account')) : '') +
       applicantPanel(data, row.id) +
       (data.application && !data.application.error ? caseForm('application-save', row.id,
         applicationFields(data.application.data), 'Save application details') : '') +
