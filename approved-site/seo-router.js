@@ -1,5 +1,6 @@
 // Physical-page navigation keeps important content crawlable without fragment routes.
-window.SG_SITE_URL='https://visa.shikshaguide.in/';
+window.SG_SITE_URL = location.origin + '/';
+const pageTitle = document.querySelector('meta[property="og:title"]')?.content;
 const PUBLIC_ROUTES={home:'index.html',about:'about.html',services:'services.html',study:'study.html','checklist-start':'checklist.html',contact:'contact.html',resources:'guides.html','resources/articles':'guides.html','resources/faqs':'faqs.html',blogs:'guides.html',faqs:'faqs.html'};
 for(const [c,d]of Object.entries(COUNTRIES)){PUBLIC_ROUTES['country/'+c]='visa-'+c+'.html';for(const [id]of d.categories){PUBLIC_ROUTES['category/'+c+'/'+id]='service-'+id+'.html';PUBLIC_ROUTES['checklist/'+c+'/'+id]='prepare-'+id+'.html'}}
 function publicPath(page,c,cat){if(page==='resources')return resourceState.tab==='faqs'?'faqs.html':'guides.html';const route=[page,c,cat].filter(Boolean).join('/');return PUBLIC_ROUTES[route]||PUBLIC_ROUTES[page]||'contact.html'}
@@ -8,4 +9,9 @@ const fragmentGo=go;go=function(page,c,cat){if(window.SG_SNAPSHOT_MODE){fragment
 showResources=function(tab){if(window.SG_SNAPSHOT_MODE){resourceState.tab=tab;state.page='resources';render();return}location.href=tab==='faqs'?'faqs.html':'guides.html'};
 shareChecklist=function(){const path=publicPath('checklist',state.country,state.category);window.open(whatsAppHref(preparedWhatsAppMessage()+'\nPreparation page: '+new URL(path,SG_SITE_URL).href),'_blank','noopener')};
 function crawlableNavigation(){document.querySelectorAll('button[onclick],div.card[onclick]').forEach(el=>{if(el.dataset.whatsapp==='prepared')return;const text=el.getAttribute('onclick')||'',m=text.match(/go\('([^']+)'(?:,'([^']+)')?(?:,'([^']+)')?\)/);if(!m||/event|document\.getElementById|this\./.test(text))return;let href=publicPath(m[1],m[2],m[3]);if((m[1]==='faqs'||m[1]==='blogs')&&m[2])href+='?destination='+encodeURIComponent(m[2]);const a=document.createElement('a');for(const attr of el.attributes)if(!['onclick','onkeydown','role','tabindex','type'].includes(attr.name))a.setAttribute(attr.name,attr.value);a.href=href;a.innerHTML=el.innerHTML;a.classList.add('navigation-link');el.replaceWith(a)});document.querySelectorAll('.brand').forEach(a=>{a.href='index.html';a.onclick=null});document.querySelectorAll('a[href="#home"]').forEach(a=>a.href='index.html');const tabs=document.querySelectorAll('.resource-tabs button');tabs.forEach((button,i)=>{const a=document.createElement('a');a.href=i?'faqs.html':'guides.html';a.className=button.className;a.setAttribute('aria-current',button.classList.contains('selected')?'page':'false');a.textContent=button.textContent;button.replaceWith(a)});}
-const searchReadyRender=render;render=function(){searchReadyRender();crawlableNavigation()};
+const searchReadyRender=render;render=function(){searchReadyRender();crawlableNavigation();
+  if (pageTitle && state.page !== 'guide') document.title = pageTitle;
+  const results = document.getElementById('library-results');
+  if (results && !results.previousElementSibling?.classList.contains('hub-sr-only')) {
+    results.insertAdjacentHTML('beforebegin', '<h2 class="hub-sr-only">Preparation guides</h2>');
+  }};

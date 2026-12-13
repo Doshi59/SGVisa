@@ -30,8 +30,8 @@ export async function mountCountryServices(panel, catalogue) {
     return;
   }
   const types = [...new Set(offers.map(offer => offer.purpose).filter(Boolean))];
-  const selection = new URLSearchParams(location.search).get('purpose');
-  let current = types.includes(selection) ? selection : '';
+  const selection = document.querySelector('#purpose')?.value || new URLSearchParams(location.search).get('purpose');
+  let current = document.querySelector('#purpose') ? selection : types.includes(selection) ? selection : '';
   outlet.innerHTML = '<div class="sx-types" role="group" aria-label="Filter country visa services">' +
     [['', 'All services'], ...types.map(type => [type, typeNames[type] || type])].map(([key, label]) =>
       '<button type="button" data-country-purpose="' + e(key) + '">' + e(label) + '</button>').join('') +
@@ -51,6 +51,16 @@ export async function mountCountryServices(panel, catalogue) {
     const button = event.target.closest('[data-country-purpose]');
     if (!button) return;
     current = button.dataset.countryPurpose;
+    const choice = document.querySelector('#purpose');
+    if (current && choice && choice.value !== current) {
+      choice.value = current;
+      choice.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+    update();
+  });
+  panel.addEventListener('purpose-change', event => {
+    current = event.detail;
     update();
   });
   update();

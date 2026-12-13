@@ -14,19 +14,26 @@ const objectKey = (caseId, name) => {
 };
 
 export async function loadCaseFiles(db, caseId) {
-  const { data, error } = await db.storage.from(bucket).list(caseId, {
-    limit: 100, sortBy: { column: 'created_at', order: 'desc' },
-  });
-  if (error && (error.statusCode === '404' || error.error === 'Bucket not found')) return null;
-  if (error) throw new Error(error.message);
-  return data.filter(item => item.id && keyPattern.test(item.name));
+  const files = [];
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await db.storage.from(bucket).list(caseId, {
+      limit: 100, offset, sortBy: { column: 'name', order: 'asc' },
+    });
+    if (error && (error.statusCode === '404' || error.error === 'Bucket not found')) return null;
+    if (error) throw new Error(error.message);
+    files.push(...data.filter(item => item.id && keyPattern.test(item.name)));
+    if (data.length < 100) break;
+  }
+  return files.sort((a,b) => b.created_at.localeCompare(a.created_at));
 }
 
 export function caseFiles(files, form, caseId, owner) {
-  if (!files) return '';
+  if (!files) return '<h3>Private case files</h3><p role="alert">Private storage could not be loaded. Refresh before uploading files.</p>';
   return '<h3>Private case files</h3><p>Use a short document label. Keep passport numbers and other personal identifiers out of file labels. Accepted files are PDF, JPG and PNG, up to 6 MB.</p>' +
     form('file-upload', caseId, '<label class="field">Document label<input name="title" maxlength="90" required></label>' +
       '<label class="field">Document file<input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required></label>', 'Upload private file') +
+    (owner && files.length ? '<p>Oldest upload was on ' + e(date(files.at(-1).created_at)) +
+      '. Review each file against the agreed retention period before deleting it.</p>' : '') +
     (files.length ? '<ul class="crm-list">' + files.map(file => '<li><strong>' + e(fileName(file.name)) + '</strong> · ' +
       e(date(file.created_at)) + '<div class="row"><button type="button" data-case-file="' + e(file.name) +
       '" data-case-id="' + e(caseId) + '">Download</button>' + (owner ? form('file-delete', caseId,

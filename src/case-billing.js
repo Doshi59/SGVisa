@@ -16,14 +16,34 @@ export async function loadBilling(db, id) {
   return data;
 }
 
+// Only rendered within the owner's case view. Export contains no applicant details.
+function statement(invoice, receipts) {
+  const csv = value => {
+    const text = String(value);
+    const safe = /^[\s]*[=+@-]/.test(text) && typeof value !== 'number' ? "'" + text : text;
+    return '"' + safe.replaceAll('"','""') + '"';
+  };
+  const rows = [['Invoice','Date','Type','Reference','Amount (INR)','Balance (INR)']];
+  let balance = Number(invoice.total);
+  rows.push([invoice.invoice_number,'','Invoice','',balance/100,balance/100]);
+  for (const row of [...receipts].sort((a,b) => a.recorded_on.localeCompare(b.recorded_on))) {
+    const amount = Number(row.amount);
+    balance -= amount;
+    rows.push([invoice.invoice_number,row.recorded_on,amount < 0 ? 'Refund' : 'Payment',row.reference,amount/100,balance/100]);
+  }
+  const body = rows.map(row => row.map(csv).join(',')).join('\r\n');
+  return '<a download="Invoice-' + e(invoice.invoice_number) + '-statement.csv" href="data:text/csv;charset=utf-8,' +
+    e(encodeURIComponent(body)) + '">Download statement (CSV)</a>';
+}
+
 function invoiceDetails(invoice, form, caseId) {
   const receipts = invoice.hub_invoice_receipts || [];
-  const collected = receipts.reduce((sum,row) => sum + row.amount,0);
+  const collected = receipts.reduce((sum,row) => sum + Number(row.amount),0);
   return '<h4>Internal invoice ' + e(invoice.invoice_number) + '</h4><p>Total ' + money(invoice.total) +
     ' · Net received ' + money(collected) + ' · Outstanding ' + money(invoice.total-collected) + '</p>' +
     (receipts.length ? '<ul>' + [...receipts].sort((a,b) => b.recorded_on.localeCompare(a.recorded_on)).map(row =>
       '<li>' + e(row.recorded_on) + ' · ' + e(row.reference) + ' · ' + money(row.amount) + '</li>').join('') + '</ul>' : '') +
-    '<details><summary>Record payment or refund</summary>' +
+    statement(invoice, receipts) + '<details><summary>Record payment or refund</summary>' +
     form('receipt-create',caseId,reference(invoice.id) + field('Receipt type','<select name="kind"><option value="payment">Payment</option><option value="refund">Refund</option></select>') +
       amount('Receipt amount (INR)','amount') + field('Transaction reference','<input name="reference" maxlength="100" required>') +
       field('Transaction date','<input name="date" type="date" required>'),'Save receipt') + '</details>';

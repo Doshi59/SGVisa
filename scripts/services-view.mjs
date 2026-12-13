@@ -1,6 +1,6 @@
 const features = [
-  ['US', 'United States', 'B1/B2 visitor and F-1 student visas', '/visa-us.html', 'Statue of Liberty', 'Andrew Maiman', 'Statue_of_Liberty_from_front.jpg'],
   ['CA', 'Canada', 'Study, visit, family and work permits', '/visa-ca.html', 'Toronto skyline', 'Runner1928', 'CN_Tower_Toronto_Canada_and_Rogers_Centre.jpg'],
+  ['US', 'United States', 'B1/B2 visitor and F-1 student visas', '/visa-us.html', 'Statue of Liberty', 'Andrew Maiman', 'Statue_of_Liberty_from_front.jpg'],
 ];
 
 export const servicesTitle = 'Visa Services from India | Visitor, Study, Family & Work | Shiksha Guide';
@@ -46,5 +46,5 @@ export function contactView() {
     '<section aria-labelledby="contact-office-title"><h2 id="contact-office-title">Surat office</h2>' +
     '<p><a href="tel:+919924619959">+91 99246 19959</a><br><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a></p>' +
     '<address>C6, 1812, The Junomoneta Tower, Opp. Pal RTO, Pal Gam, Surat, Gujarat – 395009</address>' +
-    '<p>Monday–Saturday, 10:30 AM–7:30 PM<br>Sunday by appointment only</p></section></div></div>';
+    '<p>Monday–Saturday, 10:30 AM–7:30 PM<br>Sunday by appointment only. Please book at least one hour in advance.</p></section></div></div>';
 }

@@ -1,5 +1,5 @@
 import { result, knowledgeFields } from './client.js';
-import { directory, escape as e, safeSource, moduleNames } from './shared.js';
+import { directory, purposes, serviceDestination, escape as e, safeSource, moduleNames } from './shared.js';
 
 import { loadStaffRecords, staffOperations, staffRecordPayload } from './staff-operations.js';
 import { templatesPanel, workflowPayload } from './case-workflow.js';
@@ -94,6 +94,36 @@ function team(data) {
     }));
 }
 
+const reviewStatuses = { review: 'Awaiting review', published: 'Published', rejected: 'Rejected', draft: 'Draft' };
+const indiaDay = new Intl.DateTimeFormat('sv-SE', { timeZone:'Asia/Kolkata' });
+const daysSince = value => (Date.parse(indiaDay.format(new Date())) - Date.parse(value)) / 86400000;
+
+function reviewFilters() {
+  const params = new URLSearchParams(location.search);
+  const choose = (name, allowed) => allowed.includes(params.get(name)) ? params.get(name) : '';
+  return {
+    country_code: choose('reviewCountry', directory.map(item => item.code)),
+    purpose: choose('reviewPurpose', purposes), module: choose('reviewModule', Object.keys(moduleNames)),
+    status: choose('reviewStatus', Object.keys(reviewStatuses)),
+    page: Math.max(1, Math.min(100000, parseInt(params.get('reviewPage'), 10) || 1)),
+  };
+}
+
+function reviewControls(data, controls) {
+  const {country_code, purpose, module, status, page} = data.reviewFilters;
+  const pageLink = n => workspaceLink({reviewPage:n}) + '#review';
+  return '<form class="row" data-workspace-filter="review">' +
+    field('Review destination', select('reviewCountry', '<option value="">All destinations</option>' + controls.countryOptions(country_code))) +
+    field('Review purpose', select('reviewPurpose', '<option value="">All purposes</option>' + controls.purposeOptions(purpose))) +
+    field('Review module', select('reviewModule', options({'':'Both modules', ...moduleNames}, module))) +
+    field('Review status', select('reviewStatus', options({'':'All statuses', ...reviewStatuses}, status))) +
+    '<button type="submit">Filter guidance</button></form>' +
+    '<nav aria-label="Guidance results"><a href="/workspace/?reviewCountry=CA&amp;reviewStatus=review#review">Canada queue</a>' +
+    '<a href="/workspace/?reviewCountry=US&amp;reviewStatus=review#review">US queue</a>' +
+    (page > 1 ? '<a href="' + pageLink(page-1) + '">Previous guidance</a>' : '') + '<span>Page ' + page + '</span>' +
+    (data.moreGuidance ? '<a href="' + pageLink(page+1) + '">Next guidance</a>' : '') + '</nav>';
+}
+
 function research(data, owner, controls) {
   const selection = field('Destination', select('country', controls.countryOptions())) +
     field('Purpose', select('purpose', controls.purposeOptions('Tourist / Visitor'))) +
@@ -120,16 +150,26 @@ function research(data, owner, controls) {
     '<div>' + action('Submit for human review') + '</div>' + subStatus() + '</form>';
   const review = empty('No guidance submitted yet.', data.knowledge, row => {
     const source = safeSource(row.source_url);
+    const age = daysSince(row.checked_on);
+    const eligible = source && age >= 0 && age <= 30;
+    const expired = row.status === 'published' && (age > 90 || !row.verified_at || Date.parse(row.verified_at) < Date.now() - 90*864e5);
+    const context = source && new URL(source).hostname === 'travel.gc.ca'
+      ? '<p>Canadian traveller advisory. Check the intended audience before using this for an Indian passport holder.</p>'
+      : source && /(^|\.)mea\.gov\.in$/.test(new URL(source).hostname)
+        ? '<p>Indian ministry listing. Confirm any destination-specific conditions with the destination authority.</p>' : '';
     return '<article class="panel"><h3>' + e(row.title) + '</h3><p>' +
       e(destination(row.country_code)) + ' · ' + e(row.purpose) + ' · ' + e(moduleNames[row.module]) + ' · ' + e(row.status) +
       '</p><p class="prose">' + e(row.content) + '</p><p>Source checked ' + date(row.checked_on) + ' · ' +
       (source ? '<a href="' + e(source) + '" target="_blank" rel="noreferrer">Open cited source</a>' : 'Source link unavailable') + '</p>' +
+      context + (expired ? '<p>Outside the public display window. Check the source and submit a fresh draft.</p>' : '') +
+      (row.status === 'review' && !eligible ? '<p>Recheck the source and submit a new dated draft before approval.</p>' : '') +
       ((owner && (row.status === 'review' || row.status === 'published')) ? startForm('review') + hidden('id', row.id) +
         '<p>Open the source and check it supports the guidance before approving.</p><div class="row">' +
-        (row.status === 'review' ? action('Approve guidance', 'publish') + action('Reject', 'reject') : action('Withdraw guidance', 'reject')) + '</div>' + subStatus() + '</form>' : '') + '</article>';
+        (row.status === 'review' ? (eligible ? action('Approve guidance', 'publish') : '') + action('Reject', 'reject') : action('Withdraw guidance', 'reject')) + '</div>' + subStatus() + '</form>' : '') + '</article>';
   });
   const bulk = startForm('research-import') + field('Research snapshot (JSON)', '<input type="file" name="snapshot" accept="application/json,.json" required>') + '<div>' + action('Import for review') + '</div>' + subStatus() + '</form>';
-  return panel('Bulk research import', bulk) + panel('Research queue', jobs) + panel('Submit sourced guidance', draft) + panel('Guidance review', review);
+  return panel('Bulk research import', bulk) + panel('Research queue', jobs) + panel('Submit sourced guidance', draft) +
+    '<section id="review" class="panel"><h2>Guidance review</h2>' + reviewControls(data, controls) + review + '</section>';
 }
 
 export function workspace(role, data, controls) {
@@ -139,9 +179,16 @@ export function workspace(role, data, controls) {
   if (data.error) return body + '<p role="alert">' + e(data.error) + '</p>';
   if (!data.ready) return body + '<p>Loading workspace…</p>';
   const owner = role === 'super_admin';
-  if (owner || role === 'staff') body += crm(data, owner, controls);
-  if (owner || role === 'researcher') body += research(data, owner, controls);
-  if (owner) body += templatesPanel(data.crm?.workflow, caseForm) + customerDirectory(data.customers, data.filters.customers, workspaceLink) + serviceCatalogue(data.services, controls, data.countryVisibility, data.checklistVersions) + team(data) + staffOperations(data.staffRecords, data.team, caseForm);
+  body += '<nav class="workspace-nav" aria-label="Workspace sections">' +
+    (owner || role === 'staff' ? '<a href="#cases">Cases &amp; enquiries</a>' : '') +
+    (owner || role === 'researcher' ? '<a href="#research">Research</a><a href="#review">Guidance review</a>' : '') +
+    (owner ? '<a href="#customers">Customers</a><a href="#catalogue">Services</a><a href="#team">Team</a>' : '') + '</nav>';
+  if (owner || role === 'staff') body += '<div id="cases">' + crm(data, owner, controls) + '</div>';
+  if (owner || role === 'researcher') body += '<div id="research">' + research(data, owner, controls) + '</div>';
+  if (owner) body += templatesPanel(data.crm?.workflow, caseForm)
+    + '<div id="customers">' + customerDirectory(data.customers, data.filters.customers, workspaceLink) + '</div>'
+    + '<div id="catalogue">' + serviceCatalogue(data.services, controls, data.countryVisibility, data.checklistVersions) + '</div>'
+    + '<div id="team">' + team(data) + staffOperations(data.staffRecords, data.team, caseForm) + '</div>';
   const n = data.page;
   if (n > 1 || data.more) body += '<nav aria-label="Workspace pages">' + (n > 1 ? '<a class="button" href="' + workspaceLink({ page: n - 1 }) + '">Previous page</a>' : '') + '<span>Page ' + n + '</span>' + (data.more ? '<a class="button" href="' + workspaceLink({ page: n + 1 }) + '">Next page</a>' : '') + '</nav>';
   return body;
@@ -152,6 +199,7 @@ async function load(db, role, viewer) {
   const page = Math.max(1, Math.min(100000, parseInt(new URL(location.href).searchParams.get('page'), 10) || 1));
   const offset = (page - 1) * 25;
   const queries = {};
+  const review = reviewFilters();
   const tail = (table, fields = '*', order = 'created_at') => db.from(table).select(fields).order(order, { ascending: false }).order('id').range(offset, offset + 25);
   if (role === 'super_admin' || role === 'staff') {
     queries.enquiries = tail('enquiries');
@@ -168,8 +216,10 @@ async function load(db, role, viewer) {
   }
   if (role === 'super_admin' || role === 'researcher') {
     queries.jobs = tail('research_jobs');
+    const start = (review.page - 1) * 25;
     queries.knowledge = db.from('knowledge').select(knowledgeFields)
-      .order('checked_on', { ascending: false }).order('country_code').order('id').range(offset, offset + 25);
+      .order('checked_on', { ascending: false }).order('country_code').order('id').range(start, start + 25);
+    for (const key of ['country_code','purpose','status','module']) if (review[key]) queries.knowledge.eq(key,review[key]);
   }
   if (role === 'super_admin') {
     queries.team = db.from('team_members').select('user_id,role,active,display_name').order('display_name').limit(100);
@@ -179,12 +229,13 @@ async function load(db, role, viewer) {
   const [services, customers, staffRecords, countryVisibility] = role === 'super_admin' ? await Promise.all([
     loadServices(db, true, offset), customersFor(db, filters.customers, offset), loadStaffRecords(db, page), loadCountryVisibility(db, true),
   ]) : [];
-  const more = staffRecords?.length > 25 || services?.length > 25 || customers?.records.length > 25 || entries.some(([key, rows]) => key !== 'team' && rows.length > 25);
+  const more = staffRecords?.length > 25 || services?.length > 25 || customers?.records.length > 25 || entries.some(([key, rows]) => key !== 'team' && key !== 'knowledge' && rows.length > 25);
   const data = Object.fromEntries(entries.map(([key, rows]) => [key, key === 'team' ? rows : rows.slice(0, 25)]));
   if (data.cases) data.crm = await loadCrm(db, filters, data.cases, viewer, role === 'super_admin');
   const currentServices = services?.slice(0, 25);
   const checklistVersions = countryVisibility ? await loadServiceChecklists(db, currentServices?.map(row => row.id) || []) : [];
-  return { ready: true, page, more, filters, services: currentServices, countryVisibility, checklistVersions, customers, staffRecords, ...data };
+  const moreGuidance = entries.some(([key,rows]) => key === 'knowledge' && rows.length > 25);
+  return { ready: true, page, more, reviewFilters: review, moreGuidance, filters, services: currentServices, countryVisibility, checklistVersions, customers, staffRecords, ...data };
 }
 
 async function updateRow(db, table, fields, id) {
@@ -255,6 +306,7 @@ async function submit(db, task, data) {
     case 'applicant-set':
       return result(db.rpc('hub_link_applicant', { p_case: id, p_customer: data.get('customer') || null }));
     case 'service-country-visibility':
+      if (data.get('visibility') === 'show' && !serviceDestination(data.get('country'))) throw new Error('Australia is available for travel information only.');
       return result(db.from('hub_country_visibility').upsert({ country_code: data.get('country'), visible: data.get('visibility') === 'show' }));
     case 'service-checklist-save': {
       const source = safeSource(data.get('source_url'));

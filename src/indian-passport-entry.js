@@ -106,6 +106,10 @@ const rowsFor = (entries, query, date) => entries
 
 export function entryResults(query = '', route = '') {
   const date = indiaDate.format(new Date());
+  if (Date.parse(date) - Date.parse(checked) > 90 * 86400000) {
+    return '<p>These lists are due for a fresh source check. <a href="' + ministry +
+      '" rel="noreferrer">Open the Ministry of External Affairs list</a> and confirm with the destination authority.</p>';
+  }
   const term = normalize(query.trim());
   const groups = [['free', 'Visa-free entry and permits', free], ['arrival', 'Visa on arrival', arrival], ['other', 'Advance authorisation or direct confirmation', other]];
   return groups.filter(([key]) => !route || route === key).map(([key, heading, data]) => {
@@ -124,7 +128,7 @@ export function entryPage() {
     '<p>Sources checked <time datetime="' + checked + '">8 December 2026</time>. ' +
     '<a href="' + ministry + '" target="_blank" rel="noopener noreferrer">India’s Ministry of External Affairs overview</a>.</p>' +
     '<div class="row entry-filters"><label class="field">Search destination<input id="entry-search" type="search" autocomplete="off"></label>' +
-    '<label class="field">Entry type<select id="entry-type"><option value="">Both lists</option>' +
+    '<label class="field">Entry type<select id="entry-type"><option value="">All entry types</option>' +
     '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Advance authorisation or direct confirmation</option></select></label></div>' +
     '<div id="entry-results" aria-live="polite">' + entryResults() + '</div>';
 }

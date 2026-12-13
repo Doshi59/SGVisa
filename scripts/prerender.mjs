@@ -1,8 +1,9 @@
+import { pageMetadata } from './metadata.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { landmarkFigure } from '../src/landmark-media.js';
 import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
-import { nav, directory, pageFor, pathFor, publicHeader, publicNavigationSection, escape } from '../src/shared.js';
+import { nav, directory, pageFor, pageTitle, pathFor, publicHeader, publicNavigationSection, escape } from '../src/shared.js';
 
 const entry = await readFile('dist/index.html', 'utf8');
 const shellCache = 'node_modules/.cache/sg-visa-entry.html';
@@ -23,24 +24,19 @@ if (siteSetting) {
   origin = url.origin;
 }
 
-const stagingMedia = !origin && env.VITE_STAGING_DESTINATION_MEDIA === 'true';
+const stagingMedia = env.VITE_STAGING_DESTINATION_MEDIA !== 'false';
 const top = nav.map(([, path]) => path);
 const directoryLinks = module => directory.map(({ code, name, region }) =>
   '<a class="tile" href="' + pathFor(module, code) + '"><strong>' + escape(name) +
   '</strong><small>' + escape(region) + '</small></a>').join('');
-const routes = [...top, '/account/', '/workspace/', '/enquire/', '/service-catalogue/', '/indian-passport-entry/', ...directory.flatMap(({ code }) => [pathFor('visa', code), pathFor('travel', code)])];
+const routes = [...top, '/ask.html', '/account/', '/workspace/', '/enquire/', '/service-catalogue/', '/indian-passport-entry/', ...directory.flatMap(({ code }) => [pathFor('visa', code), pathFor('travel', code)])];
 
 for (const pathname of routes) {
   const page = pageFor(pathname);
   const noindex = !origin || page.private || page.destination;
   const heading = pathname === '/' ? 'Explore. Prepare. Travel with Confidence.' : page.heading;
-  const title = (pathname === '/' ? 'Global Visa & Travel Hub' : page.heading) + ' | Shiksha Guide';
-  const addr = origin && !page.private ? origin + pathname : '';
-  const schema = pathname === '/' && origin ? {
-    '@context': 'https://schema.org', '@type': 'Organization', name: 'Shiksha Guide',
-    url: 'https://www.shikshaguide.in/', logo: origin + '/sg-logo.png', email: 'chirag@shikshaguide.in',
-    address: { '@type': 'PostalAddress', addressLocality: 'Surat', addressRegion: 'Gujarat', addressCountry: 'IN' }
-  } : null;
+  const title = pageTitle(page);
+  const metadata = pageMetadata({title, description: page.description, origin, path: pathname, privatePage: page.private});
   let content = '<h1>' + escape(heading) + '</h1><p>' + escape(page.description) + '</p>';
   if (page.module === 'visa' && !page.destination) content += '<p><a href="/visa-finder/">Find available visa services</a></p>';
   if (page.module === 'travel' && !page.destination) content += '<div class="grid">' + directoryLinks(page.module) + '</div>';
@@ -56,11 +52,10 @@ for (const pathname of routes) {
     .replace(/(<meta property="og:description" content=")[^"]*/, '$1' + escape(page.description))
     .replace('</head>', (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') +
       (stagedLandmark ? '<link rel="stylesheet" href="/staging-destination-media/landmarks.css">\n' : '') +
-      (addr ? '<link rel="canonical" href="' + escape(addr) + '">\n<meta property="og:url" content="' + escape(addr) + '">\n' : '') +
-      (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>\n' : '') +
-      '</head>')
+      metadata + '</head>')
     .replace('<div id="app"></div>', '<div id="app">' + publicHeader(publicNavigationSection(page)) + '<main class="wrap" id="main">' + content + '</main></div>');
   const output = 'dist' + pathname;
+  if (pathname.endsWith('.html')) { await writeFile(output, html); continue; }
   await mkdir(output, { recursive: true });
   await writeFile(output + 'index.html', html);
 }
@@ -70,9 +65,12 @@ const robots = origin
   : 'User-agent: *\nDisallow: /\n';
 await writeFile('dist/robots.txt', robots);
 if (origin) {
-  const urls = top.map(path => '<url><loc>' + escape(origin + path) + '</loc></url>').join('\n');
+  const canonicalRoutes = [...top.filter(path => !['/about/', '/services/', '/contact/'].includes(path)),
+    '/about.html', '/services.html', '/guides.html', '/faqs.html', '/contact.html', '/study.html',
+    '/checklist.html', '/service-catalogue/', '/indian-passport-entry/', '/ask.html'];
+  const urls = canonicalRoutes.map(path => '<url><loc>' + escape(origin + path) + '</loc></url>').join('\n');
   await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n');
 }
 
-await restoreApprovedSite({ staging: !origin, stagingMedia });
+await restoreApprovedSite({ origin, stagingMedia });

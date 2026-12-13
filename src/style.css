@@ -92,3 +92,13 @@ textarea{min-height:6rem;resize:vertical}
   .entry-options thead th:first-child { width: 30%; }
   .entry-options thead th:last-child { width: 22%; }
 }
+
+.workspace-nav { gap:.6rem; margin:1rem 0; }
+.workspace-nav a,.case-tracker li { padding:.5rem .75rem; border:1px solid var(--border); border-radius:.6rem; }
+.workspace-nav a:hover,.case-tracker [aria-current] { background:var(--nav); color:var(--gold); }
+.case-tracker { display:flex; gap:.5rem; list-style:none; flex-wrap:wrap; padding:0; }
+#review,#team,#customers,#catalogue,#cases,#research { scroll-margin-top:6rem; }
+#review .field, #review select { max-width:100%; }
+#review nav { margin-block:1rem; }
+#ask-results h2 { margin-top:1.5rem; }
+#ask-search input { min-width:0; width:100%; }

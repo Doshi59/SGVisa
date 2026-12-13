@@ -1,5 +1,7 @@
 # SG Global Visa & Travel Hub development report
 
+Latest status and remaining work are in the [13 December release review](RELEASE-REVIEW.md). The dated notes below record earlier milestones.
+
 3 December 2026 · Development branch `development/visa-travel-hub` · Supabase `jvbjfodfqtyubnuocbsd`
 
 ## Research coverage

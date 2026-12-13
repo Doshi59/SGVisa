@@ -16,6 +16,7 @@ export function publicNavigationSection({ pathname, module }) {
   if (module === 'visa' || ['/services/', '/service-catalogue/', '/visa-finder/', '/indian-passport-entry/'].includes(pathname)) return '/services.html';
   if (module === 'travel') return '/travel-essentials/';
   if (['/enquire/', '/contact/'].includes(pathname)) return '/contact.html';
+  if (pathname === '/ask.html/') return '/guides.html';
   if (pathname === '/about/') return '/about.html';
   return pathname;
 }
@@ -63,9 +64,9 @@ export function pageFor(inputPath) {
   const code = module ? pathname.slice(modules[module].length).replace(/\/$/, '').toUpperCase() : '';
   const destination = code ? directory.find(item => item.code === code) : undefined;
   const label = Object.fromEntries(nav.map(([name, path]) => [path, name]))[pathname];
-  const missing = !label && !destination && !['/account/', '/workspace/', '/enquire/', '/service-catalogue/', '/indian-passport-entry/'].includes(pathname);
+  const missing = !label && !destination && !['/ask.html/', '/account/', '/workspace/', '/enquire/', '/service-catalogue/', '/indian-passport-entry/'].includes(pathname);
   const heading = missing ? 'Page not found' : destination ? destination.name + ' ' + moduleNames[module] :
-    label || ({ '/account/': 'Your account', '/workspace/': 'Team workspace', '/enquire/': 'Send an enquiry', '/service-catalogue/': 'Service catalogue', '/indian-passport-entry/': 'Indian passport entry options' })[pathname];
+    label || ({ '/ask.html/': 'Ask Shiksha Guide', '/account/': 'Your account', '/workspace/': 'Team workspace', '/enquire/': 'Send an enquiry', '/service-catalogue/': 'Service catalogue', '/indian-passport-entry/': 'Indian passport entry options' })[pathname];
   const description = destination
     ? (module === 'visa' ? 'Browse reviewed visa guidance for ' : 'Plan documents, baggage and arrival for ') +
       destination.name + ' as an Indian passport holder.'
@@ -74,6 +75,7 @@ export function pageFor(inputPath) {
       '/visa-finder/': 'Find destination visa guidance and travel preparation checklists for Indian passport holders by country, region and travel purpose.',
       '/visa-guide/': 'Browse official-source visa guidance by destination and purpose of travel for Indian passport holders.',
       '/travel-essentials/': 'Create a practical international travel checklist for documents, baggage, departure and arrival.',
+      '/ask.html/': 'Search the Shiksha Guide visa tools, travel checklists and study preparation guides.',
       '/about/': 'Learn about Shiksha Guide and its Global Visa & Travel Hub.',
       '/services/': 'Explore Shiksha Guide support for visas, documentation and travel preparation.',
       '/insights/': 'See recent visa and travel guidance checked against official sources and approved by Shiksha Guide.',
@@ -102,3 +104,18 @@ export const checklistExtras = {
   'Medical': ['Treatment appointment details', 'Relevant medical documents'],
   'Transit': ['Onward itinerary', 'Transit authorization if applicable'],
 };
+
+
+export const featuredCountries = ['CA','US','GB','SG','AE'];
+export const serviceDestination = code => Boolean(code) && code !== 'AU';
+const aliases = { AE: 'Dubai UAE', GB: 'UK United Kingdom', US: 'USA United States', CV:'Cape Verde', MO:'Macau', SZ:'Swaziland' };
+const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+export function matchesDestination(item, query) {
+  const term = normalize(query.trim());
+  return !term || item.code.toLowerCase() === term || normalize(item.name + ' ' + (aliases[item.code] || '')).includes(term);
+}
+
+export function pageTitle(page) {
+  if (page.pathname === '/ask.html/') return 'Ask Shiksha Guide | Visa & Travel Help';
+  return (page.pathname === '/' ? 'Global Visa & Travel Hub' : page.heading) + ' | Shiksha Guide';
+}

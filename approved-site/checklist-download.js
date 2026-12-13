@@ -71,7 +71,7 @@ const scope=()=>'';
 const govt=()=>[];
 const current=()=>({id:state.category,country:state.country.toUpperCase(),label:details().category,fee:null,days:'Confirm the preparation schedule with Shiksha Guide'});
 const checklistGroups=()=>[{title:'Applicable preparation prompts',items:details().docs.map(d=>({id:d.id,label:d.name,note:d.why}))}];
-const pdfFilename=()=> 'Shiksha_Guide_'+state.category+'_Checklist.pdf';
+const pdfFilename=()=> 'Shiksha_Guide_'+name().replace(/[^a-z0-9]+/gi,'_')+'_'+state.category+'_Checklist.pdf';
 const applicationMessage=()=>message();
 function makePDF(){
  const lib=window.jspdf;if(!lib?.jsPDF)throw new Error('PDF unavailable');const doc=new lib.jsPDF({unit:'mm',format:'a4',compress:true});const s=current(),a=clean(s);

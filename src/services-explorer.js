@@ -4,7 +4,7 @@ import { db } from './client.js';
 import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { flagMarkup } from './finder.js';
 import { loadCatalogue, loadServiceChecklists, serviceCards } from './services.js';
-import { directory, escape as e, pathFor } from './shared.js';
+import { directory, featuredCountries as featured, matchesDestination, escape as e, pathFor } from './shared.js';
 
 bindPublicEnquiry();
 
@@ -21,8 +21,6 @@ const types = {
   'Family / Dependent': 'Family or dependent',
   Work: 'Work permit',
 };
-const featured = ['US', 'CA', 'GB', 'AU', 'SG', 'AE'];
-const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const countryNames = new Map(directory.map(item => [item.code, item]));
 const section = document.querySelector('#services-experience');
 if (section) start(section);
@@ -46,14 +44,23 @@ async function start(panel) {
   let offers;
   try {
     offers = await loadCatalogue(db);
-    if (!offers?.length) return;
+    if (!offers) throw new Error('Catalogue unavailable');
+    if (!offers.length) {
+      panel.querySelector('.sx-featured')?.remove();
+      panel.querySelector('#sx-service-overview').innerHTML = '<p>There are no published services at present. <a href="/enquire/">Ask our team</a>.</p>';
+      return;
+    }
   } catch {
+    panel.querySelector('.sx-featured')?.remove();
     controls.insertAdjacentHTML('afterbegin', '<p>Live service availability could not be loaded.</p>');
     return;
   } finally {
     controls.removeAttribute('aria-busy');
   }
   const countries = Map.groupBy(offers, offer => offer.country_code);
+  for (const link of panel.querySelectorAll('.sx-feature-link')) {
+    if (!countries.has(link.dataset.sxCountry)) link.closest('figure').remove();
+  }
   const categoryHeadings = { 'Tourist / Visitor': 'Visitor & tourist visas', Student: 'Study visas & permits', 'Family / Dependent': 'Family & dependent visas', Work: 'Work permits' };
   const availableTypes = [...new Set(offers.map(offer => offer.purpose).filter(Boolean))];
   const typeLabel = value => types[value] || value;
@@ -90,6 +97,21 @@ async function start(panel) {
     '<p class="sx-status" role="status"></p>';
 
   const search = controls.querySelector('#sx-query');
+  const regionPicker = document.createElement('div');
+  regionPicker.className = 'sx-regions';
+  regionPicker.setAttribute('role', 'group');
+  regionPicker.setAttribute('aria-label', 'Quick destination filters');
+  regionPicker.innerHTML = ['', ...regions].map(name => '<button type="button" data-region="' + e(name) + '">' +
+    e(name || 'All regions') + '</button>').join('');
+  controls.querySelector('.sx-status').before(regionPicker);
+  regionPicker.addEventListener('click', event => {
+    const button = event.target.closest('[data-region]');
+    if (!button) return;
+    region.value = button.dataset.region;
+    search.value = '';
+    limit = pageSize;
+    showDestinations();
+  });
   const region = controls.querySelector('#sx-region');
   const status = controls.querySelector('.sx-status');
 
@@ -117,7 +139,9 @@ async function start(panel) {
     loadServiceChecklists(db, matching.map(offer => offer.id), true).then(versions => {
       if (revision !== active || !versions.length) return;
       outlet.innerHTML = serviceCards(matching, versions, true);
-    }).catch(() => {});
+    }).catch(() => {
+      if (revision === active) status.textContent += ' · Document checklists are temporarily unavailable.';
+    });
   }
 
   function showDestinations() {
@@ -127,12 +151,11 @@ async function start(panel) {
       results.replaceChildren();
       return;
     }
-    const q = normalize(search.value.trim());
+    regionPicker.querySelectorAll('button').forEach(button =>
+      button.setAttribute('aria-pressed', String(button.dataset.region === region.value)));
+    const q = search.value.trim();
     const matches = directory.filter(country => {
-      const name = country.name + (country.code === 'AE' ? ' Dubai UAE' : '') + (country.code === 'GB' ? ' UK' : '') +
-        (country.code === 'US' ? ' USA' : '');
-      return (!region.value || country.region === region.value) &&
-        (!q || normalize(name).includes(q) || country.code.toLowerCase() === q) &&
+      return (!region.value || country.region === region.value) && matchesDestination(country, q) &&
         countries.get(country.code)?.some(offer => !visaType || offer.purpose === visaType);
     });
     if (!q) matches.sort((a, b) => {
@@ -154,6 +177,7 @@ async function start(panel) {
   function render() {
     controls.querySelector('.sx-types').hidden = mode !== 'type';
     search.closest('.sx-destination-filters').hidden = (mode === 'type' && !visaType) || Boolean(selected);
+    regionPicker.hidden = controls.querySelector('.sx-destination-filters').hidden;
     controls.querySelectorAll('[data-sx-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.sxMode === mode)));
     controls.querySelectorAll('[data-sx-type]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.sxType === visaType)));
     if (selected) showSelection();
@@ -220,6 +244,7 @@ async function start(panel) {
   });
   for (const [control, event] of [[search, 'input'], [region, 'change']]) {
     control.addEventListener(event, () => {
+      if (control === search && search.value.trim()) region.value = '';
       limit = pageSize;
       showDestinations();
     });

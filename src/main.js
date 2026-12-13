@@ -1,3 +1,4 @@
+import { askPage, bindAsk } from './ask.js';
 import './style.css';
 import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
 import './services-explorer.css';
@@ -5,7 +6,7 @@ import { countryServicesMarkup, mountCountryServices } from './country-services.
 import { landmarkFigure } from './landmark-media.js';
 import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
-import { directory, purposes, pathFor, pageFor, publicHeader, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
+import { directory, matchesDestination, purposes, pathFor, pageFor, pageTitle, publicHeader, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
 import { loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
@@ -16,7 +17,7 @@ bindPublicEnquiry();
 const app = document.querySelector('#app');
 const page = pageFor(location.pathname);
 const params = new URLSearchParams(location.search);
-let purpose = purposes.includes(params.get('purpose')) ? params.get('purpose') : page.pathname === '/visa-finder/' ? 'Tourist / Visitor' : purposes[0];
+let purpose = purposes.includes(params.get('purpose')) ? params.get('purpose') : 'Tourist / Visitor';
 let finderCatalogue;
 const invite = /^[a-f0-9-]{36}$/i.test(params.get('invite') || '') ? params.get('invite') : null;
 let account = null;
@@ -78,7 +79,7 @@ function destinationPage() {
     '</div>' + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
     '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
     (module === 'travel' ? '<div id="checklist"></div>' : '') +
-    (!import.meta.env.VITE_SITE_URL?.trim() && import.meta.env.VITE_STAGING_DESTINATION_MEDIA === 'true' ? landmarkFigure(code) : '');
+    (import.meta.env.VITE_STAGING_DESTINATION_MEDIA !== 'false' ? landmarkFigure(code) : '');
 }
 
 function home() {
@@ -87,7 +88,7 @@ function home() {
     button('Explore Travel Essentials', '/travel-essentials/', 'secondary') +
     button('Find my destination', '/visa-finder/', 'secondary') + '</div></section>' +
     '<h2>Popular destinations</h2><div class="grid">' + directoryCards('visa',
-      ['US', 'CA', 'GB', 'AU', 'NZ', 'SG'].map(code => directory.find(item => item.code === code))) + '</div>';
+      ['CA', 'US', 'GB', 'AE', 'NZ', 'SG'].map(code => directory.find(item => item.code === code))) + '</div>';
 }
 
 function accountPage() {
@@ -119,6 +120,7 @@ function render() {
   else if (page.pathname === '/visa-finder/') body = finderPage(purpose);
   else if (page.pathname === '/indian-passport-entry/') body = entryPage();
   else if (['/contact/', '/enquire/'].includes(page.pathname)) body = contact();
+  else if (page.pathname === '/ask.html/') body = askPage();
   else if (page.pathname === '/account/') body = accountPage();
   else if (page.pathname === '/workspace/') body = workspace(role, workspaceState, { countryOptions, purposeOptions });
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
@@ -126,10 +128,12 @@ function render() {
   else body = '<h1>Service catalogue</h1><div id="services-catalogue" aria-live="polite"><p>Check with Shiksha Guide for current availability.</p></div>' + button('Contact us', '/contact.html');
   app.innerHTML = page.pathname === '/service-catalogue/' && params.has('embed')
     ? '<main class="wrap" id="main" aria-label="Visa services"><div id="services-catalogue" aria-live="polite">Checking available services…</div></main>' : shell(body);
+  if (page.pathname === '/ask.html/') bindAsk(app);
   if (page.pathname === '/visa-finder/') {
     refreshFinder(purpose, finderCatalogue);
     if (!finderCatalogue) loadCatalogue(db).then(rows => {
-      finderCatalogue = rows || [];
+      if (!rows) throw new Error('Catalogue unavailable');
+      finderCatalogue = rows;
       refreshFinder(purpose, finderCatalogue);
     }).catch(() => {
       const status = document.querySelector('#finder-count');
@@ -150,15 +154,21 @@ async function refreshServices() {
   const type = purposes.includes(params.get('type')) ? params.get('type') : '';
   try {
     const rows = await loadCatalogue(db);
-    if (!rows || !outlet.isConnected) return;
-    const priority = code => code === 'US' ? 0 : code === 'CA' ? 1 : 2;
+    if (!outlet.isConnected) return;
+    if (!rows) throw new Error('Catalogue unavailable');
+    const priority = code => code === 'CA' ? 0 : code === 'US' ? 1 : 2;
     const matches = rows.filter(row => (!country || row.country_code === country) && (!type || row.purpose === type));
     const names = new Map(directory.map(item => [item.code, item.name]));
     matches.sort((a, b) => priority(a.country_code) - priority(b.country_code) ||
       (names.get(a.country_code) || '').localeCompare(names.get(b.country_code) || '') || a.title.localeCompare(b.title));
-    const versions = await loadServiceChecklists(db, matches.map(row => row.id), true);
-    if (!outlet.isConnected) return;
-    outlet.innerHTML = catalogueFilters(rows, country, type, params.has('embed'), params.get('embed') === 'country') + serviceCards(matches, versions);
+    const filters = catalogueFilters(rows, country, type, params.has('embed'), params.get('embed') === 'country');
+    outlet.innerHTML = filters + '<div data-offers>' + serviceCards(matches) + '</div>';
+    try {
+      const versions = await loadServiceChecklists(db, matches.map(row => row.id), true);
+      if (versions.length && outlet.isConnected) outlet.querySelector('[data-offers]').innerHTML = serviceCards(matches, versions);
+    } catch {
+      outlet.insertAdjacentHTML('afterbegin','<p>Document checklists are temporarily unavailable.</p>');
+    }
   } catch {
     outlet.textContent = 'The service catalogue is temporarily unavailable. Contact Shiksha Guide to check availability.';
   }
@@ -202,6 +212,7 @@ function renderChecklist(element, items, owner, locked = false) {
       entries.map(item => '<label class="check"><input type="checkbox" data-task="' + e(item) + '"' +
         (checked.has(item) ? ' checked' : '') + (locked ? ' disabled' : '') + '>' + e(item) + '</label>').join('') + '</section>').join('') +
     '<div class="row no-print"><button type="button" data-print>Print checklist</button>' +
+    button('Ask about this trip', '/enquire/?country=' + page.destination.code + '&purpose=' + encodeURIComponent(purpose), 'secondary') +
     (!owner ? button('Sign in for cloud saving', '/account/?next=' + encodeURIComponent(location.pathname + location.search)) : '') +
     '</div><p class="status" id="checklist-status" role="status">' +
     (locked ? 'Unable to load your cloud checklist. Refresh to try again.' : owner ? 'Saved to your account when you make a change.' : 'Progress is stored in this browser.') + '</p>';
@@ -273,8 +284,14 @@ async function loadCases() {
   try {
     const rows = await result(db.from('visa_cases').select('id,stage,created_at').eq('client_id', account.id)
       .order('created_at', { ascending: false }).limit(100));
-    target.innerHTML = rows.length ? '<ul>' + rows.map(row => '<li>Case ' + e(row.id.slice(0,8)) + ' · ' +
-      e(row.stage) + ' · ' + e(row.created_at?.slice(0,10)) + '</li>').join('') + '</ul>' : 'You have no visa cases yet.';
+    const stages = { assessment:'Initial assessment', documents:'Preparing documents', submitted:'Application submitted',
+      decision:'Decision stage', closed:'Closed' };
+    target.innerHTML = rows.length ? rows.map(row => '<article class="tile"><h3>Case ' + e(row.id.slice(0,8)) + '</h3>' +
+      '<p>Opened ' + e(row.created_at?.slice(0,10)) + ' · <strong>' + e(stages[row.stage] || row.stage) + '</strong></p>' +
+      '<ol class="case-tracker" aria-label="Case progress">' + Object.entries(stages).map(([stage,label]) =>
+        '<li' + (row.stage === stage ? ' aria-current="step"' : '') + '>' + label + '</li>').join('') +
+      '</ol></article>').join('') + '<p>This shows the stage recorded by our team. Please contact us for the official outcome.</p>' :
+      'No cases are linked to this account. For an enquiry sent as a guest, contact our team for an update.';
   } catch { target.textContent = 'Your cases are temporarily unavailable.'; }
 }
 
@@ -316,6 +333,7 @@ async function refreshWorkspace() {
     workspaceState = { error: 'Workspace data is temporarily unavailable. Reload to try again.' };
   }
   render();
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
 app.addEventListener('input', ({ target }) => {
@@ -329,10 +347,10 @@ app.addEventListener('input', ({ target }) => {
     return;
   }
   if (target.id !== 'search' && target.id !== 'region') return;
-  const query = document.querySelector('#search').value.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const query = document.querySelector('#search').value;
   const region = document.querySelector('#region').value;
   const items = directory.filter(item => (!region || item.region === region) &&
-    (item.name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes(query) || item.code.toLowerCase() === query));
+    matchesDestination(item, query));
   document.querySelector('#destinations').innerHTML = directoryCards(page.module, items);
   document.querySelector('#directory-count').textContent = items.length ? items.length + (items.length === 1 ? ' destination' : ' destinations') : 'No matching destinations.';
 });
@@ -352,6 +370,7 @@ app.addEventListener('change', ({ target }) => {
     history.replaceState({}, '', next);
     const sibling = target.closest('.row').querySelector('a');
     sibling.search = '?purpose=' + encodeURIComponent(purpose);
+    app.querySelector('[data-country-catalogue]')?.dispatchEvent(new CustomEvent('purpose-change', { detail: purpose }));
     loadGuidance();
     if (page.module === 'travel') loadChecklist();
   }
@@ -399,6 +418,7 @@ app.addEventListener('click', async ({ target }) => {
 });
 app.addEventListener('submit', async event => {
   const form = event.target;
+  if (form.id === 'ask-search') return;
   if (form.matches('[data-workspace-filter]')) {
     event.preventDefault();
     const url = new URL(location.href);
@@ -406,8 +426,9 @@ app.addEventListener('submit', async event => {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
-    url.searchParams.delete('page');
-    url.hash = '';
+    const review = form.dataset.workspaceFilter === 'review';
+    url.searchParams.delete(review ? 'reviewPage' : 'page');
+    url.hash = review ? 'review' : '';
     location.assign(url);
     return;
   }
@@ -442,6 +463,7 @@ app.addEventListener('submit', async event => {
       await refreshWorkspace();
       const message = document.querySelector('#workspace-status');
       if (message) message.textContent = 'Changes saved.';
+      if (form.dataset.taskForm === 'review') document.querySelector('#review')?.scrollIntoView();
     }
   } catch (error) {
     status.classList.add('error');
@@ -457,7 +479,7 @@ app.addEventListener('submit', async event => {
   }
 });
 
-document.title = (page.pathname === '/' ? 'Global Visa & Travel Hub' : page.heading) + ' | Shiksha Guide';
+document.title = pageTitle(page);
 document.querySelector('meta[name=description]').content = page.description;
 if ((page.private || page.missing) && !document.querySelector('meta[name=robots]')) {
   const robots = document.createElement('meta');

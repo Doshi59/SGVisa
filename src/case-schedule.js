@@ -39,9 +39,18 @@ export function schedulePanel(data, form, id) {
     const event = new URL('https://calendar.google.com/calendar/render');
     event.search = new URLSearchParams({ action: 'TEMPLATE', text: 'Visa Hub ' + kinds[a.kind],
       dates: isoForGoogle(a.starts_at) + '/' + isoForGoogle(a.ends_at), ctz: 'Asia/Kolkata' });
+    const summary = 'Visa Hub ' + kinds[a.kind];
+    const calendar = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shiksha Guide//Visa Hub//EN','BEGIN:VEVENT',
+      'UID:' + a.id + '@shikshaguide.in', 'DTSTAMP:' + isoForGoogle(new Date()), 'SUMMARY:' + summary,
+      'DTSTART:' + isoForGoogle(a.starts_at), 'DTEND:' + isoForGoogle(a.ends_at), 'END:VEVENT', 'END:VCALENDAR',''].join('\r\n');
+    const reminder = 'Your Shiksha Guide appointment for ' + kinds[a.kind].toLowerCase() + ' is scheduled for ' +
+      time.format(new Date(a.starts_at)) + ' IST. Please contact us if you need to reschedule.';
     return '<li><strong>' + e(kinds[a.kind]) + '</strong> · ' + e(states[a.state]) + '<p>' +
       e(time.format(new Date(a.starts_at))) + ' – ' + e(time.format(new Date(a.ends_at))) + ' (IST) · ' + e(sources[a.source]) + '</p>' +
-      (a.state === 'scheduled' ? '<p><a href="' + e(event.href) + '" target="_blank" rel="noreferrer">Open in Google Calendar</a></p>' +
+      (a.state === 'scheduled' ? '<p><a href="' + e(event.href) + '" target="_blank" rel="noreferrer">Open in Google Calendar</a> · ' +
+        '<a download="Visa-Hub-appointment.ics" href="data:text/calendar;charset=utf-8,' + e(encodeURIComponent(calendar)) + '">Download calendar event</a></p>' +
+        '<div class="row"><input readonly aria-label="Appointment reminder" value="' + e(reminder) +
+        '"><button type="button" data-copy>Copy reminder</button></div>' +
         '<details><summary>Change appointment</summary>' + form('appointment-update', id, hidden(a.id) + dates(a) +
           field('Appointment status', select('state',states)), 'Save appointment') + '</details>' : '') + '</li>';
   }).join('');

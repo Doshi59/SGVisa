@@ -1,11 +1,8 @@
-import { directory, purposes, pathFor, escape as e } from './shared.js';
+import { featuredCountries as popular, matchesDestination, directory, purposes, pathFor, escape as e } from './shared.js';
 import { visaEntryResources } from './indian-passport-entry.js';
 
 const regionNames = [...new Set(directory.map(item => item.region))].sort();
-const popular = ['US', 'CA', 'GB', 'AU', 'SG', 'AE'];
-const aliases = { AE: 'Dubai UAE', GB: 'UK United Kingdom', US: 'USA United States' };
 const purposeLabels = { 'Tourist / Visitor': 'Visitor', Student: 'Study', 'Family / Dependent': 'Family or dependent', Work: 'Work' };
-const normalize = text => String(text).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('en');
 const approvedFlags = new Set(["AR","AU","AZ","BB","BH","BR","BT","CN","DE","EG","ES","FJ","GE","ID","IE","JM","JO","JP","KE","KH","KR","KW","LA","LK","MA","MM","MN","MT","MU","MV","MX","MY","NP","NZ","OM","PH","QA","RS","RU","SA","SC","SG","TH","TR","TZ","VN","ZA"]);
 const flag = code => /^[A-Z]{2}$/.test(code)
   ? String.fromCodePoint(...[...code].map(letter => letter.charCodeAt(0) - 65 + 0x1f1e6))
@@ -16,7 +13,7 @@ export function flagMarkup(code) {
     return '<img class="finder-flag-image" src="/assets/' + code.toLowerCase() + '.svg" width="44" height="30" alt="" loading="lazy">';
   }
   // Missing flags are sourced from Flagpedia's public-domain SVG collection.
-  if (!import.meta.env.VITE_SITE_URL?.trim() && import.meta.env.VITE_STAGING_DESTINATION_MEDIA === 'true') {
+  if (import.meta.env.VITE_STAGING_DESTINATION_MEDIA !== 'false') {
     return '<img class="finder-flag-image" src="/staging-destination-media/flags/' + code.toLowerCase() +
       '.svg" width="44" height="30" alt="" loading="lazy">';
   }
@@ -63,9 +60,13 @@ export function refreshFinder(purpose, catalogue) {
   for (const row of catalogue) if (row.purpose === purpose) offered.set(row.country_code, (offered.get(row.country_code) || 0) + 1);
   document.querySelectorAll('[data-finder-purpose]').forEach(button =>
     button.setAttribute('aria-pressed', String(button.dataset.finderPurpose === purpose)));
-  const term = normalize(search.value.trim());
+  document.querySelectorAll('.finder-shortcuts a').forEach(link => {
+    link.search = new URLSearchParams({ purpose });
+    link.hidden = !offered.has(link.pathname.split('/')[2].toUpperCase());
+  });
+  const term = search.value.trim();
   const items = directory.filter(item => offered.has(item.code) && (!region.value || item.region === region.value) &&
-    (!term || normalize(item.name + ' ' + (aliases[item.code] || '')).includes(term) || item.code.toLocaleLowerCase('en') === term));
+    matchesDestination(item, term));
   if (!term) items.sort((a, b) => {
     const rank = code => popular.includes(code) ? popular.indexOf(code) : popular.length;
     return rank(a.code) - rank(b.code) || a.name.localeCompare(b.name);

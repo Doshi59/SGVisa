@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "prepare:preview": "npm run build && node scripts/prepare-preview.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

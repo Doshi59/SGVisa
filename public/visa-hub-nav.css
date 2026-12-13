@@ -16,3 +16,8 @@ header.hubnav{position:sticky;top:0;z-index:40;background:#18203b;color:#e9edf6;
  .hubnav nav.links.show{display:flex}
  .hubnav nav.links a.navigation-link{width:100%}
 }
+
+.hub-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){
+  body #whatsapp-float,body .whatsapp-float{display:none!important}
+}

@@ -465,6 +465,14 @@ test('case workspace records a private file, an appointment, and approved billin
   await panel.getByRole('button', { name: 'Create internal invoice' }).click();
   await expect(panel.getByRole('heading', { name: 'Internal invoice 1' })).toBeVisible();
   await expect(panel.getByText(/Outstanding.*150/)).toBeVisible();
+  const event = decodeURIComponent(await panel.getByText('Download calendar event').getAttribute('href'));
+  expect(event).toContain('DTSTART:20261212T043000Z');
+  expect(event).not.toContain(caseId);
+  await expect(panel.getByLabel('Appointment reminder')).toHaveValue(/IST/);
+  const statement = decodeURIComponent(await panel.getByText('Download statement (CSV)').getAttribute('href'));
+  expect(statement).toContain('Balance (INR)');
+  expect(statement).toContain('"150","150"');
+  expect(statement).not.toContain(caseId);
 });
 
 async function mockOffers(page) {
@@ -550,6 +558,7 @@ test('landmark photos are credited on country pages and omitted for unverified d
 
 test('Indian passport entry lists separate exemptions, arrival visas and advance authorisations', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2026-12-13T10:00:00+05:30'));
   await page.goto('/travel-essentials/');
   await page.getByRole('link', { name: 'Search the Indian passport entry lists' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -571,6 +580,10 @@ test('Indian passport entry lists separate exemptions, arrival visas and advance
   await page.getByLabel('Entry type').selectOption('free');
   await search.fill('Malaysia');
   await expect(page.getByRole('row', { name: /Malaysia/ })).toContainText('published entry window has ended');
+  await page.clock.setFixedTime(new Date('2027-03-10T10:00:00+05:30'));
+  await search.fill('Thailand');
+  await expect(page.locator('#entry-results')).toContainText('due for a fresh source check');
+  await expect(page.locator('#entry-results table')).toHaveCount(0);
 });
 
 test('Explore footer stacks the heading and links on desktop and mobile', async ({ page }) => {
@@ -674,4 +687,42 @@ test('public header stays consistent and Services lists the available visa types
   await overview.getByRole('link', { name: 'Browse destinations for Study visas & permits' }).click();
   await expect(page.locator('#sx-results .sx-country-grid > a')).toHaveCount(1);
   await expect(page.locator('#sx-results .sx-country-grid > a')).toContainText('United States');
+});
+
+test('independent review pages filter by destination and flag stale sources', async ({page}) => {
+  await signIn(page, await mockProject(page,'super_admin'));
+  await page.route('**/rest/v1/knowledge?*', route => {
+    const query = new URL(route.request().url()).searchParams;
+    const country = query.get('country_code');
+    const rows = Array.from({ length: query.get('offset') === '25' ? 1 : 26 }, (_,i) => ({
+      id:'record-' + i, country_code:'CA', title:'Source ' + (i + 1), content:'Read the destination source.',
+      purpose:'Student', module:'visa', source_url:'https://travel.gc.ca/', checked_on:'2020-01-01',status:'review'
+    }));
+    return route.fulfill({json:country === 'eq.CA' && query.get('status') === 'eq.review' ? rows : []});
+  });
+  await page.goto('/workspace/');
+  await page.getByRole('link',{name:'Canada queue'}).click();
+  await expect(page.locator('#review article')).toHaveCount(25);
+  await expect(page.locator('#review article').first()).toContainText('Canadian traveller advisory');
+  await expect(page.locator('#review article').first()).toContainText('Recheck the source');
+  await expect(page.getByRole('button',{name:'Approve guidance'})).toHaveCount(0);
+  await page.getByRole('link',{name:'Next guidance'}).click();
+  await expect(page.locator('#review article')).toHaveCount(1);
+  await page.getByLabel('Review module').selectOption('visa');
+  await page.getByRole('button',{name:'Filter guidance'}).click();
+  await expect(page.locator('#review article')).toHaveCount(25);
+  await expect(page).toHaveURL(/reviewModule=visa.*#review/);
+});
+
+test('client case tracker stays on the verified visitor account', async ({page}) => {
+  const email = await mockProject(page,'visitor',route => {
+    const url = new URL(route.request().url());
+    const own = url.pathname.endsWith('/visa_cases') && url.searchParams.get('client_id') === 'eq.' + visitorId;
+    return route.fulfill({json:own ? [{id:visitorId,stage:'documents',created_at:'2026-12-03'}] : []});
+  });
+  await signIn(page,email);
+  await expect(page.locator('.case-tracker [aria-current="step"]')).toHaveText('Preparing documents');
+  await expect(page.locator('#account-cases')).not.toContainText('Private case files');
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await expect(page.locator('#account-cases')).toHaveCount(0);
 });
