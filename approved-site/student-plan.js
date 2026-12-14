@@ -35,7 +35,8 @@ function sessionStorageOrNull() {
   }
 }
 
-const session = sessionStorageOrNull();
+let session = sessionStorageOrNull();
+let signedIn = false;
 plan = readStudentPlan(session);
 progressCountry = plan.destinations[0] || "all";
 
@@ -52,7 +53,7 @@ function escapeHtml(value) {
 function announceSaved() {
   const saved = saveStudentPlan(session, plan);
   status.textContent = saved
-    ? "Saved for this browser session only."
+    ? (signedIn ? "Unsaved changes. Choose Save to my account." : "Saved for this browser session only.")
     : "Session storage is unavailable in this browser. Your plan will not be saved.";
 }
 
@@ -200,8 +201,69 @@ document.getElementById("clear-plan").addEventListener("click", () => {
   page = 1;
   fillFields();
   announceSaved();
-  status.textContent = "This session’s plan has been cleared.";
+  status.textContent = signedIn ? "Form cleared. Save to replace your account plan." : "This session’s plan has been cleared.";
 });
 
 fillFields();
 if (!session) status.textContent = "Session storage is unavailable in this browser. Your plan will not be saved.";
+
+// The planner module runs before the catalogue module, which supplies the shared client.
+window.addEventListener('sg-plan-ready', async ({detail:db}) => {
+  const controls = document.getElementById('plan-account');
+  const {data:{session:auth}} = await db.auth.getSession();
+  if (!auth) return;
+  const user = auth.user.id;
+  signedIn = true;
+  db.auth.onAuthStateChange((event,current) => {
+    if (current?.user.id !== user) location.reload();
+  });
+  // Keep account content out of shared guest storage, including after logout.
+  let draft;
+  session = {getItem:()=>draft, setItem:(_,value)=>{draft=value;}};
+  saveStudentPlan(session,plan);
+  let revision = 0;
+  controls.innerHTML = '<button type="button" class="btn" disabled>Save to my account</button>';
+  const save = controls.querySelector('button');
+  status.textContent = 'Loading your account plan…';
+  const initial = draft;
+  try {
+    const {data,error} = await db.from('hub_study_plans').select('plan,revision').eq('user_id',user).maybeSingle();
+    if (error) throw error;
+    if (data) {
+      if (initial !== draft) {
+        status.textContent = 'You edited while loading. Reload to open the saved plan before making changes.';
+        return;
+      }
+      revision = data.revision;
+      saveStudentPlan(session,data.plan);
+      plan = readStudentPlan(session);
+      progressCountry = plan.destinations[0] || 'all';
+      fillFields();
+      status.textContent = 'Opened your saved account plan.';
+    } else status.textContent = 'Choose Save to my account to keep this plan on your other devices.';
+    save.disabled = false;
+  } catch {
+    status.textContent = 'Unable to load the account plan. Reload before saving.';
+    return;
+  }
+  save.onclick = async () => {
+    save.disabled = true;
+    const snapshot = draft;
+    try {
+      const table = db.from('hub_study_plans');
+      const content = JSON.parse(snapshot);
+      const query = revision ? table.update({plan:content,revision:revision+1}).eq('user_id',user).eq('revision',revision)
+        : table.insert({user_id:user,plan:content});
+      const {data,error} = await query.select('revision').maybeSingle();
+      if (error && error.code !== '23505') throw error;
+      if (!data) {
+        status.textContent = 'Another device saved a newer plan. Copy your changes and reload before editing.';
+        return;
+      }
+      revision = data.revision;
+      status.textContent = snapshot === draft ? 'Saved to your account.' : 'You have newer edits. Save again.';
+    } catch { status.textContent = 'Could not save. Check your connection and try again.'; }
+    save.disabled = false;
+  };
+},{once:true});
+window.addEventListener('pageshow',event=>{ if(event.persisted) location.reload(); });

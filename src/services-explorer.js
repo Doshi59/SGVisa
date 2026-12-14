@@ -260,3 +260,7 @@ async function start(panel) {
   });
   render();
 }
+
+if (db && document.getElementById('plan-account')) {
+  window.dispatchEvent(new CustomEvent('sg-plan-ready', {detail: db}));
+}

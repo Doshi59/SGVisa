@@ -25,7 +25,7 @@ let role = 'visitor';
 let authReady = !db;
 let workspaceState = {};
 let workspaceSaving = false;
-let sentTo = '';
+
 let authMessage = '';
 let request = 0;
 
@@ -92,21 +92,25 @@ function home() {
 }
 
 function accountPage() {
-  const teamLogin = params.get('next') === '/workspace/';
-  const explanation = '<p>Sign in with the same email each time. Use the code or link in your inbox. No password is needed.</p>';
-  const savedHelp = '<p>Travel checklists saved while signed in follow your account. Guest progress stays in this browser. Your <a href="/student-plan.html">study plan</a> lasts for this tab’s session only.</p>';
+  const teamLogin = page.pathname === '/workspace/' || params.get('next') === '/workspace/';
+  const reset = params.has('reset');
+  if (account && reset) return '<h1>Set your password</h1><form class="panel stack" id="set-password"><label class="field">New password<input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="128"></label><button class="primary">Save password</button><p role="status"></p></form>';
+  const savedHelp = '<p>Travel checklists saved while signed in follow your account. Guest progress stays in this browser. Your <a href="/student-plan.html">study plan</a> can be saved to this account and reopened on another device.</p>';
   if (account) return '<h1>Your account</h1><p>Signed in as ' + e(account.email) + '.</p><div class="row">' +
-    button('Find a travel checklist', '/travel-essentials/') + (role !== 'visitor' ? button('Open team workspace', '/workspace/') : '') +
+    button('Find a travel checklist', '/travel-essentials/') + (role !== 'visitor' ? button('Open team workspace', '/workspace/') + button('Set team password','/account/?reset=1') : '') +
     '<button type="button" data-signout>Sign out</button></div><p class="status" role="status">' + e(authMessage) +
     '</p>' + savedHelp + (teamLogin && role === 'visitor' ? '<p role="alert">This account has no CRM access. Sign out and use your authorised team email.</p>' : '') + '<section class="panel"><h2>My visa cases</h2><div id="account-cases" aria-live="polite">Checking your cases…</div></section>';
-  return '<h1>' + (invite ? 'Accept your team invitation' : teamLogin ? 'CRM login' : 'Sign in') + '</h1><p>' +
-    (invite ? 'Use the email address listed on your invitation.' : teamLogin ? 'Use your authorised team email to open the CRM.' : 'Sign in by email to save checklists and track your cases.') +
-    '</p>' + explanation + '<form class="stack panel" id="otp-start"><label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="' +
-    e(sentTo) + '"></label><div class="row"><button class="primary">Send sign-in email</button><button type="button" data-existing-code>I already have a code</button></div></form>' +
-    (sentTo ? '<form class="stack panel" id="otp-confirm"><p>Check your email for a code or sign-in link.</p>' +
-    '<label class="field">Email code<input name="code" inputmode="numeric" pattern="[0-9]{6,10}" autocomplete="one-time-code" required></label>' +
-    '<div><button class="primary">Verify code</button></div></form>' : '') +
-    '<p class="status" id="auth-status" role="status">' + e(authMessage) + '</p>' + (invite ? '' : teamLogin ? '<a href="/account/">Client sign in</a>' : savedHelp + '<a class="button secondary" href="/account/?next=/workspace/">CRM login</a>');
+  const help = teamLogin ? 'Only the Super Admin can invite team members. Sign in with your authorised email and password.' :
+    invite ? 'Use the email address on your invitation. After verification you can set your team password.' :
+    'Use the same email each time. New here? Choose Email me a sign-in link to create your account.';
+  return '<h1>' + (teamLogin ? 'Team sign in' : invite ? 'Accept your team invitation' : 'Sign in') + '</h1><p>' + help +
+    '</p><form class="stack panel" id="login"><label class="field">Email address<input name="email" type="email" autocomplete="username" required maxlength="254"></label>' +
+    '<label class="field">Password<input name="password" type="password" autocomplete="current-password" maxlength="128"></label>' +
+    '<div class="row"><button class="primary" value="password">Sign in</button>' +
+    (teamLogin ? '' : '<button value="link">Email me a sign-in link</button>') +
+    '<button value="reset">Forgot password?</button></div><p role="status" class="status">' + e(authMessage) + '</p></form>' +
+    (teamLogin || invite ? '' : savedHelp);
+
 }
 
 function contact() {
@@ -125,7 +129,7 @@ function render() {
   else if (['/contact/', '/enquire/'].includes(page.pathname)) body = contact();
   else if (page.pathname === '/ask.html/') body = askPage();
   else if (page.pathname === '/account/') body = accountPage();
-  else if (page.pathname === '/workspace/') body = workspace(role, workspaceState, { countryOptions, purposeOptions });
+  else if (page.pathname === '/workspace/') body = !account ? accountPage() : workspace(role, workspaceState, { countryOptions, purposeOptions });
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
   else if (page.pathname === '/about/') body = '<h1>About Shiksha Guide</h1><p>Shiksha Guide was founded by Chirag Doshi in Surat, Gujarat. The Global Visa &amp; Travel Hub helps Indian passport holders research destinations and prepare for international travel.</p>' + button('Explore visa guidance', '/visa-guide/');
   else body = '<h1>Service catalogue</h1><div id="services-catalogue" aria-live="polite"><p>Check with Shiksha Guide for current availability.</p></div>' + button('Contact us', '/contact.html');
@@ -148,7 +152,7 @@ function render() {
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
   if (page.destination && page.module === 'visa') mountCountryServices(document.querySelector('[data-country-catalogue]'), loadCatalogue(db));
-  if (account && page.pathname === '/account/') { loadCases(); loadSavedTrips(); }
+  if (account && page.pathname === '/account/' && !params.has('reset')) { loadCases(); loadSavedTrips(); }
 }
 
 async function refreshServices() {
@@ -332,6 +336,7 @@ async function userChanged(session) {
     }
   }
   const next = params.get('next');
+  if (account && !invite && next === '/student-plan.html') { location.replace(next); return; }
   if (account && !invite && role !== 'visitor' && next === '/workspace/') {
     location.replace('/workspace/');
     return;
@@ -404,17 +409,23 @@ app.addEventListener('click', async ({ target }) => {
     const panel = document.getElementById('signins');
     const outlet = panel.querySelector('#signin-list');
     const index = Number(access.dataset.logins);
+    const historyMode = access.hasAttribute('data-history');
+    const mode = historyMode ? ' data-history' : '';
+    panel.querySelector('#signin-mode').textContent = historyMode ? 'Successful sign-in history' : 'Latest per account';
+    const version = String(Number(outlet.dataset.version || 0) + 1);
+    outlet.dataset.version = version;
     panel.hidden = false;
     panel.scrollIntoView();
     outlet.textContent = 'Loading sign-ins…';
     try {
-      const rows = await result(db.rpc('hub_account_access', {p_page:index}));
+      const rows = await result(db.rpc(historyMode ? 'hub_signin_history' : 'hub_account_access', {p_page:index}));
+      if (version !== outlet.dataset.version) return;
       const when = value => new Date(value).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
       outlet.innerHTML = (rows.length ? '<ul>' + rows.slice(0,25).map(row =>
         '<li style="overflow-wrap:anywhere"><strong>' + e(row.account_email) + '</strong> · ' + e(row.account_role) + ' · ' + e(when(row.last_login)) + ' IST</li>').join('') + '</ul>' : '<p>No sign-ins found.</p>') +
-        (index ? '<button data-logins="' + (index-1) + '">Previous</button>' : '') +
-        (rows.length > 25 ? '<button data-logins="' + (index+1) + '">Next</button>' : '');
-    } catch { outlet.textContent = 'Sign-ins are unavailable. Try again from your owner account.'; }
+        (index ? '<button' + mode + ' data-logins="' + (index-1) + '">Previous</button>' : '') +
+        (rows.length > 25 ? '<button' + mode + ' data-logins="' + (index+1) + '">Next</button>' : '');
+    } catch { if (version !== outlet.dataset.version) return; outlet.textContent = 'Sign-ins are unavailable. Try again from your owner account.'; }
     return;
   }
   const filter = target.closest('[data-finder-purpose]');
@@ -429,14 +440,6 @@ app.addEventListener('click', async ({ target }) => {
   if (target.closest('[data-signout]') && db) {
     try { await result(db.auth.signOut({ scope: 'local' })); }
     catch { app.querySelector('.status').textContent = 'Could not sign out. Please try again.'; }
-  }
-  const existingCode = target.closest('[data-existing-code]');
-  if (existingCode) {
-    const email = existingCode.form.elements.email;
-    if (!email.reportValidity()) return;
-    sentTo = email.value.trim().toLowerCase();
-    render();
-    document.querySelector('[name=code]')?.focus();
   }
   const download = target.closest('[data-case-file]');
   if (download && db && !download.disabled) {
@@ -489,15 +492,23 @@ app.addEventListener('submit', async event => {
   status.classList.remove('error');
   try {
     if (!db) throw new Error('The Supabase connection is not configured for this preview.');
-    if (form.id === 'otp-start') {
+    if (form.id === 'login') {
       const email = String(data.get('email')).trim().toLowerCase();
-      await result(db.auth.signInWithOtp({ email, options: { shouldCreateUser: params.get('next') !== '/workspace/', emailRedirectTo: location.origin + location.pathname + location.search } }));
-      sentTo = email;
-      authMessage = 'Sign-in email requested.';
-      render();
-      document.querySelector('[name=code]')?.focus();
-    } else if (form.id === 'otp-confirm') {
-      await result(db.auth.verifyOtp({ email: sentTo, token: String(data.get('code')), type: 'email' }));
+      const action = event.submitter?.value;
+      if (action === 'reset') {
+        await result(db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/account/?reset=1'}));
+        status.textContent = 'If this email is registered, check your inbox for a password reset link.';
+      } else if (action === 'link' && page.pathname === '/account/' && params.get('next') !== '/workspace/') {
+        await result(db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/account/'+location.search}}));
+        status.textContent = 'Open the confirmation or sign-in link in your inbox. No code is required.';
+      } else {
+        const password = String(data.get('password') || '');
+        if (!password) throw new Error('Enter your password to sign in.');
+        await result(db.auth.signInWithPassword({email,password}));
+      }
+    } else if (form.id === 'set-password' && account) {
+      await result(db.auth.updateUser({password:String(data.get('password'))}));
+      location.replace(role === 'visitor' ? '/account/' : '/workspace/');
     } else {
       await handleWorkspace.submit(db, form.dataset.taskForm, data);
       await refreshWorkspace();
@@ -535,8 +546,8 @@ if (db) {
       if (page.destination && page.module === 'travel') loadChecklist();
       return;
     }
-    if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && account?.id !== session?.user?.id)) {
-      if (event === 'SIGNED_OUT') { sentTo = ''; authMessage = ''; }
+    if (event === 'PASSWORD_RECOVERY' || event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && account?.id !== session?.user?.id)) {
+      if (event === 'SIGNED_OUT') { authMessage = ''; }
       setTimeout(() => userChanged(session), 0);
     }
   });

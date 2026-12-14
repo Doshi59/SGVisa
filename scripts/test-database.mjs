@@ -29,6 +29,9 @@ try {
   await run('test_customer_journey');
   await run('account_access');
   await run('test_account_access');
+  await db.exec('create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz)');
+  await run('history_plans');
+  await run('test_history_plans');
 } catch (error) {
   console.error(step, error.message, error.detail, error.where, error.position);
   process.exitCode = 1;

@@ -13,7 +13,7 @@ const originalPages = new Map([
   ['guides', 'guides.html'], ['faqs', 'faqs.html'], ['study', 'study.html'], ['checklist', 'checklist.html'],
 ]);
 const alternateEntries = {
-  'index.html': [['Visa by Destination', '/visa-finder/'], ['Client account', '/account/'], ['CRM login', '/account/?next=/workspace/'], ['Ask Shiksha Guide', '/ask.html']],
+  'index.html': [['Visa by Destination', '/visa-finder/'], ['Client account', '/account/'], ['Ask Shiksha Guide', '/ask.html']],
   'services.html': [['Available services and fees', '/service-catalogue/']],
   'guides.html': [['Visa by Destination', '/visa-finder/'], ['Ask Shiksha Guide', '/ask.html']],
 };
@@ -68,6 +68,7 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
         continue;
       }
       let html = appendLinks(await readFile(from,'utf8'), alternateEntries[name]);
+      if (name === 'student-plan.html') html = html.replace('</body>', explorerTags + '</body>');
       const rawCountry = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
       const country = rawCountry === 'UK' ? 'GB' : rawCountry;
       const section = ({'index.html':'/','about.html':'/about.html','services.html':'/services.html','contact.html':'/contact.html'})[name]

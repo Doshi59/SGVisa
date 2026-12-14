@@ -186,7 +186,7 @@ function releasePanel(report) {
 }
 
 export function workspace(role, data, controls) {
-  if (role === 'visitor') return '<h1>Team workspace</h1><p>Sign in with your authorised team email.</p><a class="button" href="/account/?next=/workspace/">CRM login</a>';
+  if (role === 'visitor') return '<h1>Team workspace</h1><p>Sign in with your authorised team email.</p><p>This account has no team access. Only the Super Admin can invite members.</p><button data-signout>Sign out</button>';
   let body = '<h1>Team workspace</h1><p>' + e({ super_admin: 'Super Admin', staff: 'Staff', researcher: 'Researcher' }[role]) +
     '</p><p id="workspace-status" class="status" role="status"></p>';
   if (data.error) return body + '<p role="alert">' + e(data.error) + '</p>';
@@ -196,7 +196,7 @@ export function workspace(role, data, controls) {
     (owner || role === 'staff' ? '<a href="#cases">Cases &amp; enquiries</a>' : '') +
     (owner || role === 'researcher' ? '<a href="#research">Research</a><a href="#review">Guidance review</a>' : '') +
     (owner ? '<a href="#customers">Customers</a><a href="#catalogue">Services</a><a href="#team">Team</a><a href="#signins" data-logins="0">Sign-ins</a>' : '') + '</nav>';
-  if (owner) body += '<section id="signins" class="panel" hidden><h2>Account sign-ins</h2><p>Latest successful sign-in per verified account, in India time. This does not indicate who is online.</p><div id="signin-list" aria-live="polite"></div></section>' + releasePanel(data.report);
+  if (owner) body += '<section id="signins" class="panel" hidden><h2>Account sign-ins</h2><p>All times are in India time. History includes retained and new sessions, with each account’s current role. Signing in does not imply a user is still online.</p><button type="button" data-logins="0">Latest per account</button> <button type="button" data-logins="0" data-history>Full sign-in history</button><p id="signin-mode">Latest per account</p><div id="signin-list" aria-live="polite"></div></section>' + releasePanel(data.report);
   if (owner || role === 'staff') body += '<div id="cases">' + crm(data, owner, controls) + '</div>';
   if (owner || role === 'researcher') body += '<div id="research">' + research(data, owner, controls) + '</div>';
   if (owner) body += templatesPanel(data.crm?.workflow, caseForm)

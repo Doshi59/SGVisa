@@ -55,7 +55,7 @@ async function mockProject(page, role, extra) {
     if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
-    if (path === '/auth/v1/verify') return reply(sessionResponse);
+    if (path === '/auth/v1/token') return reply(sessionResponse);
     if (path === '/rest/v1/rpc/hub_claim_access') return reply(role);
     if (path === '/rest/v1/rpc/hub_submit_public_enquiry') return reply(visitorId);
     if (path === '/rest/v1/rpc/hub_review_knowledge') {
@@ -79,13 +79,12 @@ async function mockProject(page, role, extra) {
 async function signIn(page, email) {
   await page.goto('/account/');
   await page.getByLabel('Email address').fill(email);
-  await page.getByRole('button', { name: 'Send sign-in email' }).click();
-  await page.getByLabel('Email code').fill('123456');
-  await page.getByRole('button', { name: 'Verify code' }).click();
+  await page.getByLabel('Password',{exact:true}).fill('sample-only-password');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await expect(page.getByText('Signed in as ' + email + '.')).toBeVisible();
 }
 
-test('visitor can complete the OTP screen, save to their account and submit an enquiry', async ({ page }) => {
+test('visitor can sign in by password, save to their account and submit an enquiry', async ({ page }) => {
   const email = await mockProject(page, 'visitor');
   await signIn(page, email);
   await page.goto('/travel-essentials/gb/');
@@ -400,17 +399,15 @@ test('owner controls which service entries appear on the public Services page', 
 });
 
 
-test('owner can use an existing code without requesting another email', async ({ page }) => {
-  const email = await mockProject(page, 'super_admin');
-  let sends = 0;
-  page.on('request', request => { if (request.url().endsWith('/auth/v1/otp')) sends++; });
-  await page.goto('/account/');
+test('owner opens private CRM with password and no sign-in email', async ({page})=>{
+  const email = await mockProject(page,'super_admin');
+  await page.goto('/workspace/');
+  await expect(page.getByText(/Only the Super Admin/)).toBeVisible();
+  await expect(page.getByRole('button',{name:/Email me/})).toHaveCount(0);
   await page.getByLabel('Email address').fill(email);
-  await page.getByRole('button', { name: 'I already have a code' }).click();
-  await page.getByLabel('Email code').fill('123456');
-  await page.getByRole('button', { name: 'Verify code' }).click();
-  await expect(page.getByText('Signed in as ' + email + '.')).toBeVisible();
-  expect(sends).toBe(0);
+  await page.getByLabel('Password',{exact:true}).fill('sample-only-password');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'CRM enquiries'})).toBeVisible();
 });
 
 test('case workspace records a private file, an appointment, and approved billing', async ({ page }) => {
@@ -774,7 +771,26 @@ test('returning visitors and staff can find their sign-in pages', async ({page})
   await page.goto('/');
   await page.getByRole('link',{name:'My Account',exact:true}).click();
   await expect(page.getByText(/same email each time/)).toBeVisible();
-  await page.getByRole('link',{name:'CRM login'}).click();
-  await expect(page.getByRole('heading',{name:'CRM login'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'CRM login'})).toHaveCount(0);
+  await expect(page.getByLabel('Email code')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Sign-ins'})).toHaveCount(0);
+});
+
+test('signed in student saves and reopens a private plan',async({page})=>{
+  await signIn(page,await mockProject(page,'visitor'));
+  let saved;
+  await page.route('**/rest/v1/hub_study_plans*',route=>{
+    if(route.request().method()==='POST'){
+      saved={revision:1,plan:route.request().postDataJSON().plan};
+      return route.fulfill({json:{revision:1}});
+    }
+    return route.fulfill({json:saved?[saved]:[]});
+  });
+  await page.goto('/student-plan.html');
+  await expect(page.getByRole('button',{name:'Save to my account'})).toBeEnabled();
+  await page.locator('#study-goal').fill('Engineering');
+  await page.getByRole('button',{name:'Save to my account'}).click();
+  await expect(page.locator('#plan-status')).toContainText('Saved to your account.');
+  await page.reload();
+  await expect(page.locator('#study-goal')).toHaveValue('Engineering');
 });
