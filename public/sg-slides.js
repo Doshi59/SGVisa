@@ -7,13 +7,10 @@
   const style = document.createElement('style');
   style.textContent = `
     #sg-departure figure{touch-action:pan-y pinch-zoom}
-    #sg-departure figcaption{position:absolute;inset:auto 3% 4%;display:flex;align-items:center;gap:6px;padding:7px 9px 7px 16px;background:#101f3bf2;color:white;border-radius:14px;font:600 clamp(12px,1.12vw,17px)/1.25 system-ui;box-shadow:0 6px 18px #04133344}
+    #sg-departure figcaption{position:absolute;inset:auto 4% 5%;width:fit-content;display:flex;align-items:center;gap:6px;padding:10px 16px;background:#101f3bf2;color:white;border-radius:14px;font:600 clamp(12px,1.12vw,17px)/1.25 system-ui;box-shadow:0 6px 18px #04133344}
     #sg-departure figcaption b{color:#f6d394;font:600 12px system-ui;margin-right:5px}
     #sg-departure figcaption span{flex:1}
-    #sg-departure figcaption button{color:white;background:transparent;border:1px solid #ffffff5c;border-radius:50%;width:38px;height:38px;min-width:0;min-height:0;padding:0;font:22px Arial;cursor:pointer}
-    #sg-departure figcaption button:hover,#sg-departure figcaption button:focus-visible{background:#fff;color:#152344}
-    #sg-departure figcaption button:nth-of-type(2){font-size:14px}
-    @media(max-width:490px){#sg-departure figcaption{padding:5px 7px 5px 10px;gap:4px}#sg-departure figcaption b{font-size:10px}}
+    @media(max-width:490px){#sg-departure figcaption{padding:8px 12px;gap:4px}#sg-departure figcaption b{font-size:10px}}
   `;
   document.head.append(style);
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
@@ -28,9 +25,10 @@
     fig.setAttribute('aria-label','Visa services');
     fig.setAttribute('aria-roledescription','carousel');
     const bar = document.createElement('figcaption');
-    bar.innerHTML = '<b></b><span></span><button aria-label="Previous slide">‹</button><button></button><button aria-label="Next slide">›</button>';
+    bar.innerHTML = '<b></b><span></span>';
+    fig.tabIndex = 0;
+    fig.setAttribute('aria-label','Visa services. Tap to pause or resume. Swipe or use arrow keys to change photos.');
     fig.append(bar);
-    const [prev,toggle,next] = bar.querySelectorAll('button');
     let i = 0, paused = reduced.matches, start;
     function schedule() {
       clearTimeout(timer);
@@ -40,8 +38,6 @@
       bar.querySelector('b').textContent = '0' + (i+1) + ' / 0' + photos.length;
       bar.querySelector('span').setAttribute('aria-live',paused?'polite':'off');
       bar.querySelector('span').textContent = photos[i][1];
-      toggle.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow');
-      toggle.textContent = paused?'▶':'Ⅱ';
       schedule();
     }
     async function move(dir) {
@@ -66,11 +62,8 @@
       refresh();
     }
     function manual(dir) { paused = true; refresh(); move(dir); }
-    prev.onclick = () => manual(-1);
-    next.onclick = () => manual(1);
-    toggle.onclick = () => { paused = !paused; refresh(); };
-    fig.onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) manual(e.key==='ArrowLeft'?-1:1); };
-    fig.onfocusin = e => { if (e.target.matches(':focus-visible') && !fig.contains(e.relatedTarget)) { paused=true; refresh(); } };
+    fig.onclick = () => { paused = !paused; refresh(); };
+    fig.onkeydown = e => { if (e.key===' ' || e.key==='Enter') { e.preventDefault(); fig.click(); return; } if (/^Arrow(Left|Right)$/.test(e.key)) manual(e.key==='ArrowLeft'?-1:1); };
     fig.ontouchstart = e => { start = e.touches[0]; };
     fig.ontouchend = e => {
       if (!start) return;

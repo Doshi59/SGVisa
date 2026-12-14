@@ -177,8 +177,8 @@ test('privacy choices persist and slides work with reduced motion', async ({page
   expect(await page.evaluate(()=>window.sgAnalyticsAllowed())).toBe(false);
   await page.getByRole('button',{name:'Essential only'}).click();
   await page.reload();
-  await expect(page.getByRole('button',{name:'Play slideshow'})).toBeVisible();
-  await page.getByRole('button',{name:'Next slide'}).click();
+  await expect(page.locator('#sg-departure figure button')).toHaveCount(0);
+  await page.locator('#sg-departure figure').press('ArrowRight');
   await expect(page.locator('#sg-departure img')).toHaveAttribute('src','/sg-study.webp');
   await page.getByRole('button',{name:'Cookie settings'}).click();
   await page.getByRole('button',{name:'Accept optional'}).click();
@@ -203,4 +203,22 @@ test('three automatic hero slides and compact attribution on mobile', async ({pa
     await page.locator('.sx-credits summary').click();
     await expect(page.locator('.sx-credits a')).toHaveCount(4);
   }
+});
+
+test('country photos open a dedicated guide and retain destination in FAQs',async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>localStorage.setItem('sg-privacy-v1','essential'));
+  for(const path of ['/faqs.html','/guides.html']){
+    await page.goto(path);
+    await expect(page.locator('.sg-tile')).toHaveCount(10);
+    await expect.poll(()=>page.locator('.sg-tile img').evaluateAll(images=>images.filter(i=>i.naturalWidth>0).length)).toBe(20);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  }
+  await page.locator('.sg-tile').first().click();
+  await expect(page.locator('.sg-banner h1')).toHaveText('Canada guides');
+  await expect(page.locator('.sg-reading').first()).toHaveAttribute('href',/^\/blogs\/ca-/);
+  await page.locator('.resource-tabs a,.resource-tabs button').last().click();
+  await expect(page.locator('.sg-banner h1')).toHaveText('Canada FAQs');
+  await expect(page.locator('#faq-country')).toHaveValue('ca');
+  await expect(page.locator('.resource-question').first()).toBeVisible();
 });
