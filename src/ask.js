@@ -36,9 +36,12 @@ export function bindAsk(root) {
     }).filter(item => item.score).sort((a,b) => b.score - a.score).map(item => item.row);
     const matches = terms.length ? ranked(tools).slice(0, 4) : tools;
     const guides = terms.length ? ranked(articles).slice(0, 6) : [];
-    const aliases = { GB:'uk', US:'usa', AE:'dubai uae' };
-    const country = directory.find(item =>
-      words(item.name).every(term => terms.includes(term)) || words(aliases[item.code] || '').some(term => terms.includes(term)));
+    const aliases = { GB:['uk','britain'], US:['usa','america','united states'], AE:['dubai','uae'], NZ:['nz'], AU:['aus'] };
+    // Prefer the longest matching name, e.g. South Korea or Papua New Guinea.
+    const country = directory.flatMap(item => [item.name, ...(aliases[item.code] || [])]
+      .map(name => ({item, tokens:words(name).filter(token => !ignore.has(token))})))
+      .filter(({tokens}) => tokens.length && tokens.every(token => terms.includes(token)))
+      .sort((a,b) => b.tokens.length - a.tokens.length)[0]?.item;
     const destinations = country ? [[country.name + ' visa guidance', pathFor('visa',country.code)],
       [country.name + ' travel checklist',pathFor('travel',country.code)]] : [];
     const html = group('Destination', destinations) + group('Visa Hub tools', matches) + group('Study preparation guides', guides);
@@ -49,6 +52,11 @@ export function bindAsk(root) {
     event.preventDefault();
     terms = [...new Set(words(form.querySelector('input').value).filter(word => word.length > 1 && !ignore.has(word)))];
     show();
+    // Only record the action. Never send search text or destination details.
+    if (terms.length) {
+      try { window.__lovableEvents?.track?.('project.guide_search', {source:'ask'}); }
+      catch { /* Search remains local when analytics is unavailable. */ }
+    }
   });
   show();
   fetch('/blog-manifest.json').then(response => response.json()).then(rows => {

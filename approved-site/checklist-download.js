@@ -101,7 +101,10 @@ function makePDF(){
 
 
 
-window.downloadPublicChecklistPDF=function(){const status=document.getElementById('checklist-pdf-status');try{if(!pdfReady)throw new Error('PDF not ready');makePDF().save(pdfFilename());if(status)status.textContent='PDF downloaded. You can attach it manually to your WhatsApp enquiry.'}catch{if(status)status.textContent='PDF download failed. Please reload this page and try again.'}};
+window.downloadPublicChecklistPDF=function(){const status=document.getElementById('checklist-pdf-status');try{if(!pdfReady)throw new Error('PDF not ready');makePDF().save(pdfFilename());
+try { window.__lovableEvents?.track?.('project.checklist_download', {source:'worksheet'}); }
+catch { /* Analytics must not interfere with the download. */ }
+if(status)status.textContent='PDF downloaded. You can attach it manually to your WhatsApp enquiry.'}catch{if(status)status.textContent='PDF download failed. Please reload this page and try again.'}};
 render();
 })();
 

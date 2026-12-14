@@ -87,6 +87,10 @@ test('public services respect scope, region cards, aliases and country changes',
 test('Ask searches the local guide index and keeps question text off the network', async ({page}) => {
   const requests = [];
   page.on('request', req => requests.push(req.url() + ' ' + (req.postData() || '')));
+  await page.addInitScript(() => {
+    window.eventsForTest = [];
+    window.__lovableEvents = {track: (name, data) => window.eventsForTest.push([name,data])};
+  });
   await page.goto('/ask.html');
   await expect(page.locator('meta[http-equiv="refresh"]')).toHaveCount(0);
   await page.getByRole('searchbox').fill('Canada study budget');
@@ -95,12 +99,18 @@ test('Ask searches the local guide index and keeps question text off the network
   const link = page.locator('#ask-results a[href^="/blogs/"]').first();
   await expect(link).toBeVisible();
   expect(requests.some(request => /Canada(?:%20|\+| )study/i.test(request))).toBe(false);
+  expect(await page.evaluate(() => window.eventsForTest.filter(([name]) => name === 'project.guide_search')))
+    .toEqual([['project.guide_search', {source:'ask'}]]);
   await link.click();
   await expect(page.locator('header nav a')).toHaveCount(6);
   await expect(page.locator('main h1')).toBeVisible();
 });
 
 test('preparation worksheet downloads a real branded PDF without contacting anyone', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.eventsForTest = [];
+    window.__lovableEvents = {track: (name, data) => window.eventsForTest.push([name,data])};
+  });
   await page.goto('/checklist/');
   await page.locator('#starter-destination').selectOption('ca');
   await page.locator('#starter-category').selectOption('ca-visitor');
@@ -110,6 +120,8 @@ test('preparation worksheet downloads a real branded PDF without contacting anyo
   const download = page.waitForEvent('download',{timeout:10000});
   await pdf.click();
   const file = await download;
+  expect(await page.evaluate(() => window.eventsForTest.filter(([name]) => name === 'project.checklist_download')))
+    .toEqual([['project.checklist_download',{source:'worksheet'}]]);
   const bytes = await readFile(await file.path());
   expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
   expect(bytes.length).toBeGreaterThan(5000);
@@ -145,4 +157,14 @@ test('public reading paths keep preparation and course information on site', asy
     expect(outside,path).toEqual([]);
   }
   expect(errors).toEqual([]);
+});
+
+test('destination search resolves common names and stays usable without analytics', async ({page}) => {
+  await page.addInitScript(() => { window.__lovableEvents = {track(){ throw Error('offline'); }}; });
+  await page.goto('/ask.html');
+  for (const [query, country] of [['USA study', 'United States'],['Dubai travel','United Arab Emirates'],['NZ visitor','New Zealand'],['Papua New Guinea','Papua New Guinea']]) {
+    await page.getByRole('searchbox').fill(query);
+    await page.getByRole('searchbox').press('Enter');
+    await expect(page.locator('#ask-results')).toContainText(country + ' visa guidance');
+  }
 });
