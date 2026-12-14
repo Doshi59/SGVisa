@@ -30,7 +30,7 @@ export function servicesView(media) {
     '<div id="sx-controls"><p><a href="/service-catalogue/">Browse the service catalogue</a> or <a href="/contact.html">contact Shiksha Guide</a>.</p></div>' +
     '<div id="sx-results"></div></section>' +
     '<section class="sx-travel" aria-label="Entry rules and travel preparation">' +
-    '<a href="/indian-passport-entry/"><strong>Visa-free and visa on arrival</strong><span>Check short-visit entry options for an Indian passport.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
+    '<a href="/indian-passport-entry/"><strong>Worldwide visitor entry</strong><span>Visa-free, arrival, ETA, eVisa and regular visa routes.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
     '<a href="/travel-essentials/"><strong>Travel Help</strong><span>Prepare your documents, baggage and airport checklist.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
     '</section>' +
     (media ? '<details class="sx-credits" style="margin:24px 0;font-size:14px"><summary style="cursor:pointer">Photo credits</summary>' +

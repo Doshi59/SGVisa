@@ -1,7 +1,7 @@
 import { regions } from './destinations.js';
 
 export const purposes = ['Student', 'Tourist / Visitor', 'Business', 'Work', 'Family / Dependent',
-  'Permanent Residency', 'Medical', 'Transit'];
+  'Medical', 'Transit'];
 export const publicNav = [
   ['Home', '/'], ['Visa Services', '/services.html'], ['Guides & FAQs', '/guides.html'],
   ['Travel Help', '/travel-essentials/'], ['About Us', '/about.html'], ['Contact Us', '/contact.html'],
@@ -81,7 +81,7 @@ export function pageFor(inputPath) {
       '/insights/': 'See recent visa and travel guidance checked against official sources and approved by Shiksha Guide.',
       '/contact/': 'Contact Shiksha Guide for visa guidance and travel preparation.',
       '/enquire/': 'Send Shiksha Guide an online enquiry about visa guidance and travel preparation.',
-      '/indian-passport-entry/': 'Look up visa-free and visa-on-arrival options for short visits on an ordinary Indian passport.',
+      '/indian-passport-entry/': 'Look up visa-free, arrival, ETA, eVisa and regular visa options for short visits on an ordinary Indian passport.',
       '/service-catalogue/': 'Browse currently offered Shiksha Guide support and service fee information.'
     })[pathname] || 'Shiksha Guide Global Visa & Travel Hub.';
   return { pathname, module, destination, heading, description, missing, private: pathname === '/account/' || pathname === '/workspace/' };
@@ -107,7 +107,7 @@ export const checklistExtras = {
 
 
 export const featuredCountries = ['CA','US','GB','SG','AE'];
-export const serviceDestination = code => Boolean(code) && code !== 'AU';
+export const serviceDestination = code => Boolean(code);
 const aliases = { AE: 'Dubai UAE', GB: 'UK United Kingdom', US: 'USA United States', CV:'Cape Verde', MO:'Macau', SZ:'Swaziland' };
 const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 export function matchesDestination(item, query) {

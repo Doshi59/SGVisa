@@ -1,4 +1,5 @@
 import './enquiry.css';
+import { supportsStudy } from './studies.js';
 import { journeySummary } from './journey.js';
 import { db } from './client.js';
 import { directory, escape as e, purposes } from './shared.js';
@@ -10,8 +11,9 @@ function options(values, selected) {
 
 export function enquiryForm(query, email = '', fixed = false) {
   const country = directory.find(item => item.code === query.get('country'));
-  const purpose = purposes.includes(query.get('purpose')) ? query.get('purpose') : '';
-  const service = (query.get('service') || '').trim().slice(0, 120);
+  const unsupported = country && !supportsStudy(country.code) && query.get('purpose') === 'Student';
+  const purpose = !unsupported && purposes.includes(query.get('purpose')) ? query.get('purpose') : '';
+  const service = unsupported ? '' : (query.get('service') || '').trim().slice(0, 120);
   const scope = [country?.name, service || purpose].filter(Boolean).map(e).join(' · ');
   return (scope ? '<p class="enquiry-context">' + scope + '</p>' : '') +
     '<form class="enquiry-form" data-public-enquiry data-service="' + e(service) + '">' +
@@ -21,14 +23,21 @@ export function enquiryForm(query, email = '', fixed = false) {
       '<div class="enquiry-options"><label>Destination <small>(optional)</small><select name="country"><option value="">Undecided</option>' +
       options(directory.map(item => [item.code, item.name]), country?.code) + '</select></label>' +
       '<label>Visa type <small>(optional)</small><select name="purpose"><option value="">Undecided</option>' +
-      options(purposes.map(value => [value, value]), purpose) + '</select></label></div>') +
+      options(purposes.filter(x=>x!=='Student'||!country||supportsStudy(country.code)).map(value => [value, value]), purpose) + '</select></label></div>') +
     (journeySummary() ? '<label class="enquiry-consent"><input type="checkbox" name="shareRoute"><span>Include these optional details with my enquiry<br>' + e(journeySummary()).replaceAll('\n','<br>') + '</span></label>' : '') +
-    '<label>How can we help? <small>(optional)</small><textarea name="message" maxlength="2400" rows="3" aria-describedby="enquiry-note"></textarea></label>' +
+    '<label>How can we help? <small>(optional)</small><textarea name="message" maxlength="2400" rows="3" aria-describedby="enquiry-note">' + (query.get('topic') === 'fees' ? 'Please confirm the latest visa fees and applicable charges.' : '') + '</textarea></label>' +
     '<small id="enquiry-note">Please leave out passport numbers, documents and payment details.</small>' +
     '<label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
     '<label class="enquiry-consent"><input name="consent" type="checkbox" required><span>Shiksha Guide may contact me about this enquiry.</span></label>' +
     '<button class="enquiry-send" type="submit">Send enquiry</button><p class="enquiry-status" role="status"></p></form>';
 }
+
+document.addEventListener('change',event=>{
+  const select=event.target;
+  if (!select.matches('[data-public-enquiry] select[name="country"]')) return;
+  const type=select.form.elements.purpose;
+  type.innerHTML='<option value="">Undecided</option>'+options(purposes.filter(x=>x!=='Student'||!select.value||supportsStudy(select.value)).map(x=>[x,x]),type.value);
+});
 
 async function submitEnquiry(event) {
   const form = event.target.closest('[data-public-enquiry]');

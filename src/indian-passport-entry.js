@@ -1,3 +1,5 @@
+import notes from './visitor-routes.json';
+const routes = codes => codes.split(' ').map(code=>[code,...notes[code].slice(0,2)]);
 import { directory, escape as e } from './shared.js';
 
 const ministry = 'https://www.mea.gov.in/VFFIN.htm';
@@ -40,7 +42,6 @@ const arrival = [
   ['BI'],
   ['CV', 'The MEA lists a 30-day tourist visa with EASE pre-registration and payment.'],
   ['KH', 'Tourist and business visas are available on arrival under the listed conditions. Prepare proof of accommodation, onward travel and funds.'],
-  ['CF'],
   ['KM', 'The MEA lists accommodation, a return ticket and a fee among the requirements.'],
   ['DJ'],
   ['EG', 'Requires a qualifying US, UK, Schengen or GCC visa, with prior use of that visa. Confirm the exact rule for your itinerary.'],
@@ -48,7 +49,6 @@ const arrival = [
   ['ET', 'Tourist visa on arrival at Addis Ababa Bole International Airport. Check passport validity and the fee.', 'https://www.evisa.gov.et/'],
   ['FJ', 'Fiji describes a visitor permit issued at the border for visa-exempt visitors. Check the exemption list and documents before departure.', 'https://www.immigration.gov.fj/visitors-permit'],
   ['GA'],
-  ['GH'],
   ['GW', 'The MEA advises obtaining entry authorisation in advance through the host.'],
   ['ID', 'The MEA lists a single-entry 30-day option with one possible extension. Check the entry point and online alternative.'],
   ['JO'],
@@ -57,7 +57,6 @@ const arrival = [
   ['MG', 'The MEA lists proof of accommodation, return travel and a fee. Check the current stay options with the destination authority.'],
   ['MV', 'Tourists receive a visa on arrival if they meet entry rules. Submit the IMUGA traveller declaration within 96 hours before arrival.', 'https://www.immigration.gov.mv/visa/tourist-visa'],
   ['MH'],
-  ['MU'],
   ['MN'],
   ['MM', 'Tourist visa on arrival for eligible air arrivals through 29 August 2027. Confirm approved airports and entry documents.', 'https://myanmarbsb.org/_site/wp-content/uploads/2026/09/Visa-on-Arrival-for-Chinese-and-Indian-Nationals.pdf', '2027-08-29'],
   ['OM', 'The MEA lists eligibility based on qualifying visas. Confirm the current visa category and documents before flying.'],
@@ -79,11 +78,18 @@ const arrival = [
 
 const other = [
   ['LK', 'A no-fee tourist ETA for up to 30 days is available to Indian passport holders. Apply before arrival.', 'https://immigration.gov.lk/pages_e.php?id=60'],
-  ['HT', 'The MEA notes a reported visa-free practice but says it lacks written confirmation. Check with the destination authority before booking or travelling.'],
 ];
 
+free.push(...routes('AD AR MU SJ CL PE ME'));
+arrival.push(...routes('LR PN'));
+other.push(...routes('KE SC SO ZA'));
+const electronic = routes('AM AZ CG DJ EG ET GE GN GQ IQ JP KG KH LA MA MM MR MW RU TJ TR TW TZ UG UZ VN SZ MZ NA SH TD SR');
+const advance = routes('AT AU BD BE BG BN BO BR BZ CA CH CN CR CY CZ DE DK DZ EE ES FI FR GB GH GR HR HU IE IL IR IS IT KR LI LT LU LV MT MX NL NO NZ PL PT RO SE SG SI SK US AI AL AS AW AX BA BF BJ BL BQ BS BW CI CM CO CW FK FO GF GG GI GL GP GT GU GY HN IM JE KW KY LB LS MC MD MF MK ML MP MQ NC NE NG PA PF PG PM PR PY RS SB SX TC TK TM TN UY VE VG VI WF YT GM NR SM VA ZM TG EC BM');
+const covered = new Set([...free,...arrival,...other,...electronic,...advance].map(([code])=>code));
+const exceptions = Object.keys(notes).filter(c=>!covered.has(c)).map(c=>[c,...notes[c].slice(0,2)]);
+
 export function visaEntryResources() {
-  return '<section class="panel" aria-label="Indian passport entry options"><h2>Visa-free entry and visa on arrival</h2>' +
+  return '<section class="panel" aria-label="Indian passport entry options"><h2>Visitor entry requirements worldwide</h2>' +
     '<p>Check short-visit entry options and their conditions for ordinary Indian passports.</p>' +
     '<a class="button" href="/indian-passport-entry/">Search the Indian passport entry lists</a></section>';
 }
@@ -99,8 +105,8 @@ const rowsFor = (entries, query, date) => entries
   .map(([code, note, url = ministry, expires]) => {
     const expired = expires && expires < date;
     return '<tr><th scope="row">' + e(nameFor(code)) + '</th><td>' +
-      (expired ? 'This published entry window has ended. Request a new route check before travel.' : e(note || fallback)) +
-      '</td><td><a href="/travel-essentials/' + e(code.toLowerCase()) + '/">Trip checklist</a></td></tr>';
+      (expired ? 'This published entry window has ended. Request a new route check before travel.' : e(note || notes[code]?.[0] || fallback)) +
+      '<br><a target="_blank" rel="noopener noreferrer" data-route-source href="'+e(url)+'">Official source</a> · <a href="/visa-guide/'+code.toLowerCase()+'/">Visa guide</a></td><td><a href="/travel-essentials/' + e(code.toLowerCase()) + '/">Trip checklist</a><br><a href="/enquire/?country=' + code + '&amp;purpose=Tourist%20%2F%20Visitor&amp;topic=fees">Enquire About Visa Fees</a></td></tr>';
   });
 
 export function entryResults(query = '', route = '') {
@@ -109,7 +115,8 @@ export function entryResults(query = '', route = '') {
     return '<p>These lists are due for a fresh source check. <a href="/enquire/">Request a route review</a> before making travel plans.</p>';
   }
   const term = normalize(query.trim());
-  const groups = [['free', 'Visa-free entry and permits', free], ['arrival', 'Visa on arrival', arrival], ['other', 'Advance authorisation or direct confirmation', other]];
+  const groups = [['free', 'Visa-free entry and permits', free], ['arrival', 'Visa on arrival', arrival], ['other','Electronic travel authorisation (ETA)',other], ['evisa','eVisa',electronic], ['regular','Regular visa or advance permission',advance]];
+  if (!route) groups.push(['review','Special cases and routes requiring confirmation',exceptions]);
   return groups.filter(([key]) => !route || route === key).map(([key, heading, data]) => {
     const rows = rowsFor(data, term, date);
     return '<section class="panel entry-options" aria-labelledby="entry-' + key + '"><h2 id="entry-' + key + '">' + heading +
@@ -121,12 +128,12 @@ export function entryResults(query = '', route = '') {
 }
 
 export function entryPage() {
-  return '<h1>Visa-free entry and visa on arrival for Indian passports</h1>' +
+  return '<h1>Worldwide visitor entry for Indian passports</h1>' +
     '<p>For short visits on an ordinary Indian passport. Some entries require advance registration, a permit, or an eligible third-country visa. Check transit, purpose and entry-point rules with the destination before booking.</p>' +
-    '<p>Sources checked <time datetime="' + checked + '">8 December 2026</time>. ' +
+    '<p>Directory reviewed 8–14 December 2026. Routes can overlap. An option listed here may require another visa, prior approval or a specific crossing. All entry types also shows special cases where a standard visitor category cannot be confirmed. ' +
     'For arrival visas, check eligible entry points, registration deadlines and payment methods. Keep your stay address and onward travel details ready.</p>' +
     '<div class="row entry-filters"><label class="field">Search destination<input id="entry-search" type="search" autocomplete="off"></label>' +
     '<label class="field">Entry type<select id="entry-type"><option value="">All entry types</option>' +
-    '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Advance authorisation or direct confirmation</option></select></label></div>' +
+    '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Electronic travel authorisation (ETA)</option><option value="evisa">eVisa</option><option value="regular">Regular visa or advance permission</option></select></label></div>' +
     '<div id="entry-results" aria-live="polite">' + entryResults() + '</div>';
 }

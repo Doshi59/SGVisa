@@ -1,0 +1,367 @@
+{
+  "CA": {
+    "name": "Canada",
+    "route": "Study permit",
+    "tuition": "College diplomas typically cost CAD 16,000–25,000 a year including mandatory fees. EduCanada reports average international undergraduate tuition of CAD 41,746 a year for 2026.",
+    "funds": "For one applicant outside Quebec applying from 1 September 2026, show CAD 23,448 for first-year living expenses, plus tuition and transport. A Canadian Guaranteed Investment Certificate (GIC) is one option. IRCC also lists bank statements with evidence of income and other forms of support. Check the separate Quebec rules.",
+    "tests": "Ask the institution which English or French evidence it accepts. Some English programmes accept IELTS or TOEFL. Check the minimum scores and exemptions for your course.",
+    "health": "Check provincial coverage and your school insurance plan, including the date cover begins. Follow IRCC instructions on medical exams.",
+    "work": "Eligible students may work off campus for up to 24 hours per week during regular terms once studies begin. Check programme, enrolment and permit conditions before starting work.",
+    "timing": "Use IRCC’s processing tool for study permits filed from your country of residence. Allow time for biometrics and any medical request.",
+    "steps": [
+      "Confirm admission to a designated learning institution and obtain your letter of acceptance. Check whether the programme meets your post-study goals.",
+      "Collect your passport, proof of funds and, where required, a provincial or territorial attestation or Quebec acceptance certificate.",
+      "Apply through IRCC. Follow the personalised document list, pay applicable fees and complete requested biometrics or medical checks.",
+      "Review the decision letter and entry documents. If approved from abroad, bring the introduction letter and supporting evidence to the border."
+    ],
+    "sources": [
+      "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents.html",
+      "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/financial-support.html",
+      "https://www.educanada.ca/programs-programmes/education_cost-cout_education.aspx",
+      "https://www.educanada.ca/study-plan-etudes/university-universite.aspx",
+      "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/work-off-campus.html",
+      "https://www.educanada.ca/study-plan-etudes/before-avant/health-care-assurance-maladie.aspx",
+      "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html"
+    ]
+  },
+  "US": {
+    "name": "United States",
+    "route": "F-1 academic student visa",
+    "tuition": "Grand Rapids Community College lists USD 12,330 in 2026–27 tuition for its 30-credit example. This is one college’s price. Use your school’s estimate for housing, books and insurance.",
+    "funds": "Use your Form I-20 budget to organise evidence of tuition, living costs and travel funding. Keep sponsor evidence and academic records ready for the interview.",
+    "tests": "Check English proficiency and SAT or ACT requirements with each college. Some schools are test optional. There is no single US national college entrance test.",
+    "health": "Check the school’s health insurance rules before enrolment. For example, Grand Rapids Community College asks for proof every semester.",
+    "work": "Eligible F-1 students may work on campus up to 20 hours a week during term. Confirm conditions with your designated school official before accepting work.",
+    "timing": "Check interview availability at your consular post. Additional administrative processing can extend the timeline. Wait for issuance before committing to travel.",
+    "steps": [
+      "Apply to a SEVP-certified school for an academic course. Check and sign its Form I-20.",
+      "Pay the I-901 SEVIS fee if required for your record. Keep the confirmation. Complete the DS-160 and print the confirmation page.",
+      "Pay the visa application charge, follow local appointment instructions and prepare your passport, photo, receipts, I-20, academic and funding records.",
+      "Attend the interview if required. Review the visa and carry your signed I-20 when travelling."
+    ],
+    "sources": [
+      "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "https://www.ice.gov/doclib/sevis/pdf/SEVP-FinalFeeRule-FAQs.pdf#page=1",
+      "https://www.grcc.edu/students-resources/admissions-student-services/apply-grcc/international/current-international-students/financial-requirements",
+      "https://www.uscis.gov/i-9-central/742-f-1-and-m-1-nonimmigrant-students",
+      "https://www.grcc.edu/students-resources/admissions-student-services/apply-grcc/international/current-international-students"
+    ]
+  },
+  "GB": {
+    "name": "United Kingdom",
+    "route": "Student visa",
+    "tuition": "The British Council gives an indicative annual undergraduate range of GBP 11,400–38,000. Check the course fee on your offer and CAS.",
+    "funds": "Budget for unpaid first-year tuition on your CAS and up to nine months of maintenance. The standard monthly figures are GBP 1,570 in London and GBP 1,203 elsewhere. When relying on cash savings, normally hold the funds for 28 consecutive days ending within 31 days of applying.",
+    "tests": "Degree-level study usually requires CEFR B2 English. Confirm whether the sponsor can assess you or whether you need an approved Secure English Language Test (SELT).",
+    "health": "The Immigration Health Surcharge (IHS) is normally collected during the application. Check the actual visa length. For stays of six months or more, check the TB test rules for recent residence in India and use an approved clinic.",
+    "work": "Some full-time degree students at qualifying higher education providers can work up to 20 hours a week during term. Follow the conditions on your own permission.",
+    "timing": "From overseas you may apply up to six months before the course. The usual decision time is three weeks after identity and document steps, with exceptions.",
+    "steps": [
+      "Accept an eligible course with a licensed sponsor and obtain a Confirmation of Acceptance for Studies (CAS).",
+      "Check your passport, financial evidence, English assessment and whether your subject requires an ATAS certificate. Obtain TB clearance when applicable.",
+      "Apply online with your CAS reference. Pay the visa fee and applicable IHS, then prove identity using the method UKVI gives you.",
+      "Review the decision and your digital immigration status. Check the permitted arrival date and share details with the sponsor as instructed."
+    ],
+    "sources": [
+      "https://www.gov.uk/student-visa",
+      "https://www.gov.uk/student-visa/money",
+      "https://www.gov.uk/student-visa/documents-you-must-provide",
+      "https://www.gov.uk/healthcare-immigration-application/how-much-pay",
+      "https://www.gov.uk/student-visa/knowledge-of-english",
+      "https://www.gov.uk/government/publications/india-tuberculosis-test-clinics-for-a-uk-visa",
+      "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student",
+      "https://study-uk.britishcouncil.org/moving-uk/cost-studying"
+    ]
+  },
+  "FI": {
+    "name": "Finland",
+    "route": "Residence permit for studies",
+    "tuition": "Study in Finland gives a typical EUR 9,000–20,000 per year for non-EU/EEA students in English-taught bachelor’s and master’s programmes. Check exemptions and scholarships.",
+    "funds": "Plan for EUR 800 a month in available living funds, or EUR 9,600 for a full year. Account for unpaid tuition separately. Show how you will support yourself without relying on future work.",
+    "tests": "Universities may accept IELTS, TOEFL or other evidence. Some programmes require an entrance exam or interview. Check the programme on Studyinfo.",
+    "health": "For studies under two years, Migri specifies medical cover of EUR 120,000. For two years or more it specifies pharmaceutical cover of EUR 40,000. Check policy terms, duration and exemptions.",
+    "work": "A study permit normally permits paid work averaging 30 hours a week over the year. Check separate rules for credited practical training.",
+    "timing": "Use Migri’s estimate for first study permits. Allow separate time for identity verification and delivery of the permit card.",
+    "steps": [
+      "Accept your place and confirm the tuition payment or scholarship.",
+      "Collect your passport, photograph, admission evidence, financial records and insurance certificate.",
+      "Submit through Enter Finland or follow the paper procedure. Pay the relevant charge and book an identity appointment at the designated mission or centre.",
+      "Track the application, answer requests and check the residence permit card before departure."
+    ],
+    "sources": [
+      "https://migri.fi/en/residence-permit-for-studies",
+      "https://www.studyinfinland.fi/funding-your-studies/fees-and-cost-living",
+      "https://www.studyinfinland.fi/faq",
+      "https://migri.fi/income-requirement-for-students",
+      "https://migri.fi/en/-/current-information-about-the-processing-of-students-residence-permit-applications"
+    ]
+  },
+  "FR": {
+    "name": "France",
+    "route": "Long-stay student visa",
+    "tuition": "For 2026–27, Campus France lists differentiated annual rates at participating public institutions of EUR 2,902 for a bachelor’s and EUR 3,950 for a master’s. Exemptions and private school rates differ.",
+    "funds": "Campus France India states a minimum of EUR 877.50 per month from 1 August 2026 for student visa applications. Check the current France-Visas list for support and accommodation evidence.",
+    "tests": "Check the teaching language and accepted proof with the school. French-taught programmes may require B2 or C1. Some management courses request GMAT.",
+    "health": "After enrolment, follow the free French student social security registration process. Check cover for your journey and the period before registration.",
+    "work": "Eligible students can generally work up to 964 hours a year under student status. Special arrangements have separate rules.",
+    "timing": "Allow time for the Études en France process before the visa appointment. Check the current India filing instructions before booking flights.",
+    "steps": [
+      "Confirm your admission and whether your course exceeds three months. Follow Campus France India’s Études en France instructions.",
+      "Complete the institutional and Campus France steps that apply, including the interview if requested. Keep enrolment and payment documents.",
+      "Use the France-Visas wizard to prepare the application, passport, accommodation and funding evidence. Attend the designated appointment.",
+      "Check your visa type and any post-arrival validation or residence formalities. Register for health cover."
+    ],
+    "sources": [
+      "https://www.france-visas.gouv.fr/en/web/france-visas/etudiant",
+      "https://www.inde.campusfrance.org/france-visa-important-announcement",
+      "https://www.campusfrance.org/en/tuition-fees-France",
+      "https://www.inde.campusfrance.org/node/20",
+      "https://www.campusfrance.org/en/registering-to-social-security",
+      "https://www.service-public.fr/particuliers/vosdroits/F2728",
+      "https://www.inde.campusfrance.org/application-and-admission-procedure"
+    ]
+  },
+  "DE": {
+    "name": "Germany",
+    "route": "National visa for studies",
+    "tuition": "Many public bachelor’s and master’s courses start at EUR 0 tuition. A semester contribution normally applies. Baden-Württemberg generally charges non-EU students EUR 1,500 per semester, subject to exemptions. Check Bavaria and private institutions separately.",
+    "funds": "For admitted students in 2026, one option is a blocked account of EUR 11,904 for a year. A qualifying scholarship or declaration of commitment can also show support. Budget for course charges separately.",
+    "tests": "Check language evidence for your programme. Ask the university what its admission letter confirms. Most applicants with Indian qualifications need APS academic verification unless an exemption applies. APS is separate from language testing.",
+    "health": "Arrange insurance for entry and ongoing German student health cover according to the mission checklist. Make sure the start dates leave no gap.",
+    "work": "Student permission normally allows up to 140 full or 280 half working days a year, or the applicable 20-hour weekly arrangement. Check your permit before taking a job.",
+    "timing": "The German mission’s student checklist gives a six-to-eight-week processing indication. Allow additional time for APS and an appointment.",
+    "steps": [
+      "Check APS requirements for your Indian qualifications. Obtain your admission letter and evidence of the teaching language.",
+      "Prepare your academic records, funding evidence, passport and insurance. Check the mission’s study checklist for your course type.",
+      "Follow the German mission’s national visa process in your consular district. Complete the application and attend the required appointment.",
+      "After arrival, check local registration and residence permit deadlines and complete university enrolment."
+    ],
+    "sources": [
+      "https://india.diplo.de/in-en/service/2756350-2756350",
+      "https://india.diplo.de/blob/2667080/85ccf154e38cd7c5c36721503a49774c/infostudents-data.pdf#page=2",
+      "https://www.make-it-in-germany.com/en/visa-recognition/visa-types/studying",
+      "https://www.daad.de/en/studying-in-germany/living-in-germany/finances/",
+      "https://aps-india.de/wp-content/uploads/2026/11/Leaflet_BA-Graduates_English-1.pdf#page=1"
+    ]
+  },
+  "IE": {
+    "name": "Ireland",
+    "route": "Long-stay D study visa",
+    "tuition": "Education in Ireland’s 2025–26 undergraduate business range was EUR 10,300–29,000 per year. Treat that as a previous-year comparison and check your intake’s offer.",
+    "funds": "For a one-year course, show access to EUR 10,000 for living expenses in addition to fees. Check the advance tuition payment rules before paying a deposit. Keep receipts and evidence of the source of funds.",
+    "tests": "Check both the Irish visa language standard and the college’s entry score. IELTS Academic is one option. A college can set a higher requirement than immigration.",
+    "health": "Non-EEA students normally need private medical insurance covering their stay. Keep evidence of a qualifying individual or college policy.",
+    "work": "Valid Stamp 2 normally permits up to 20 hours of work per week during study and 40 in specified holiday periods. Stamp 2A has different conditions.",
+    "timing": "Apply up to three months before travel. Follow the current visa office processing queue. Submit the supporting file within 30 days of creating the online application.",
+    "steps": [
+      "Verify the course qualifies for student permission. Obtain your acceptance letter and confirm tuition paid and outstanding.",
+      "Prepare academic and language evidence, funds, insurance, passport and an explanation of education gaps where applicable.",
+      "Complete AVATS. Print and sign the summary and follow its directions for submitting documents and paying the visa charge.",
+      "Check arrival evidence and register your student permission as required after entry."
+    ],
+    "sources": [
+      "https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-visa-options/how-to-apply-for-long-term-study-visa/",
+      "https://www.irishimmigration.ie/coming-to-study-in-ireland/english-language-requirements-for-study-visas/",
+      "https://www.irishimmigration.ie/reminder-on-student-finance-requirements-from-30-june-2025/",
+      "https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-options/a-fee-paying-private-primary-or-secondary-school/private-medical-insurance/",
+      "https://www.irishimmigration.ie/coming-to-study-in-ireland/frequently-asked-questions-for-students/",
+      "https://www.educationinireland.com/en/plan-your-study-abroad/undergraduate-tuition-fees"
+    ]
+  },
+  "AU": {
+    "name": "Australia",
+    "route": "Student visa • subclass 500",
+    "tuition": "Flinders University lists AUD 39,000 for one year of its Bachelor of Accounting in 2026.",
+    "funds": "Prepare evidence of travel, tuition and living expenses. Include family costs where relevant and explain how you can access the funds.",
+    "tests": "Check both course admission and Home Affairs English evidence rules before booking a test. Include Genuine Student answers and supporting records.",
+    "health": "Arrange Overseas Student Health Cover (OSHC) for the required period. Include your policy details and attend any requested exams.",
+    "work": "Normally up to 48 hours per fortnight during teaching periods after the course starts. Research master’s and doctoral rules differ.",
+    "timing": "Check the Home Affairs processing guide by education sector before fixing your start date.",
+    "steps": [
+      "Accept an eligible course and obtain a Confirmation of Enrolment (CoE).",
+      "Use the document checklist and apply in ImmiAccount with your CoE and evidence.",
+      "Complete requested identity and health checks. Check work and travel conditions in the grant."
+    ],
+    "sources": [
+      "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+      "https://www.studyaustralia.gov.au/en/plan-your-move/your-guide-to-visas/student-visa-subclass-500",
+      "https://www.flinders.edu.au/content/dam/documents/study/international/2026-international-mini-guide.pdf#page=5"
+    ]
+  },
+  "NZ": {
+    "name": "New Zealand",
+    "route": "Fee Paying Student Visa",
+    "tuition": "Waikato estimates NZD 34,020–44,342 for a year of Bachelor of Arts study in 2027.",
+    "funds": "Allow NZD 20,000 for one year of tertiary living costs, plus tuition and funds for departure. Document loan disbursement or sponsor income.",
+    "tests": "Check provider English thresholds. Include evidence supporting your ability to complete the course and explain gaps in study.",
+    "health": "Arrange compliant travel and medical insurance. Check the instructions for chest X-rays and medical certificates.",
+    "work": "Permit conditions may allow up to 25 hours a week and full-time work in eligible holidays.",
+    "timing": "Immigration New Zealand lists five weeks for 80% of cases at review. Check its current estimate before applying.",
+    "steps": [
+      "Obtain an offer of place and prepare tuition payment evidence.",
+      "Apply online with genuine study plans, proof of funds and identity records.",
+      "Complete any conditions of approval in principle and check your eVisa before departure."
+    ],
+    "sources": [
+      "https://www.immigration.govt.nz/visas/fee-paying-student-visa/",
+      "https://www.waikato.ac.nz/study/fees-costs/international-tuition-costs/"
+    ]
+  },
+  "AE": {
+    "name": "United Arab Emirates (Dubai)",
+    "route": "Student residence visa",
+    "tuition": "BITS Pilani Dubai lists AED 27,750 per semester for B.E. tuition. Practice school, insurance and deposits are separate.",
+    "funds": "Request an itemised sponsor quote and prepare paid fee receipts and sponsor evidence. The university and eligible resident-parent routes differ.",
+    "tests": "Ask admissions about English tests, qualifying marks and attestation of Indian school or degree certificates.",
+    "health": "Confirm emirate-specific medical fitness, health cover and Emirates ID requirements with the sponsor.",
+    "work": "Eligible students can live in the UAE during their programme. Obtain separate confirmation of work authorisation for an internship.",
+    "timing": "Ask the sponsor for separate entry and residence timelines before buying tickets.",
+    "steps": [
+      "Secure admission at an accredited institution and agree who will sponsor residence.",
+      "Send the sponsor your passport, photograph and study certificate showing course length.",
+      "Follow entry or status-change instructions and complete local identity and medical formalities. Track renewal dates."
+    ],
+    "sources": [
+      "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/residence-visa-for-studying-in-the-uae",
+      "https://enquire.bits-dubai.ac.ae/brochure/BE/B.E.%20Mechanical%20Engineering.pdf"
+    ]
+  },
+  "NL": {
+    "name": "Netherlands",
+    "route": "Higher education residence permit and MVV",
+    "tuition": "University of Groningen Business Administration lists EUR 14,000 for non-EU/EEA students in 2026–27.",
+    "funds": "The 2026 university study amount is EUR 1,130.77 per month, separate from tuition. Confirm the new amount for a later intake.",
+    "tests": "Check accepted English tests and any mathematics prerequisites with admissions. Keep transcripts for progress reviews.",
+    "health": "Arrange health cover from arrival. Check whether paid employment changes the insurance you need.",
+    "work": "An employer generally needs a work permit. Check the permitted hours or summer work option before accepting a job.",
+    "timing": "IND lists a 60-day decision period. Allow extra time for university checks and the visa appointment.",
+    "steps": [
+      "Accept a programme at an IND-recognised sponsor.",
+      "Send proof of funding and legalised records to the institution for its combined application.",
+      "After approval arrange the MVV sticker, collect your permit and follow any TB screening instructions."
+    ],
+    "sources": [
+      "https://ind.nl/en/residence-permits/study/student-residence-permit-for-university-or-higher-professional-education",
+      "https://ind.nl/en/required-amounts-income-requirements",
+      "https://ind.nl/en/income-requirements-study",
+      "https://www.studyinnl.org/dutch-education/studies/business-administration-430-university-of-groningen"
+    ]
+  },
+  "SG": {
+    "name": "Singapore",
+    "route": "Student’s Pass • institutes of higher learning",
+    "tuition": "NTU’s standard 2026 non-subsidised annual rates are SGD 36,350 for non-lab and SGD 40,600 for lab programmes. Exceptions apply. Check grant obligations separately.",
+    "funds": "Report your financial support and prepare bank or scholarship evidence if requested. Keep the institution’s registration acknowledgement.",
+    "tests": "Use course-specific English and academic requirements. Prepare accepted translations of non-English records.",
+    "health": "Check the in-principle approval letter for medical examination instructions and ask about campus insurance.",
+    "work": "The pass supports full-time study. Confirm eligibility with the Ministry of Manpower before taking paid work.",
+    "timing": "ICA generally processes new cases needing a visa within two weeks. Some take longer. Apply two to three months before study.",
+    "steps": [
+      "Accept a full-time place and obtain registration details from the institution.",
+      "Apply through ICA with passport data, photo, address and support details.",
+      "Read the in-principle approval for entry conditions and complete issuance formalities in Singapore."
+    ],
+    "sources": [
+      "https://www.ica.gov.sg/information-and-e-services/long-term-visit-and-study/student-s-pass/student%27s-pass-application-renewal/institutes-of-higher-learning",
+      "https://www.ica.gov.sg/information-and-e-services/long-term-visit-and-study/student-s-pass/completion-of-formalities-and-issuance-of-student%27s-pass",
+      "https://www.ntu.edu.sg/admissions/undergraduate/fees-and-funding/tuition-fees/accepted-programme-offer-in-2026"
+    ]
+  },
+  "CH": {
+    "name": "Switzerland",
+    "route": "National D visa • study over 90 days",
+    "tuition": "ETH Zurich charges CHF 2,190 per semester for students in the higher tuition group. Check your fee classification and other semester charges.",
+    "funds": "Show tuition payments and available living funds. Prepare sponsor letters, income tax records and recent bank statements as applicable.",
+    "tests": "Check the programme language and certificate level. Include academic history, CV, motivation and plans after study.",
+    "health": "Confirm local health insurance or exemption requirements with the canton and school.",
+    "work": "Study residence is subject to cantonal approval. Check local rules before accepting employment.",
+    "timing": "The canton must decide before the mission can issue a visa. Ask for the current timeline and tariff when booking.",
+    "steps": [
+      "Obtain enrolment evidence and use the current India student D checklist.",
+      "Submit the signed forms, passport, photographs, academic and funding file at the designated appointment.",
+      "Await cantonal clearance and complete local registration on arrival."
+    ],
+    "sources": [
+      "https://www.schweiz-indien.eda.admin.ch/en/documents-national-visa",
+      "https://ethz.ch/students/en/studies/financial/tuition-fees.html"
+    ]
+  },
+  "IT": {
+    "name": "Italy",
+    "route": "University study • national D visa",
+    "tuition": "Bologna’s minimum fixed annual instalment is EUR 157.04. A variable contribution depends on course and financial assessment. Obtain the full quote before budgeting.",
+    "funds": "Prepare documented, continuing support for living costs, return travel and tuition. Confirm the applicable academic-year threshold with the consulate.",
+    "tests": "Confirm Italian or English requirements. Check whether a Declaration of Value or another qualification assessment is needed.",
+    "health": "Include acceptable medical cover and address evidence. Plan for coverage after residence registration.",
+    "work": "Eligible degree students can pursue a long course with a study residence permit. Check work limits before starting employment.",
+    "timing": "Allow for university validation and separate consular processing. Follow the current intake deadline for your jurisdiction.",
+    "steps": [
+      "Secure admission and complete Universitaly pre-enrolment.",
+      "After validation, file the long-stay application with the responsible Italian mission or its designated centre.",
+      "Follow the residence permit instructions immediately upon arrival and finish university enrolment."
+    ],
+    "sources": [
+      "https://consmumbai.esteri.it/en/servizi-consolari-e-visti/servizi-per-il-cittadino-straniero/study-in-italy/",
+      "https://www.esteri.it/en/ministero/sportello_info/domandefrequenti/studiare-in-italia/",
+      "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/degree-programmes/tuition-fees-and-exemptions/fees-and-exemptions-amounts-deadlines"
+    ]
+  },
+  "ES": {
+    "name": "Spain",
+    "route": "Long-stay study visa",
+    "tuition": "The European Commission gives a typical public university range of EUR 900–4,000 per year. Ask for the applicable non-EU rate.",
+    "funds": "For 2026 the New Delhi mission lists EUR 600 per month for the applicant, apart from study costs. Check the latest IPREM amount for later years.",
+    "tests": "Confirm course language evidence. Arrange apostilles and official Spanish translations where required.",
+    "health": "Obtain insurance meeting consular coverage rules. For stays over 180 days check medical certificate and adult criminal record requirements.",
+    "work": "Higher education may permit compatible work. Confirm the scope on your authorisation.",
+    "timing": "Plan submission at least two months before the course and check the responsible mission’s appointment rules.",
+    "steps": [
+      "Obtain admission and proof of enrolment payment.",
+      "File with the mission covering your residence, including funding, insurance and required certificates.",
+      "Check visa dates and arrange the foreigner identity card if required after arrival."
+    ],
+    "sources": [
+      "https://exteriores.gob.es/Embajadas/nuevadelhi/en/ServiciosConsulares/Paginas/Consular/Visado-de-estudios.aspx",
+      "https://education.ec.europa.eu/eu/study-in-europe/country-profiles/spain"
+    ]
+  },
+  "GR": {
+    "name": "Greece",
+    "route": "Higher education • national visa and residence permit",
+    "tuition": "The European Commission estimates annual international bachelor’s tuition of EUR 5,000–15,000 and master’s tuition of EUR 3,000–7,000.",
+    "funds": "Show resources for tuition, living costs and return travel. Check the current consular threshold before submitting bank or scholarship records.",
+    "tests": "Confirm English or Greek proficiency and any degree recognition requirements with the university.",
+    "health": "Prepare health insurance evidence and confirm medical and criminal record certificate requirements with the mission.",
+    "work": "The EU Immigration Portal lists part-time work for student permit holders. Confirm the terms before starting.",
+    "timing": "Allow separate time for the national visa appointment and the residence application before visa expiry.",
+    "steps": [
+      "Obtain full-time admission and confirm any deposit.",
+      "Request the national study checklist for India and present your funding and insurance evidence.",
+      "After entry apply for student residence within the permitted period and track renewal."
+    ],
+    "sources": [
+      "https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/student-greece_en",
+      "https://education.ec.europa.eu/study-in-europe/country-profiles/greece"
+    ]
+  },
+  "HU": {
+    "name": "Hungary",
+    "route": "Residence permit for studies",
+    "tuition": "Debrecen lists USD 7,000 a year for its featured business BSc programmes and USD 7,500 for the MSc. Application and entrance charges are separate.",
+    "funds": "Prepare tuition payment evidence, bank history or a documented sponsor, living resources, address and return travel funds.",
+    "tests": "Prove language ability as specified by the institution. Check whether it accepts an interview or requires a test certificate.",
+    "health": "Document comprehensive health coverage or the accepted means of covering medical care.",
+    "work": "Student permit holders may work up to 30 hours per week in teaching periods. Separate limits apply outside term.",
+    "timing": "Check the consulate’s intake window and allow time for the residence decision before departure.",
+    "steps": [
+      "Obtain the admission certificate and confirm fee payment.",
+      "Submit residence evidence and biometrics through the competent Hungarian mission.",
+      "Follow approval instructions for entry, permit collection and address reporting."
+    ],
+    "sources": [
+      "https://oif.gov.hu/factsheets/for-higher-education-institutions",
+      "https://mumbai.mfa.gov.hu/en/d-type-visa",
+      "https://southasia.edu.unideb.hu/blog/blog-details/study-business-in-hungary-programs-fees-and-careers-at-the-university-of-debrecen/"
+    ]
+  }
+}

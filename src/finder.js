@@ -10,6 +10,7 @@ const flag = code => /^[A-Z]{2}$/.test(code)
   : '';
 
 export function flagMarkup(code) {
+  if (['DE','IE'].includes(code)) return '<span class="finder-flag" aria-hidden="true">' + flag(code) + '</span>';
   if (approvedFlags.has(code)) {
     return '<img class="finder-flag-image" src="/assets/' + code.toLowerCase() + '.svg" width="44" height="30" alt="" loading="lazy">';
   }

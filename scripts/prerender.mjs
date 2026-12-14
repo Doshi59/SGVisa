@@ -1,3 +1,4 @@
+import { publishScope,scopePage } from "./publish-scope.mjs";
 import { pageMetadata } from './metadata.mjs';
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { landmarkFigure } from '../src/landmark-media.js';
@@ -74,6 +75,7 @@ if (origin) {
 }
 
 await restoreApprovedSite({ origin, stagingMedia });
+await publishScope();
 
 // Establish consent synchronously before deferred scripts, including on deep links.
 for (const file of await readdir('dist', { recursive: true })) {
@@ -85,5 +87,5 @@ for (const file of await readdir('dist', { recursive: true })) {
     html = html.replace('<meta charset="utf-8">', '$&<script src="/sg-preferences.js"></script>');
   }
   if (file === 'index.html') html = html.replace(/<\/body>/i,'<script defer src="/sg-slides.js"></script>$&');
-  await writeFile(path, html);
+  await writeFile(path, scopePage(file,html));
 }

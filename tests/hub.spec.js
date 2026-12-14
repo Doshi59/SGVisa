@@ -355,9 +355,7 @@ test('owner controls which service entries appear on the public Services page', 
   await catalogue.getByLabel('Service name').fill('Visa consultation');
   await catalogue.locator('details[open] select[name="country_code"]').selectOption('CA');
   await catalogue.getByLabel('Included support').fill('A review of your preparation checklist.');
-  await catalogue.getByLabel('Consulting fee').fill('1250');
-  await catalogue.getByLabel('Government fees').fill('Pay the authority directly.');
-  await catalogue.getByLabel('Third-party charges').fill('Confirm with the provider.');
+  await expect(catalogue.getByLabel('Consulting fee')).toHaveCount(0);
   await catalogue.getByRole('button', { name: 'Save service' }).click();
   await expect(catalogue.getByText('Visa consultation · CA · Inactive')).toBeVisible();
   await page.goto('/service-catalogue/');
@@ -371,8 +369,10 @@ test('owner controls which service entries appear on the public Services page', 
   await expect(catalogue.getByText('Visa consultation · CA · Public')).toBeVisible();
   await page.goto('/service-catalogue/');
   await expect(page.getByRole('heading', { name: 'Visa consultation' })).toBeVisible();
-  await expect(page.getByText('Pay the authority directly.')).toBeVisible();
-  await expect(page.getByText('Confirm with the provider.')).toBeVisible();
+  await expect(page.getByText('Contact us for the latest visa fees and applicable charges.')).toBeVisible();
+  await page.getByText('Enquire About Visa Fees').click();
+  await expect(page.getByRole('dialog').locator('[name=country]')).toHaveValue('CA');
+  await expect(page.getByRole('dialog').locator('textarea')).toHaveValue(/latest visa fees/);
   await page.goto('/workspace/');
   await catalogue.getByText('Visa consultation · CA · Public').click();
   await catalogue.getByText('Create checklist draft', { exact: true }).click();
@@ -466,7 +466,7 @@ test('case workspace records a private file, an appointment, and approved billin
   await expect(panel.getByRole('link', { name: 'Open in Google Calendar' })).toHaveAttribute('href', /20261212T043000Z/);
   await panel.getByText('Add a quotation', { exact:true }).click();
   await panel.getByLabel('Quotation title').fill('Test quote');
-  await panel.getByLabel('Consultancy fees (INR)').fill('100');
+  await panel.getByLabel('Third-party charges (INR)').fill('100');
   await panel.getByLabel('Government fees (INR)').fill('50');
   await panel.getByRole('button', { name: 'Save quote' }).click();
   await expect(panel.getByText('Test quote')).toBeVisible();
@@ -580,7 +580,7 @@ test('Indian passport entry lists separate exemptions, arrival visas and advance
   const search = page.getByRole('searchbox', { name: 'Search destination' });
   await search.fill('Thailand');
   await expect(page.getByRole('row', { name: /Thailand/ })).toContainText('Up to 30 days');
-  await expect(page.getByRole('row', { name: /Thailand/ }).getByRole('link')).toHaveAttribute('href', '/travel-essentials/th/');
+  await expect(page.getByRole('row', { name: /Thailand/ }).getByRole('link', {name:'Trip checklist'})).toHaveAttribute('href', '/travel-essentials/th/');
   await page.getByLabel('Entry type').selectOption('arrival');
   await expect(page.getByRole('row', { name: /Thailand/ })).toHaveCount(0);
   await search.fill('Maldives');

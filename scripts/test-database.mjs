@@ -32,6 +32,10 @@ try {
   await db.exec('create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz)');
   await run('history_plans');
   await run('test_history_plans');
+  await db.exec("reset role; select set_config('request.jwt.claim.sub','',false)");
+  await run("study_publication");
+  await run("study_launch");
+  await run("retire_legacy_fields");
 } catch (error) {
   console.error(step, error.message, error.detail, error.where, error.position);
   process.exitCode = 1;

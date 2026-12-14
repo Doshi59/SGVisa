@@ -86,7 +86,7 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
       html = applyNavigation(html, section).replaceAll('role="tablist"', 'role="navigation"')
         .replace('<div id="library-results"', '<h2 class="hub-sr-only">Preparation guides</h2><div id="library-results"');
       if (stagingMedia && ['guides.html','faqs.html'].includes(name)) {
-        const credits = ['CA','US','GB','AU','IE','DE','SG','MY','AE','ES'].map(code =>
+        const credits = ['CA','US','GB','AU','IE','DE','SG','AE','ES','NZ','FI','FR','NL','CH','IT','HU','GR'].map(code =>
           landmarkFigure(code).match(/<figcaption>.*?<\/figcaption>/)?.[0] || '').join('');
         html = html.replace('</body>', '<template id="sg-photo-info">' + credits +
           '</template><script defer src="/sg-guides.js"></script></body>');

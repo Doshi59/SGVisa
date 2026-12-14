@@ -1,6 +1,6 @@
 import { preparation } from '../src/preparation.js';
 
-const studyCodes = { UK:'GB', Germany:'DE', Malaysia:'MY', Spain:'ES', UAE:'AE', Singapore:'SG', Canada:'CA', USA:'US', Ireland:'IE', Australia:'AU' };
+const studyCodes = { UK:'GB', Germany:'DE', Spain:'ES', UAE:'AE', Singapore:'SG', Canada:'CA', USA:'US', Ireland:'IE', Australia:'AU' };
 const programme = 'Compare the duration and tuition period shown here. Add compulsory fees, housing and insurance to your budget. Check the intake, campus and entry conditions before paying a deposit.';
 const institution = 'Record the campus, awarding institution and exact degree title. Check where teaching takes place and whether a transfer is optional or required.';
 const route = 'Compare your passport, travel purpose, length of stay and entry point. Check transit separately. Keep a copy of any advance permission with your itinerary.';

@@ -8,6 +8,7 @@ import { quotePayload, receiptPayload } from './case-billing.js';
 import { appointmentTimes, contactPayload } from './case-schedule.js';
 import { uploadCaseFile, deleteCaseFile } from './case-files.js';
 import { customersFor, customerDirectory, customerPayload } from './customers.js';
+import { saveFee } from './fees.js';
 import { loadServices, serviceCatalogue, servicePayload, loadCountryVisibility, loadServiceChecklists } from './services.js';
 import { checklistPayload } from './case-checklist.js';
 import { applicationPayload } from './applications.js';
@@ -326,7 +327,7 @@ async function submit(db, task, data) {
     case 'applicant-set':
       return result(db.rpc('hub_link_applicant', { p_case: id, p_customer: data.get('customer') || null }));
     case 'service-country-visibility':
-      if (data.get('visibility') === 'show' && !serviceDestination(data.get('country'))) throw new Error('Australia is available for travel information only.');
+      if (data.get('visibility') === 'show' && !serviceDestination(data.get('country'))) throw new Error('Select a destination.');
       return result(db.from('hub_country_visibility').upsert({ country_code: data.get('country'), visible: data.get('visibility') === 'show' }));
     case 'service-checklist-save': {
       const source = safeSource(data.get('source_url'));
@@ -340,6 +341,7 @@ async function submit(db, task, data) {
       return result(db.rpc('hub_link_verified_client', { p_case: data.get('case'), p_confirmed: data.has('confirmed') }));
     case 'case-checklist-pin':
       return result(db.rpc('hub_pin_case_checklist', { p_case: data.get('case'), p_version: data.get('version') }));
+    case 'fee-save': return saveFee(db, data);
     case 'service-save': {
       const fields = servicePayload(data);
       if (id) return updateRow(db, 'hub_services', fields, id);

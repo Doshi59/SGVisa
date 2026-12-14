@@ -9,7 +9,7 @@ const amount = (label, name, initial = '') => field(label,
 
 export async function loadBilling(db, id) {
   const {data,error} = await db.from('hub_case_quotes')
-    .select('id,title,consultancy,government,third_party,state,hub_case_invoices(id,invoice_number,total,hub_invoice_receipts(id,amount,reference,recorded_on))')
+    .select('id,title,government,third_party,state,hub_case_invoices(id,invoice_number,total,hub_invoice_receipts(id,amount,reference,recorded_on))')
     .eq('case_id',id).order('created_at',{ascending:false}).order('id').limit(100);
   if (error && ['42P01','PGRST205'].includes(error.code)) return null;
   if (error) throw new Error(error.message);
@@ -54,12 +54,11 @@ export function billingPanel(quotes,form,caseId) {
   return '<h3>Case billing</h3><p>Record quotes, internal invoices and money received or refunded.</p>' +
     '<details><summary>Add a quotation</summary>' +
     form('quote-create',caseId,field('Quotation title','<input name="title" maxlength="160" required>') +
-      amount('Consultancy fees (INR)','consultancy','0') + amount('Government fees (INR)','government','0') +
+      amount('Government fees (INR)','government','0') +
       amount('Third-party charges (INR)','third_party','0'),'Save quote') + '</details>' +
     (quotes.length ? '<ul class="crm-list">' + quotes.map(quote => {
       const invoice = Array.isArray(quote.hub_case_invoices) ? quote.hub_case_invoices[0] : quote.hub_case_invoices;
-      return '<li><strong>' + e(quote.title) + '</strong><p>Consultancy ' + money(quote.consultancy) +
-        ' · Government ' + money(quote.government) + ' · Third party ' + money(quote.third_party) + '</p>' +
+      return '<li><strong>' + e(quote.title) + '</strong><p>Government ' + money(quote.government) + ' · Third party ' + money(quote.third_party) + '</p>' +
         (invoice ? invoiceDetails(invoice,form,caseId) : form('invoice-create',caseId,reference(quote.id) +
           '<label><input type="checkbox" name="accepted" required> Record customer approval for this quote</label>','Create internal invoice')) +
         '</li>';
@@ -75,7 +74,7 @@ function paise(value) {
 }
 
 export function quotePayload(data) {
-  return { case_id: data.get('case'), title: data.get('title').trim(), consultancy: paise(data.get('consultancy')),
+  return { case_id: data.get('case'), title: data.get('title').trim(),
     government: paise(data.get('government')), third_party: paise(data.get('third_party')) };
 }
 export function receiptPayload(data) {

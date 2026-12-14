@@ -10,7 +10,6 @@ const study = {
   IE: 'Record the course duration, fees paid and remaining tuition. Keep the acceptance letter, payment receipts and insurance details together.',
   AE: 'Ask who will sponsor your residence and which campus handles the paperwork. Record the programme start date, arrival window and housing arrangements.',
   SG: 'Check the school’s enrolment schedule and student pass instructions. Record the registration reference and distinguish online steps from arrival formalities.',
-  MY: 'Ask the institution for the student pass timeline. Record any pre-arrival approvals, health screening dates and campus reporting instructions.',
   ES: 'Compare course dates with the intended stay. Ask which records need translation or legalisation and allow time to arrange them.',
   FI: 'Compare the admission conditions, tuition payment and scholarship amount. Budget for living expenses and check insurance dates against the course period.'
 };

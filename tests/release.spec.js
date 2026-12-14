@@ -152,7 +152,11 @@ test('public reading paths keep preparation and course information on site', asy
     await expect(page.locator('body')).not.toBeEmpty();
     if (path === '/study.html') await expect(page.locator('body')).toContainText('Compare the duration');
     if (path.includes('academic-records')) await expect(page.locator('body')).toContainText('sponsor your residence');
-    const outside = await page.locator('a[href]').evaluateAll(links => links.map(a => new URL(a.href,location.href))
+    if(path==='/indian-passport-entry/') {
+      expect(await page.locator('a[data-route-source]').count()).toBeGreaterThanOrEqual(249);
+      expect(await page.locator('a[data-route-source]').evaluateAll(links=>links.every(a=>a.protocol==='https:' && a.rel.includes('noopener')))).toBe(true);
+    }
+    const outside = await page.locator('a[href]:not([data-route-source])').evaluateAll(links => links.map(a => new URL(a.href,location.href))
       .filter(u => /^https?:$/.test(u.protocol) && u.origin !== location.origin &&
         !['wa.me','www.google.com','commons.wikimedia.org','creativecommons.org','www.flickr.com'].includes(u.hostname))
       .map(u => u.hostname));
@@ -210,8 +214,8 @@ test('country photos open a dedicated guide and retain destination in FAQs',asyn
   await page.addInitScript(()=>localStorage.setItem('sg-privacy-v1','essential'));
   for(const path of ['/faqs.html','/guides.html']){
     await page.goto(path);
-    await expect(page.locator('.sg-tile')).toHaveCount(10);
-    await expect.poll(()=>page.locator('.sg-tile img').evaluateAll(images=>images.filter(i=>i.naturalWidth>0).length)).toBe(20);
+    await expect(page.locator('.sg-tile')).toHaveCount(17);
+    await expect.poll(()=>page.locator('.sg-tile img').evaluateAll(images=>images.filter(i=>i.naturalWidth>0).length)).toBe(17);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
   }
   await page.locator('.sg-tile').first().click();

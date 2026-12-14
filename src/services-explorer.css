@@ -108,3 +108,4 @@
   border:1px solid #dbd0bc; border-radius:.6rem; padding:.5rem .8rem; min-height:44px; cursor:pointer; }
 .sx-regions button[aria-pressed=true] { color:#fff9ed; background:#17213b; }
 .finder-shortcuts a[hidden] { display:none; }
+.study-route{overflow-wrap:anywhere;min-width:0}.study-route li{margin-block:.6rem}.study-route h3{margin:1.35rem 0 .35rem}.study-route p{margin-block:.45rem}.study-route summary{cursor:pointer;font-weight:700}

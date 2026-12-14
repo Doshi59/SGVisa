@@ -1,9 +1,11 @@
+import { supportsStudy } from './studies.js';
+import { feeEditor, publicFees } from './fees.js';
 import { preparation } from './preparation.js';
 import { suggestedChecklist } from './checklist-drafts.js';
 import { suggestedAuthority } from './authority-links.js';
 import { directory, serviceDestination, escape as e, safeSource, pathFor } from './shared.js';
 
-const serviceFields = 'id,title,country_code,purpose,included,excluded,government_fee_note,third_party_fee_note,official_source_url,active,public_visible';
+const serviceFields = 'id,title,country_code,purpose,included,excluded,official_source_url,active,public_visible,hub_fee_lines(id,kind,amount,currency,conditions,source_url,checked_on,status,public_visible,version)';
 const noCatalogue = new Set(['42P01', 'PGRST205']);
 const input = (row, name, attrs) => '<input name="' + name + '" ' + attrs + ' value="' + e(row[name]) + '">';
 const area = (row, name, max, required = false) => '<textarea name="' + name + '" maxlength="' + max + '"' +
@@ -16,7 +18,7 @@ export async function loadServices(db, forOwner = false, offset = 0, pageSize = 
   if (!db) return null;
   const query = db.from('hub_services').select(serviceFields).order('title').order('id');
   if (forOwner && country) query.eq('country_code', country);
-  if (!forOwner) query.neq('country_code', 'AU').eq('active', true).eq('public_visible', true);
+  if (!forOwner) query.eq('active', true).eq('public_visible', true);
   const { data, error } = await query.range(offset, offset + pageSize);
   if (error && noCatalogue.has(error.code)) return null;
   if (error) throw new Error(error.message);
@@ -45,7 +47,7 @@ export async function loadCatalogue(db) {
     if (batch.length <= pageSize) break;
   }
   const visible = new Set(countries.filter(row => row.visible && serviceDestination(row.country_code)).map(row => row.country_code));
-  return rows.filter(row => visible.has(row.country_code));
+  return rows.filter(row => visible.has(row.country_code) && (row.purpose !== 'Student' || supportsStudy(row.country_code)) && (row.country_code !== 'AU' || row.purpose === 'Student'));
 }
 
 export async function loadServiceChecklists(db, ids, published = false) {
@@ -92,13 +94,11 @@ export function serviceCards(rows, versions = [], compact = false) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
     const country = directory.find(item => item.code === row.country_code)?.name;
-    const prepare = '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
+    const prepare = (row.purpose === 'Student' ? '<p><a class="button" href="/visa-guide/'+row.country_code.toLowerCase()+'/?purpose=Student#study-process">Student visa process, costs and tests</a></p>' : '') + '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
     const checklist = versions.find(version => version.service_id === row.id);
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
-    const fees = '<dl><dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Contact us for the latest visa fees') + '</dd>' +
-      '<dt>External service charges</dt><dd>' + e(row.third_party_fee_note || 'Contact us for applicable charges') + '</dd></dl>' +
-      (!row.government_fee_note || !row.third_party_fee_note ? '<p><a data-enquiry-link href="' + link + '">Enquire about visa fees</a></p>' : '');
+    const fees = publicFees(row.hub_fee_lines, link);
     const reviewed = checklist ? checklistDetails(checklist) :
       '<p>A reviewed document checklist is not available online for this service. ' +
       '<a data-enquiry-link href="' + link + '">Ask for the document checklist</a>.</p>';
@@ -132,8 +132,6 @@ function serviceForm(row, controls) {
       controls.purposeOptions(row.purpose || '') + '</select>') +
     label('Included support', area(row, 'included', 2000, true)) +
     label('Excluded support', area(row, 'excluded', 2000)) +
-    label('Government fees (amount and official currency)', area(row, 'government_fee_note', 500)) +
-    label('External charges (amount and payable currency)', area(row, 'third_party_fee_note', 500)) +
     (!row.official_source_url && suggestedAuthority(row) ? '<p><a href="' + e(suggestedAuthority(row)) +
       '" target="_blank" rel="noreferrer">Open suggested authority</a> · Confirm the scope for this service before saving a source or checklist.</p>' : '') +
     label('Official visa information URL', input(row, 'official_source_url', 'type="url" maxlength="1000"')) +
@@ -193,19 +191,19 @@ export function serviceCatalogue(rows, controls, countries, versions = [], count
     (countries ? countryVisibility(countries) : '') +
     '<details><summary>Add a service</summary>' + serviceForm({}, controls) + '</details>' +
     rows.map(row => '<details><summary>' + e(row.title) + ' · ' + e(row.country_code || 'No destination') + ' · ' +
-      (!serviceDestination(row.country_code) && row.country_code ? 'Travel only' : row.public_visible ? 'Public' : row.active ? 'Internal' : 'Inactive') + '</summary>' + serviceForm(row, controls) + (countries ? checklistVersions(row, versions.filter(version => version.service_id === row.id)) : '') + '</details>').join('') +
+      (!serviceDestination(row.country_code) && row.country_code ? 'Travel only' : row.public_visible ? 'Public' : row.active ? 'Internal' : 'Inactive') + '</summary>' + serviceForm(row, controls) + feeEditor(row) + (countries ? checklistVersions(row, versions.filter(version => version.service_id === row.id)) : '') + '</details>').join('') +
     '</section>';
 }
 
 export function servicePayload(data) {
-  const values = Object.fromEntries(['title', 'country_code', 'purpose', 'included', 'excluded', 'government_fee_note', 'third_party_fee_note']
+  const values = Object.fromEntries(['title', 'country_code', 'purpose', 'included', 'excluded']
     .map(key => [key, data.get(key)?.trim() || null]));
   const officialSource = data.get('official_source_url')?.trim();
   if (officialSource && !safeSource(officialSource)) throw new Error('Use an HTTPS URL for official visa information.');
   const active = data.has('active');
   const visible = data.has('public_visible');
   if (visible && !values.country_code) throw new Error('Choose a destination before showing this service publicly.');
-  if (visible && !serviceDestination(values.country_code)) throw new Error('Australia is available for travel information only.');
+  if (visible && (!serviceDestination(values.country_code) || (values.country_code === 'AU' && values.purpose !== 'Student') || (values.purpose === 'Student' && !supportsStudy(values.country_code)))) throw new Error('This destination and service combination is unavailable.');
   if (visible && !active) throw new Error('Activate this service before showing it publicly.');
   return { ...values, official_source_url: officialSource || null, active, public_visible: visible };
 }

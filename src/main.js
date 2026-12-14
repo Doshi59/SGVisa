@@ -19,9 +19,11 @@ import { entryPage, entryResults, visaEntryResources } from './indian-passport-e
 bindPublicEnquiry();
 
 const app = document.querySelector('#app');
+import { studyGuide, supportsStudy } from './studies.js';
 const page = pageFor(location.pathname);
 const params = new URLSearchParams(location.search);
 let purpose = purposes.includes(params.get('purpose')) ? params.get('purpose') : 'Tourist / Visitor';
+if (purpose === 'Student' && page.destination && !supportsStudy(page.destination.code)) purpose = 'Tourist / Visitor';
 let finderCatalogue;
 const invite = /^[a-f0-9-]{36}$/i.test(params.get('invite') || '') ? params.get('invite') : null;
 let account = null;
@@ -44,7 +46,7 @@ function store(key, value) {
 document.documentElement.classList.toggle('dark', stored('sg-hub-dark', false));
 
 const button = (text, href, style = '') => '<a class="button ' + style + '" href="' + e(href) + '">' + e(text) + '</a>';
-const purposeOptions = value => purposes.map(item => '<option' + (item === value ? ' selected' : '') + '>' + e(item) + '</option>').join('');
+const purposeOptions = value => purposes.filter(x=>x!=="Student" || !page.destination || supportsStudy(page.destination.code)).map(item => '<option' + (item === value ? ' selected' : '') + '>' + e(item) + '</option>').join('');
 const countryOptions = selected => directory.map(({ code, name }) => '<option value="' + code + '"' + (selected === code ? ' selected' : '') + '>' + e(name) + '</option>').join('');
 const boardLink = () => role !== 'visitor' ? '<a href="/workspace/">Team workspace</a>' : '';
 const shell = body => '<a class="skip" href="#main">Skip to content</a>' +
@@ -80,7 +82,7 @@ function destinationPage() {
     '<h1>' + e(page.heading) + '</h1><p>For Indian passport holders travelling to ' + e(name) + '.</p>' +
     '<div class="row no-print"><label class="field">Purpose of travel<select id="purpose">' + purposeOptions(purpose) + '</select></label>' +
     button(module === 'visa' ? 'Travel checklist' : 'Visa guidance', pathFor(module === 'visa' ? 'travel' : 'visa', code) + '?purpose=' + encodeURIComponent(purpose)) +
-    '</div>' + journeyFields() + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
+    '</div>' + journeyFields() + (module === 'visa' && supportsStudy(code) ? '<div id="study-process">'+(purpose === 'Student' ? studyGuide(code) : '')+'</div>' : '') + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
     '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
     (module === 'travel' ? '<div id="checklist"></div>' : '') +
     (import.meta.env.VITE_STAGING_DESTINATION_MEDIA !== 'false' ? landmarkFigure(code) : '');
@@ -195,7 +197,7 @@ async function refreshServices() {
 function guidanceCards(items) {
   return items.map(item => {
     const source = safeSource(item.source_url);
-    if (!source || isForeignAdvisory(source) || !relevantToFiling(item)) return '';
+    if ((item.purpose === 'Student' && !supportsStudy(item.country_code)) || !source || isForeignAdvisory(source) || !relevantToFiling(item)) return '';
     return '<article class="panel"><h3>' + e(item.title) + '</h3><p class="prose">' + e(item.content) + '</p>' +
       '<p>Source checked <time datetime="' +
       e(item.checked_on) + '">' + e(item.checked_on) + '</time></p>' + (page.destination ? '' :
@@ -213,6 +215,10 @@ async function loadGuidance() {
       .gte('verified_at', new Date(Date.now() - 90 * 864e5).toISOString()).order('verified_at', { ascending: false }).limit(30);
     if (page.destination) query = query.eq('country_code', page.destination.code).eq('module', page.module).eq('purpose', purpose);
     const articles = guidanceCards(await result(query));
+    if(active===request && !articles && purpose==='Student' && page.module==='visa' && supportsStudy(page.destination?.code)){
+      element.innerHTML='<a href="#study-process">Review the student visa process and official sources</a>';
+      return;
+    }
     if (active === request) element.innerHTML = articles ||
       '<p>No current reviewed guidance is available for this selection. Confirm requirements with the relevant immigration authority, airline or airport.</p>';
   } catch {
@@ -415,6 +421,7 @@ app.addEventListener('change', ({ target }) => {
     refreshFinder(purpose, finderCatalogue);
   }
   if (target.id === 'purpose') {
+    const guide = document.querySelector('#study-process'); if (guide) guide.innerHTML = target.value === 'Student' ? studyGuide(page.destination.code) : '';
     purpose = target.value;
     refreshJourney(page.destination?.code,purpose);
     const next = new URL(location.href);
