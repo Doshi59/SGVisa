@@ -501,6 +501,9 @@ async function mockOffers(page) {
 test('approved Lovable pages retain their content, artwork and original navigation', async ({ page }) => {
   await mockOffers(page);
   await page.goto('/');
+  const initialHome = await (await page.request.get('/')).text();
+  expect(initialHome).toContain('wherever you live.');
+  expect(initialHome).not.toContain('Explore the workspace in 3D');
   await expect(page.getByRole('heading',{level:1})).toContainText('wherever you live.');
   await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','/assets/sg-logo.png');
   await expect(page.locator('header nav a')).toHaveCount(6);

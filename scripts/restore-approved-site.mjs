@@ -68,6 +68,16 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
         continue;
       }
       let html = appendLinks(await readFile(from,'utf8'), alternateEntries[name]);
+      if (name === 'index.html') {
+        // Render the same static hero before scripts load and when navigating home.
+        const template = await readFile(join(source,'home-revision.js'),'utf8');
+        const hero = template.match(/home=function\(\)\{return `([\s\S]*?)<section class="home-services">/)?.[1];
+        if (!hero || hero.includes('${')) throw Error('Expected static home introduction');
+        html = html.replace(/<div class="new-hero preparation-hero">[\s\S]*?(?=<section class="home-services">)/, () => hero)
+          .replace('<script src="assets/three.min.js"></script>', '')
+          .replace('<script src="scene.js"></script>', '');
+        if (!html.includes('id="sg-departure"')) throw Error('Missing homepage introduction');
+      }
       if (name === 'student-plan.html') html = html.replace('</body>', explorerTags + '</body>');
       const rawCountry = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
       const country = rawCountry === 'UK' ? 'GB' : rawCountry;
