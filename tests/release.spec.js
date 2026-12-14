@@ -88,6 +88,7 @@ test('Ask searches the local guide index and keeps question text off the network
   const requests = [];
   page.on('request', req => requests.push(req.url() + ' ' + (req.postData() || '')));
   await page.addInitScript(() => {
+    localStorage.setItem('sg-privacy-v1', 'optional');
     window.eventsForTest = [];
     window.__lovableEvents = {track: (name, data) => window.eventsForTest.push([name,data])};
   });
@@ -108,6 +109,7 @@ test('Ask searches the local guide index and keeps question text off the network
 
 test('preparation worksheet downloads a real branded PDF without contacting anyone', async ({ page }) => {
   await page.addInitScript(() => {
+    localStorage.setItem('sg-privacy-v1', 'optional');
     window.eventsForTest = [];
     window.__lovableEvents = {track: (name, data) => window.eventsForTest.push([name,data])};
   });
@@ -167,4 +169,22 @@ test('destination search resolves common names and stays usable without analytic
     await page.getByRole('searchbox').press('Enter');
     await expect(page.locator('#ask-results')).toContainText(country + ' visa guidance');
   }
+});
+
+test('privacy choices persist and slides work with reduced motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  expect(await page.evaluate(()=>window.sgAnalyticsAllowed())).toBe(false);
+  await page.getByRole('button',{name:'Essential only'}).click();
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Play slideshow'})).toBeVisible();
+  await page.getByRole('button',{name:'Next slide'}).click();
+  await expect(page.locator('#sg-departure img')).toHaveAttribute('src','/sg-study.webp');
+  await page.getByRole('button',{name:'Cookie settings'}).click();
+  await page.getByRole('button',{name:'Accept optional'}).click();
+  await page.goto('/ask.html');
+  expect(await page.evaluate(()=>window.sgAnalyticsAllowed())).toBe(true);
+  await page.getByRole('button',{name:'Cookie settings'}).click();
+  await page.getByRole('button',{name:'Essential only'}).click();
+  expect(await page.evaluate(()=>window.dataLayer.at(-1)[2].analytics_storage)).toBe('denied');
 });

@@ -1,5 +1,5 @@
 import { pageMetadata } from './metadata.mjs';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { landmarkFigure } from '../src/landmark-media.js';
 import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
@@ -74,3 +74,13 @@ if (origin) {
 }
 
 await restoreApprovedSite({ origin, stagingMedia });
+
+// Establish consent synchronously before deferred scripts, including on deep links.
+for (const file of await readdir('dist', { recursive: true })) {
+  if (!file.endsWith('.html')) continue;
+  const path = 'dist/' + file;
+  let html = (await readFile(path, 'utf8')).replace(/<head\b[^>]*>/i,
+    '$&<script src="/sg-preferences.js"></script>');
+  if (file === 'index.html') html = html.replace(/<\/body>/i,'<script defer src="/sg-slides.js"></script>$&');
+  await writeFile(path, html);
+}

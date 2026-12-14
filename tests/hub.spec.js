@@ -508,7 +508,7 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','/assets/sg-logo.png');
   await expect(page.locator('header nav a')).toHaveCount(6);
   await expect(page.locator('header').getByRole('link', { name: 'Travel Help' })).toHaveAttribute('href', '/travel-essentials/');
-  await expect(page.locator('#sg-departure img')).toHaveJSProperty('naturalWidth',1536);
+  await expect(page.locator('#sg-departure img').first()).toHaveJSProperty('naturalWidth',1536);
   await expect(page.locator('canvas[data-engine]')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Client account',exact:true})).toHaveAttribute('href','/account/');
   await page.goto('/student-plan.html');

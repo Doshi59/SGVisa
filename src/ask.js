@@ -54,7 +54,7 @@ export function bindAsk(root) {
     show();
     // Only record the action. Never send search text or destination details.
     if (terms.length) {
-      try { window.__lovableEvents?.track?.('project.guide_search', {source:'ask'}); }
+      try { window.sgAnalyticsAllowed?.() && window.__lovableEvents?.track?.('project.guide_search', {source:'ask'}); }
       catch { /* Search remains local when analytics is unavailable. */ }
     }
   });

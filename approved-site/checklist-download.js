@@ -61,7 +61,7 @@ html=html.replace('<button class="btn outline" onclick="emailChecklist()">Share 
 return html};
 function details(){const country=COUNTRIES[state.country];const category=country.categories.find(([id])=>id===state.category)||country.categories[0];return {country:country.name,category:category[1],reference:state.category,docs:DOCS.filter(d=>d.when()),url:new URL('checklist.html#checklist/'+state.country+'/'+state.category,SG_SITE_URL).href}}
 function message(){const info=details();return ['Hello Shiksha Guide,','I would appreciate your guidance with my visa preparation.','Country: '+info.country,'Visa category: '+info.category,'Checklist reference: '+info.reference,'Preparation page: '+info.url,'','Applicable preparation prompts (not a verified official document list):',...info.docs.map((d,i)=>(i+1)+'. '+d.name+' — '+d.why),'','Please help me confirm the applicable documents and advise the next steps. Thank you.','I can download the checklist PDF and attach it manually here; this link does not attach a PDF.'].join('\n')}
-shareChecklist=function(){window.__lovableEvents?.track?.('project.whatsapp_clicked',{source:'checklist_share',page:state.page});window.open(whatsAppHref(message()),'_blank','noopener')};
+shareChecklist=function(){window.sgAnalyticsAllowed?.() && window.__lovableEvents?.track?.('project.whatsapp_clicked',{source:'checklist_share',page:state.page});window.open(whatsAppHref(message()),'_blank','noopener')};
 const DATA={get brand(){return window.SG_CHECKLIST_BRAND}};
 const name=()=>details().country;
 const money=n=>'Rs. '+Number(n).toLocaleString('en-IN');
@@ -102,7 +102,7 @@ function makePDF(){
 
 
 window.downloadPublicChecklistPDF=function(){const status=document.getElementById('checklist-pdf-status');try{if(!pdfReady)throw new Error('PDF not ready');makePDF().save(pdfFilename());
-try { window.__lovableEvents?.track?.('project.checklist_download', {source:'worksheet'}); }
+try { window.sgAnalyticsAllowed?.() && window.__lovableEvents?.track?.('project.checklist_download', {source:'worksheet'}); }
 catch { /* Analytics must not interfere with the download. */ }
 if(status)status.textContent='PDF downloaded. You can attach it manually to your WhatsApp enquiry.'}catch{if(status)status.textContent='PDF download failed. Please reload this page and try again.'}};
 render();
