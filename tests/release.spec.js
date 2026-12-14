@@ -117,12 +117,32 @@ test('preparation worksheet downloads a real branded PDF without contacting anyo
   expect(file.suggestedFilename()).toMatch(/canada.*pdf/i);
 });
 
-test('a service without a stored URL still has an exact authority link and no unreviewed checklist', async ({page}) => {
+test('extension preparation stays on site without publishing an unreviewed checklist', async ({page}) => {
   await page.route('**/rest/v1/hub_services?*',route => route.fulfill({json:[
     {id:'study',country_code:'CA',purpose:'Student',title:'Study permit extension'}
   ]}));
   await page.goto('/services.html?country=CA');
-  await expect(page.getByRole('link',{name:'Official visa requirements'})).toHaveAttribute('href',/canada\.ca.*extend-study-permit/);
+  await page.getByText('What to prepare', {exact:true}).click();
+  await expect(page.locator('.sx-offers')).toContainText('expiry date on your current permission');
+  await expect(page.locator('.sx-offers a[href^="http"]')).toHaveCount(0);
   await page.locator('.sx-offers summary').last().click();
   await expect(page.getByRole('link',{name:'Ask for the document checklist'})).toBeVisible();
+});
+
+test('public reading paths keep preparation and course information on site', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const path of ['/study.html','/blogs/ae-academic-records-inventory.html','/visa-us.html',
+    '/prepare-ca-visitor.html','/service-ca-visitor.html','/checklist.html','/indian-passport-entry/','/services.html?country=US']) {
+    await page.goto(path);
+    await expect(page.locator('body')).not.toBeEmpty();
+    if (path === '/study.html') await expect(page.locator('body')).toContainText('Compare the duration');
+    if (path.includes('academic-records')) await expect(page.locator('body')).toContainText('sponsor your residence');
+    const outside = await page.locator('a[href]').evaluateAll(links => links.map(a => new URL(a.href,location.href))
+      .filter(u => /^https?:$/.test(u.protocol) && u.origin !== location.origin &&
+        !['wa.me','www.google.com','commons.wikimedia.org','creativecommons.org','www.flickr.com'].includes(u.hostname))
+      .map(u => u.hostname));
+    expect(outside,path).toEqual([]);
+  }
+  expect(errors).toEqual([]);
 });

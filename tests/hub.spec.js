@@ -575,7 +575,7 @@ test('Indian passport entry lists separate exemptions, arrival visas and advance
   const search = page.getByRole('searchbox', { name: 'Search destination' });
   await search.fill('Thailand');
   await expect(page.getByRole('row', { name: /Thailand/ })).toContainText('Up to 30 days');
-  await expect(page.getByRole('row', { name: /Thailand/ }).getByRole('link')).toHaveAttribute('href', /thaiembassy/);
+  await expect(page.getByRole('row', { name: /Thailand/ }).getByRole('link')).toHaveAttribute('href', '/travel-essentials/th/');
   await page.getByLabel('Entry type').selectOption('arrival');
   await expect(page.getByRole('row', { name: /Thailand/ })).toHaveCount(0);
   await search.fill('Maldives');

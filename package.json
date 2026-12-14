@@ -10,7 +10,8 @@
     "test:browser": "playwright test",
     "prepare:preview": "npm run build && node scripts/prepare-preview.mjs",
     "test:database": "node scripts/test-database.mjs",
-    "pretest:browser": "npm run test:database"
+    "pretest:browser": "npm run test:database",
+    "postbuild": "node scripts/audit-links.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

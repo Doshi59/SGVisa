@@ -1,3 +1,4 @@
+import { preparation } from './preparation.js';
 import { suggestedChecklist } from './checklist-drafts.js';
 import { suggestedAuthority } from './authority-links.js';
 import { directory, serviceDestination, escape as e, safeSource, pathFor } from './shared.js';
@@ -81,17 +82,17 @@ export function catalogueFilters(rows, country, type, embedded, fixedCountry) {
     '<button type="submit">Search services</button></form>';
 }
 
-export function checklistDetails(version) {
+export function checklistDetails(version, staff = false) {
   const source = safeSource(version.source_url);
   return '<ul>' + version.items.map(item => '<li>' + e(item) + '</li>').join('') + '</ul>' +
-    (source ? '<p><a href="' + e(source) + '" target="_blank" rel="noopener noreferrer">Official checklist source</a></p>' : '');
+    (staff && source ? '<p><a href="' + e(source) + '" target="_blank" rel="noopener noreferrer">Official checklist source</a></p>' : '');
 }
 
 export function serviceCards(rows, versions = [], compact = false) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
     const country = directory.find(item => item.code === row.country_code)?.name;
-    const officialSource = row.official_source_url ? safeSource(row.official_source_url) : suggestedAuthority(row);
+    const prepare = '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
     const checklist = versions.find(version => version.service_id === row.id);
     const fee = row.consulting_fee === null || row.consulting_fee === undefined ? 'Ask for a quotation' :
       new Intl.NumberFormat('en-IN', { style: 'currency', currency: row.currency }).format(Number(row.consulting_fee));
@@ -109,7 +110,7 @@ export function serviceCards(rows, versions = [], compact = false) {
     if (compact) return '<article class="tile"><p class="sx-offer-type">' + e(row.purpose) + '</p><h2>' + e(row.title) + '</h2>' +
       '<details><summary>What’s included and fees</summary><p>' + e(row.included) + '</p>' +
       (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
-      (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visa requirements</a></p>' : '') +
+      prepare +
       documents + trip +
       '<p><a class="sx-primary" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
     return '<article class="tile"><h2>' + e(row.title) + '</h2>' +
@@ -117,7 +118,7 @@ export function serviceCards(rows, versions = [], compact = false) {
       '<p class="prose">' + e(row.included) + '</p>' +
       (row.excluded ? '<p class="prose"><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') +
       fees +
-      (officialSource ? '<p><a href="' + e(officialSource) + '" target="_blank" rel="noopener noreferrer">Official visa information</a></p>' : '') +
+      prepare +
       documents + trip +
       '<p><a data-enquiry-link href="/enquire/?' + e(enquiry.toString()) + '" target="_top">Enquire about this service</a></p></article>';
   }).join('') + '</div>';
@@ -167,7 +168,7 @@ function checklistVersions(row, versions) {
       'Use the destination authority’s document list for this purpose. Entry summaries alone do not establish document requirements.') +
     '</p>' + checklistEditor(row, start) + '</details>' +
     versions.map(version => '<details><summary>Checklist version ' + version.version + ' · ' + e(version.state) + '</summary>' +
-      (version.state === 'draft' ? checklistEditor(row, version) : checklistDetails(version)) +
+      (version.state === 'draft' ? checklistEditor(row, version) : checklistDetails(version, true)) +
       (version.state === 'archived' ? '' : '<form data-task-form="service-checklist-state">' +
         '<input type="hidden" name="id" value="' + e(version.id) + '"><div class="row">' +
         (version.state === 'draft' ? '<button name="action" value="publish">Publish reviewed checklist</button>' : '') +

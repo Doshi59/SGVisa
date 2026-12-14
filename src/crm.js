@@ -102,7 +102,7 @@ async function caseChecklistVersions(db, row, lead) {
 }
 
 function caseChecklistPanel(data, caseId) {
-  if (data?.current) return '<h3>Case checklist · Version ' + data.current.version + '</h3>' + checklistDetails(data.current);
+  if (data?.current) return '<h3>Case checklist · Version ' + data.current.version + '</h3>' + checklistDetails(data.current, true);
   if (!data?.versions?.length) return '';
   return '<h3>Attach a reviewed document checklist</h3>' + caseForm('case-checklist-pin', caseId,
     '<label class="field">Published checklist<select name="version" required>' + data.versions.map(version =>

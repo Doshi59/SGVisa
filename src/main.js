@@ -179,7 +179,7 @@ function guidanceCards(items) {
     const source = safeSource(item.source_url);
     if (!source) return '';
     return '<article class="panel"><h3>' + e(item.title) + '</h3><p class="prose">' + e(item.content) + '</p>' +
-      '<p><a href="' + e(source) + '" rel="noreferrer">Read the official source</a> · Source checked <time datetime="' +
+      '<p>Source checked <time datetime="' +
       e(item.checked_on) + '">' + e(item.checked_on) + '</time></p>' + (page.destination ? '' :
       '<a href="' + pathFor(item.module, item.country_code) + '?purpose=' + encodeURIComponent(item.purpose) + '">Open destination guide</a>') + '</article>';
   }).join('');

@@ -1,3 +1,4 @@
+import { onsite } from "./onsite.mjs";
 import { legacyMetadata } from './metadata.mjs';
 import { cp, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -55,7 +56,7 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
       for (const file of await readdir(from)) {
         if (!file.endsWith('.html')) { await cp(join(from,file), join(to,file), {recursive:true}); continue; }
         const article = await readFile(join(from,file), 'utf8');
-        await writeFile(join(to,file), legacyMetadata(applyNavigation(article, '/guides.html'), 'blogs/' + file, origin));
+        await writeFile(join(to,file), legacyMetadata(applyNavigation(onsite(article, file), '/guides.html'), 'blogs/' + file, origin));
       }
     } else if (entry.isFile() && name.endsWith('.html')) {
       // Old bookmarks must not offer applications outside the current service scope.
@@ -96,8 +97,9 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
       const figure = stagingMedia && country ? landmarkFigure(country) : '';
       if (figure) html = html.replace('</main>', '</main>' + figure)
         .replace('</head>', '<link rel="stylesheet" href="/staging-destination-media/landmarks.css"></head>');
-      await writeFile(to, legacyMetadata(html, name, origin));
+      await writeFile(to, legacyMetadata(onsite(html, name), name, origin));
     } else {
+      if (['final-ui.js','home-revision.js','checklist-download.js','blogs-data.js'].includes(name)) { await writeFile(to, onsite(await readFile(from,'utf8'),name)); continue; }
       await cp(from, to, { recursive: true });
     }
   }

@@ -99,16 +99,14 @@ const rowsFor = (entries, query, date) => entries
   .map(([code, note, url = ministry, expires]) => {
     const expired = expires && expires < date;
     return '<tr><th scope="row">' + e(nameFor(code)) + '</th><td>' +
-      (expired ? 'This published entry window has ended. Read the latest official notice.' : e(note || fallback)) +
-      '</td><td><a href="' + e(url) + '" target="_blank" rel="noopener noreferrer">' +
-      (url === ministry ? 'India’s MEA' : 'Destination authority') + '</a></td></tr>';
+      (expired ? 'This published entry window has ended. Request a new route check before travel.' : e(note || fallback)) +
+      '</td><td><a href="/travel-essentials/' + e(code.toLowerCase()) + '/">Trip checklist</a></td></tr>';
   });
 
 export function entryResults(query = '', route = '') {
   const date = indiaDate.format(new Date());
   if (Date.parse(date) - Date.parse(checked) > 90 * 86400000) {
-    return '<p>These lists are due for a fresh source check. <a href="' + ministry +
-      '" rel="noreferrer">Open the Ministry of External Affairs list</a> and confirm with the destination authority.</p>';
+    return '<p>These lists are due for a fresh source check. <a href="/enquire/">Request a route review</a> before making travel plans.</p>';
   }
   const term = normalize(query.trim());
   const groups = [['free', 'Visa-free entry and permits', free], ['arrival', 'Visa on arrival', arrival], ['other', 'Advance authorisation or direct confirmation', other]];
@@ -117,7 +115,7 @@ export function entryResults(query = '', route = '') {
     return '<section class="panel entry-options" aria-labelledby="entry-' + key + '"><h2 id="entry-' + key + '">' + heading +
       '</h2>' + (rows.length ? '<p>' + rows.length + ' ' + (rows.length === 1 ? 'destination' : 'destinations') +
       '</p><div class="table-scroll"><table><thead><tr><th scope="col">Destination</th><th scope="col">Entry conditions</th>' +
-      '<th scope="col">Official source</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' :
+      '<th scope="col">Preparation</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' :
       '<p>No destinations match this search.</p>') + '</section>';
   }).join('');
 }
@@ -126,7 +124,7 @@ export function entryPage() {
   return '<h1>Visa-free entry and visa on arrival for Indian passports</h1>' +
     '<p>For short visits on an ordinary Indian passport. Some entries require advance registration, a permit, or an eligible third-country visa. Check transit, purpose and entry-point rules with the destination before booking.</p>' +
     '<p>Sources checked <time datetime="' + checked + '">8 December 2026</time>. ' +
-    '<a href="' + ministry + '" target="_blank" rel="noopener noreferrer">India’s Ministry of External Affairs overview</a>.</p>' +
+    'For arrival visas, check eligible entry points, registration deadlines and payment methods. Keep your stay address and onward travel details ready.</p>' +
     '<div class="row entry-filters"><label class="field">Search destination<input id="entry-search" type="search" autocomplete="off"></label>' +
     '<label class="field">Entry type<select id="entry-type"><option value="">All entry types</option>' +
     '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Advance authorisation or direct confirmation</option></select></label></div>' +
