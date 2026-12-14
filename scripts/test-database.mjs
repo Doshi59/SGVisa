@@ -21,7 +21,7 @@ try {
     official_source_review_queue research_editorial_timezone bulk_research_review crm_operations crm_applications
     crm_document_checklists crm_services crm_customers crm_case_files crm_scheduling crm_billing crm_workflow_templates
     crm_staff_operations crm_owner_report crm_service_publication staging_visitor_visa_coverage staging_gulf_visitor_coverage
-    staging_public_enquiry release_controls`.split(/\s+/)) await run(name);
+    staging_public_enquiry release_controls client_tracking`.split(/\s+/)) await run(name);
   await run('test_hub_workflows');
   await run('test_crm_operations');
   await db.exec("insert into auth.users values(gen_random_uuid(),'chirag@shikshaguide.in',now(),null)");

@@ -81,8 +81,14 @@ do $$begin
   if not exists(select from storage.objects where name=current_setting('qa.path')) then raise exception 'Owner cannot see test file'; end if;
 end$$;
 insert into public.hub_case_appointments(case_id,kind,source,starts_at,ends_at) values(current_setting('qa.case')::uuid,'consultation','team',now()+interval '1 day',now()+interval '25 hours');
+select public.hub_save_application(current_setting('qa.case')::uuid,0,'{"official_reference":"PRIVATE"}');
+do $$begin
+  if exists(select from public.hub_application_details where shared_with is not null) then raise exception 'Shared by default'; end if;
+end$$;
+select public.hub_save_application(current_setting('qa.case')::uuid,1,'{"share_tracking":true,"tracking_reference":"QA-123","tracking_channel":"centre","applicant_login":"client@example.test"}');
 select set_config('request.jwt.claim.sub','bb000000-0000-4000-8000-000000000001',true);
 do $$begin
+  if not exists(select from public.hub_client_tracking() where details->>'tracking_reference'='QA-123' and not details ? 'readiness') then raise exception 'Tracking summary missing'; end if;
   if exists(select from storage.objects where name=current_setting('qa.path')) then raise exception 'Client sees private file'; end if;
   if not exists(select from public.hub_client_updates() where checklist->'items'->>0='QA' and appointments->0->>'kind'='consultation') then raise exception 'Client summary missing'; end if;
   if not exists(select from public.visa_cases where id=current_setting('qa.case')::uuid) then raise exception 'Linked account missing case'; end if;
@@ -90,6 +96,7 @@ end$$;
 select set_config('request.jwt.claim.sub','bb000000-0000-4000-8000-000000000002',true);
 do $$begin
   begin perform public.hub_release_summary(); raise exception 'Visitor sees owner overview'; exception when insufficient_privilege then null; end;
+  if exists(select from public.hub_client_tracking()) then raise exception 'Tracking leaked'; end if;
   if exists(select from public.hub_client_updates()) then raise exception 'Summary leaked'; end if;
   if exists(select from public.visa_cases where id=current_setting('qa.case')::uuid) then raise exception 'Other account sees case'; end if;
   begin
