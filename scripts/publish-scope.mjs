@@ -16,6 +16,7 @@ export async function publishScope(){
     if(key==='SG_BLOGS' && rows.length!==manifest.length) throw Error('Guide index mismatch');
     await save(path,'window.'+key+'='+JSON.stringify(rows)+';');
   }
+  await save('seo-router.js',(await read('seo-router.js')).replace("a.href='index.html';a.onclick=null","a.href='/';a.onclick=null"));
   await save('final-ui.js',(await read('final-ui.js'))
     .replace(/const STUDY_DESTINATIONS=\[[\s\S]*?\];/,'const STUDY_DESTINATIONS='+JSON.stringify(routes)+';')
     .replace('Explore 11 destinations','Explore '+routes.length+' destinations')

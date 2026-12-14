@@ -1030,6 +1030,6 @@ export function landmarkFigure(code) {
   const [label, credit] = licenceDetails(license);
   return '<figure class="stage-landmark" id="destination-landmark" aria-label="Destination landmark">' +
     '<img src="/staging-destination-media/photos/' + code.toLowerCase() + '.jpg" alt="' + e(title) + '" loading="lazy" decoding="async">' +
-    '<figcaption><strong>' + e(title) + '</strong><small>' + e(author) + ' · <a href="' + e(source) + '">' +
-    'Wikimedia Commons</a> · <a href="' + e(credit) + '">' + label + '</a> · Resized thumbnail</small></figcaption></figure>';
+    '<figcaption><details><summary>Photo credits</summary><strong>' + e(title) + '</strong><small>' + e(author) + ' · <a href="' + e(source) + '">' +
+    'Wikimedia Commons</a> · <a href="' + e(credit) + '">' + label + '</a> · Resized thumbnail</small></details></figcaption></figure>';
 }

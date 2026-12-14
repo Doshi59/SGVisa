@@ -11,7 +11,7 @@ bindPublicEnquiry();
 const contact = document.querySelector('[data-visa-contact]');
 if (contact) {
   contact.innerHTML = enquiryForm(new URLSearchParams(location.search));
-  document.querySelectorAll('footer a[href^="https:"], footer a[href^="http:"], #whatsapp-float').forEach(link => link.remove());
+  document.querySelectorAll('#whatsapp-float').forEach(link => link.remove());
 }
 
 const views = { country: 'By country', type: 'By visa type' };

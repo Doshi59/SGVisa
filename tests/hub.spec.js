@@ -555,6 +555,8 @@ test('landmark photos are credited on country pages and omitted for unverified d
   for (const path of ['/visa-us.html','/visa-guide/us/','/travel-essentials/us/']) {
     await page.goto(path);
     const figure=page.locator('.stage-landmark');
+    await expect(figure.locator('small')).toBeHidden();
+    await figure.getByText('Photo credits',{exact:true}).click();
     await expect(figure).toContainText('Statue of Liberty, New York');
     await expect(figure).toContainText('Andrew Maiman');
     await expect(figure.getByRole('link',{name:'CC BY-SA 3.0'})).toHaveAttribute('href','https://creativecommons.org/licenses/by-sa/3.0/');
@@ -563,6 +565,7 @@ test('landmark photos are credited on country pages and omitted for unverified d
   }
   await page.goto('/visa-ar.html');
   const argentina=page.locator('#destination-landmark');
+  await argentina.getByText('Photo credits',{exact:true}).click();
   await expect(argentina).toContainText('Perito Moreno Glacier, Argentina');
   await expect(argentina.getByRole('link',{name:'Wikimedia Commons'})).toHaveAttribute('href', /Perito/);
   await page.goto('/visa-guide/ax/');
@@ -672,7 +675,7 @@ test('Contact stays inside the hub and service checklists keep the visa context'
   await expect(nav.getByRole('link', { name:'Contact Us' })).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('heading', { name: 'Contact Shiksha Guide Visa Hub' })).toBeVisible();
   await expect(page.getByLabel('Email address')).toBeVisible();
-  await expect(page.locator('main a[href^="http"], footer a[href^="http"]')).toHaveCount(0);
+  await expect(page.locator('main a[href^="http"], footer a[href^="http"]:not(.sg-map)')).toHaveCount(0);
   await page.goto('/visa-us.html');
   const student = page.locator('.sx-offers article').filter({ has:page.getByRole('heading', {name:'F-1 student visa'}) });
   await student.getByText('Visa application checklist').click();

@@ -226,3 +226,23 @@ test('country photos open a dedicated guide and retain destination in FAQs',asyn
   await expect(page.locator('#faq-country')).toHaveValue('ca');
   await expect(page.locator('.resource-question').first()).toBeVisible();
 });
+
+for (const width of [390,1280]) test('same public navigation and footer across templates at '+width,async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width,height:844});
+  let reference;
+  for (const path of [...routes,'/visa-guide/gb/','/travel-essentials/ca/','/visa-us.html','/account/','/blogs/ca-define-your-study-purpose.html','/student-plan.html','/indian-passport-entry/','/service-catalogue/','/404.html']){
+    await page.goto(path);
+    const footer=page.locator('footer.sg-footer');
+    await expect(footer,path).toBeVisible();
+    const parts=await page.evaluate(()=>['header.hubnav','footer.sg-footer'].map(selector=>{
+      const root=document.querySelector(selector);
+      const css=getComputedStyle(root);
+      const links=[...root.querySelectorAll('a')].map(a=>[a.textContent,a.pathname]);
+      return [links,css.backgroundColor,css.fontSize,root.getBoundingClientRect().width];
+    }));
+    reference ||= parts;
+    expect(parts,path).toEqual(reference);
+    expect(await footer.evaluate(f=>f.scrollWidth<=f.clientWidth),path).toBe(true);
+  }
+});

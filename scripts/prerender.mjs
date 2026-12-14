@@ -4,7 +4,7 @@ import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { landmarkFigure } from '../src/landmark-media.js';
 import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
-import { nav, directory, pageFor, pageTitle, pathFor, publicHeader, publicNavigationSection, escape } from '../src/shared.js';
+import { nav, directory, pageFor, pageTitle, pathFor, publicHeader, publicFooter, publicNavigationSection, escape } from '../src/shared.js';
 
 const entry = await readFile('dist/index.html', 'utf8');
 const shellCache = 'node_modules/.cache/sg-visa-entry.html';
@@ -54,7 +54,7 @@ for (const pathname of routes) {
     .replace('</head>', (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') +
       (stagedLandmark ? '<link rel="stylesheet" href="/staging-destination-media/landmarks.css">\n' : '') +
       metadata + '</head>')
-    .replace('<div id="app"></div>', '<div id="app">' + publicHeader(publicNavigationSection(page)) + '<main class="wrap" id="main">' + content + '</main></div>');
+    .replace('<div id="app"></div>', '<div id="app">' + publicHeader(publicNavigationSection(page)) + '<main class="wrap" id="main">' + content + '</main>' + publicFooter() + '</div>');
   const output = 'dist' + pathname;
   if (pathname.endsWith('.html')) { await writeFile(output, html); continue; }
   await mkdir(output, { recursive: true });
@@ -87,5 +87,10 @@ for (const file of await readdir('dist', { recursive: true })) {
     html = html.replace('<meta charset="utf-8">', '$&<script src="/sg-preferences.js"></script>');
   }
   if (file === 'index.html') html = html.replace(/<\/body>/i,'<script defer src="/sg-slides.js"></script>$&');
+  // Earlier pages rewrote contact information after initial paint.
+  html = html.replace(/const footerContact=document\.querySelector\('\.footgrid[^\n]*?footerContact\.innerHTML=`[^`]*`;/g,'')
+    .replace(/<footer class="footer">[\s\S]*?<\/footer>/, () => publicFooter());
+  if (file==='404.html') html=html.replace('<h1>', '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/visa-hub-nav.css"><body style="margin:0">'+publicHeader()+'<main style="padding:3rem"><h1>').replace('</html>','</main>'+publicFooter()+'</body></html>');
+  if(file.startsWith('SG_Visa_')) html=html.replace(/<footer class="contact-info">([\s\S]*?)<\/footer>/, '<div class="contact-info" hidden>$1</div>').replace(/<\/body>\s*<\/html>\s*$/i,()=>publicFooter()+'</body></html>');
   await writeFile(path, scopePage(file,html));
 }

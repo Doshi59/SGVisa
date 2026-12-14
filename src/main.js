@@ -10,7 +10,7 @@ import { countryServicesMarkup, mountCountryServices } from './country-services.
 import { landmarkFigure } from './landmark-media.js';
 import { finderPage, refreshFinder } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
-import { directory, matchesDestination, purposes, pathFor, pageFor, pageTitle, publicHeader, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
+import { directory, matchesDestination, purposes, pathFor, pageFor, pageTitle, publicHeader, publicFooter, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
 import { checklistDetails, loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
@@ -51,11 +51,9 @@ const countryOptions = selected => directory.map(({ code, name }) => '<option va
 const boardLink = () => role !== 'visitor' ? '<a href="/workspace/">Team workspace</a>' : '';
 const shell = body => '<a class="skip" href="#main">Skip to content</a>' +
   publicHeader(publicNavigationSection(page)) +
-  '<main class="wrap" id="main">' + body + '</main><footer><div class="wrap">' +
-  '<p><a href="/contact.html">Contact Shiksha Guide</a> · Surat, Gujarat</p>' +
-  '<div class="row"><a href="/account/">' + (account ? 'Your account' : 'Client account') + '</a>' + boardLink() +
-  '<button type="button" data-theme aria-label="Toggle light and dark mode">◐</button></div>' +
-  '<p>Confirm current visa and travel rules with the relevant authority.</p></div></footer>';
+  '<main class="wrap" id="main">' + body +
+  '<div class="sg-tools no-print">' + boardLink() +
+  '<button type="button" data-theme aria-label="Toggle light and dark mode">◐ Theme</button></div></main>' + publicFooter();
 
 function directoryCards(module, items) {
   return items.map(({ code, name, region }) => '<a class="tile" href="' + pathFor(module, code) +
@@ -145,7 +143,6 @@ function render() {
     ? '<main class="wrap" id="main" aria-label="Visa services"><div id="services-catalogue" aria-live="polite">Checking available services…</div></main>'
     : teamEntry ? '<main id="main" class="team-entry"><img src="/assets/sg-logo.png" alt="Shiksha Guide">' + body + '</main>'
     : shell(body);
-  if (page.pathname === '/account/' && !account) app.querySelector('footer')?.remove();
   if (role === 'super_admin') bindReview(app.querySelector('#screened-review'), db);
   if (page.pathname === '/ask.html/') bindAsk(app);
   if (page.pathname === '/visa-finder/') {

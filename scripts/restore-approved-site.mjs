@@ -12,19 +12,6 @@ const originalPages = new Map([
   ['about', 'about.html'], ['services', 'services.html'], ['contact', 'contact.html'],
   ['guides', 'guides.html'], ['faqs', 'faqs.html'], ['study', 'study.html'], ['checklist', 'checklist.html'],
 ]);
-const alternateEntries = {
-  'index.html': [['Visa by Destination', '/visa-finder/'], ['Client account', '/account/'], ['Ask Shiksha Guide', '/ask.html']],
-  'services.html': [['Available services and fees', '/service-catalogue/']],
-  'guides.html': [['Visa by Destination', '/visa-finder/'], ['Ask Shiksha Guide', '/ask.html']],
-};
-
-function appendLinks(html, links) {
-  if (!links?.length) return html;
-  const htmlLinks = links.map(([label, href]) => '<a href="' + href + '">' + label + '</a>').join(' <span aria-hidden="true">·</span> ');
-  const footer = '<div class="shell"><p aria-label="Visa Hub online tools">' + htmlLinks + '</p></div>';
-  return html.includes('</footer>') ? html.replace('</footer>', footer + '</footer>') : html.replace('</body>', footer + '</body>');
-}
-
 function applyNavigation(html, section) {
   return html.replace(/<header\b[\s\S]*?<\/header>/i, () => publicHeader(section))
     .replace('</head>', '<link rel="stylesheet" href="/visa-hub-nav.css"></head>');
@@ -46,11 +33,11 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
     const to = join(output, name);
     if (name === 'polish.js') {
       const script = await readFile(from, 'utf8');
-      const base = script.replaceAll('role="tablist"', 'role="navigation"');
+      const base = script.replace(/const explore=document\.querySelector\('\.footgrid[^\n]*?(?=app\.querySelectorAll)/, '').replaceAll('role="tablist"', 'role="navigation"');
       const nav = 'nav.innerHTML=' + JSON.stringify(publicNavLinks()) + ';' +
         'const section={home:"/",about:"/about.html",services:"/services.html",resources:"/guides.html",contact:"/contact.html",country:"/services.html",category:"/services.html",checklist:"/travel-essentials/","checklist-start":"/travel-essentials/"}[state.page];' +
         'for(const link of nav.querySelectorAll("a")){if(link.getAttribute("href")===section){link.classList.add("active");link.setAttribute("aria-current","page")}}';
-      await writeFile(to, base.replace(/nav\.innerHTML=[^\n]*?(?=\}const explore)/, () => nav));
+      await writeFile(to, base.replace(/nav\.innerHTML=[^\n]*?(?=\}app\.querySelectorAll)/, () => nav));
     } else if (name === 'blogs') {
       await mkdir(to, { recursive: true });
       for (const file of await readdir(from)) {
@@ -67,7 +54,7 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
           '<body><main><h1>Australia Travel Help</h1><a href="/travel-essentials/au/">Open travel information for Australia</a></main></body></html>');
         continue;
       }
-      let html = appendLinks(await readFile(from,'utf8'), alternateEntries[name]);
+      let html = await readFile(from,'utf8');
       if (name === 'index.html') {
         // Render the same static hero before scripts load and when navigating home.
         const template = await readFile(join(source,'home-revision.js'),'utf8');
@@ -87,7 +74,7 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
         .replace('<div id="library-results"', '<h2 class="hub-sr-only">Preparation guides</h2><div id="library-results"');
       if (stagingMedia && ['guides.html','faqs.html'].includes(name)) {
         const credits = ['CA','US','GB','AU','IE','DE','SG','AE','ES','NZ','FI','FR','NL','CH','IT','HU','GR'].map(code =>
-          landmarkFigure(code).match(/<figcaption>.*?<\/figcaption>/)?.[0] || '').join('');
+          '<p>' + (landmarkFigure(code).match(/<strong>.*?<\/small>/)?.[0] || '') + '</p>').join('');
         html = html.replace('</body>', '<template id="sg-photo-info">' + credits +
           '</template><script defer src="/sg-guides.js"></script></body>');
       }
