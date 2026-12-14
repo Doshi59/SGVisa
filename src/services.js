@@ -3,7 +3,7 @@ import { suggestedChecklist } from './checklist-drafts.js';
 import { suggestedAuthority } from './authority-links.js';
 import { directory, serviceDestination, escape as e, safeSource, pathFor } from './shared.js';
 
-const serviceFields = 'id,title,country_code,purpose,included,excluded,currency,consulting_fee,government_fee_note,third_party_fee_note,official_source_url,active,public_visible';
+const serviceFields = 'id,title,country_code,purpose,included,excluded,government_fee_note,third_party_fee_note,official_source_url,active,public_visible';
 const noCatalogue = new Set(['42P01', 'PGRST205']);
 const input = (row, name, attrs) => '<input name="' + name + '" ' + attrs + ' value="' + e(row[name]) + '">';
 const area = (row, name, max, required = false) => '<textarea name="' + name + '" maxlength="' + max + '"' +
@@ -94,13 +94,11 @@ export function serviceCards(rows, versions = [], compact = false) {
     const country = directory.find(item => item.code === row.country_code)?.name;
     const prepare = '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
     const checklist = versions.find(version => version.service_id === row.id);
-    const fee = row.consulting_fee === null || row.consulting_fee === undefined ? 'Ask for a quotation' :
-      new Intl.NumberFormat('en-IN', { style: 'currency', currency: row.currency }).format(Number(row.consulting_fee));
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
-    const fees = '<dl><dt>Consulting fee</dt><dd>' + e(fee) + '</dd>' +
-      '<dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Confirm separately') + '</dd>' +
-      '<dt>Third-party charges</dt><dd>' + e(row.third_party_fee_note || 'Confirm separately') + '</dd></dl>';
     const link = '/enquire/?' + e(enquiry.toString());
+    const fees = '<dl><dt>Government fees</dt><dd>' + e(row.government_fee_note || 'Contact us for the latest visa fees') + '</dd>' +
+      '<dt>External service charges</dt><dd>' + e(row.third_party_fee_note || 'Contact us for applicable charges') + '</dd></dl>' +
+      (!row.government_fee_note || !row.third_party_fee_note ? '<p><a data-enquiry-link href="' + link + '">Enquire about visa fees</a></p>' : '');
     const reviewed = checklist ? checklistDetails(checklist) :
       '<p>A reviewed document checklist is not available online for this service. ' +
       '<a data-enquiry-link href="' + link + '">Ask for the document checklist</a>.</p>';
@@ -134,11 +132,8 @@ function serviceForm(row, controls) {
       controls.purposeOptions(row.purpose || '') + '</select>') +
     label('Included support', area(row, 'included', 2000, true)) +
     label('Excluded support', area(row, 'excluded', 2000)) +
-    '<div class="row">' +
-    label('Currency (three-letter code)', input({ currency: 'INR', ...row }, 'currency', 'required maxlength="3" pattern="[A-Za-z]{3}"')) +
-    label('Consulting fee', input(row, 'consulting_fee', 'type="number" min="0" max="9999999999.99" step="0.01"')) + '</div>' +
-    label('Government fees', area(row, 'government_fee_note', 500)) +
-    label('Third-party charges', area(row, 'third_party_fee_note', 500)) +
+    label('Government fees (amount and official currency)', area(row, 'government_fee_note', 500)) +
+    label('External charges (amount and payable currency)', area(row, 'third_party_fee_note', 500)) +
     (!row.official_source_url && suggestedAuthority(row) ? '<p><a href="' + e(suggestedAuthority(row)) +
       '" target="_blank" rel="noreferrer">Open suggested authority</a> · Confirm the scope for this service before saving a source or checklist.</p>' : '') +
     label('Official visa information URL', input(row, 'official_source_url', 'type="url" maxlength="1000"')) +
@@ -212,6 +207,5 @@ export function servicePayload(data) {
   if (visible && !values.country_code) throw new Error('Choose a destination before showing this service publicly.');
   if (visible && !serviceDestination(values.country_code)) throw new Error('Australia is available for travel information only.');
   if (visible && !active) throw new Error('Activate this service before showing it publicly.');
-  return { ...values, official_source_url: officialSource || null, currency: data.get('currency').toUpperCase(), consulting_fee: data.get('consulting_fee') || null,
-    active, public_visible: visible };
+  return { ...values, official_source_url: officialSource || null, active, public_visible: visible };
 }
