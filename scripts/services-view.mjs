@@ -7,7 +7,7 @@ export const servicesTitle = 'Visa Services from India | Visitor, Study, Family 
 export const servicesDescription = 'Find Shiksha Guide visa application support by country or visa type. Browse visitor, study, family and work visa support, then check services for your destination.';
 
 export function servicesView(media) {
-  const featured = features.map(([code, name, summary, href, landmark, author, file]) =>
+  const featured = features.map(([code, name, summary, href]) =>
     '<figure class="sx-feature"><a href="' + href + '" data-sx-country="' + code + '"' +
     ' class="sx-feature-link">' +
     (media ? '<img class="sx-landmark" src="/staging-destination-media/photos/' + code.toLowerCase() +
@@ -16,8 +16,6 @@ export function servicesView(media) {
     (media ? '<img class="sx-flag" src="/staging-destination-media/flags/' + code.toLowerCase() +
       '.svg" width="30" height="20" alt="">' : '') +
     '<strong>' + name + '</strong><span>' + summary + '</span></span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
-    (media ? '<figcaption><a href="https://commons.wikimedia.org/wiki/File:' + file + '">' + landmark + ' · ' + author +
-      '</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized</figcaption>' : '') +
     '</figure>').join('');
   return '<div id="services-experience" class="sx">' +
     '<div class="sx-hero"><div class="shell sx-hero-layout"><div class="sx-intro">' +
@@ -34,7 +32,12 @@ export function servicesView(media) {
     '<section class="sx-travel" aria-label="Entry rules and travel preparation">' +
     '<a href="/indian-passport-entry/"><strong>Visa-free and visa on arrival</strong><span>Check short-visit entry options for an Indian passport.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
     '<a href="/travel-essentials/"><strong>Travel Help</strong><span>Prepare your documents, baggage and airport checklist.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
-    '</section></div></div>';
+    '</section>' +
+    (media ? '<details class="sx-credits" style="margin:24px 0;font-size:14px"><summary style="cursor:pointer">Photo credits</summary>' +
+      features.map(([, name, , , landmark, author, file]) =>
+        '<p>' + name + ' · <a href="https://commons.wikimedia.org/wiki/File:' + file + '">' + landmark + ' · ' + author +
+        '</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized</p>').join('') +
+      '</details>' : '') + '</div></div>';
 }
 
 export function contactView() {

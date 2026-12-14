@@ -3,12 +3,6 @@
     ['airport','Visitor visa','A traveller watching a plane take off'],
     ['sg-study','Study abroad','Graduates walking across campus'],
     ['sg-family','Family visits','A family reunion at the airport'],
-    ['sg-business','Business travel','Colleagues meeting in an office'],
-    ['sg-work','Work visas','An engineer inspecting equipment'],
-    ['sg-residence','Permanent residence','A family moving into their home'],
-    ['sg-medical','Medical travel','A patient speaking with a doctor'],
-    ['sg-transit','Transit visas','A passenger changing flights'],
-    ['sg-passport','Passport & documents','A traveller checking travel documents']
   ];
   const style = document.createElement('style');
   style.textContent = `
@@ -37,13 +31,13 @@
     bar.innerHTML = '<b></b><span></span><button aria-label="Previous slide">‹</button><button></button><button aria-label="Next slide">›</button>';
     fig.append(bar);
     const [prev,toggle,next] = bar.querySelectorAll('button');
-    let i = 0, paused = reduced.matches, over = false, start;
+    let i = 0, paused = reduced.matches, start;
     function schedule() {
       clearTimeout(timer);
-      if (!paused && !over && !document.hidden && fig.isConnected) timer = setTimeout(() => move(1),5500);
+      if (!paused && !document.hidden && fig.isConnected) timer = setTimeout(() => move(1),4200);
     }
     function refresh() {
-      bar.querySelector('b').textContent = '0' + (i+1) + ' / 09';
+      bar.querySelector('b').textContent = '0' + (i+1) + ' / 0' + photos.length;
       bar.querySelector('span').setAttribute('aria-live',paused?'polite':'off');
       bar.querySelector('span').textContent = photos[i][1];
       toggle.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow');
@@ -74,11 +68,9 @@
     function manual(dir) { paused = true; refresh(); move(dir); }
     prev.onclick = () => manual(-1);
     next.onclick = () => manual(1);
-    toggle.onclick = () => { paused = !paused; over = false; refresh(); };
+    toggle.onclick = () => { paused = !paused; refresh(); };
     fig.onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) manual(e.key==='ArrowLeft'?-1:1); };
     fig.onfocusin = e => { if (e.target.matches(':focus-visible') && !fig.contains(e.relatedTarget)) { paused=true; refresh(); } };
-    fig.onmouseenter = () => { over=true; schedule(); };
-    fig.onmouseleave = () => { over=false; schedule(); };
     fig.ontouchstart = e => { start = e.touches[0]; };
     fig.ontouchend = e => {
       if (!start) return;

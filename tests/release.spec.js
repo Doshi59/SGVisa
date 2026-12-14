@@ -188,3 +188,19 @@ test('privacy choices persist and slides work with reduced motion', async ({page
   await page.getByRole('button',{name:'Essential only'}).click();
   expect(await page.evaluate(()=>window.dataLayer.at(-1)[2].analytics_storage)).toBe('denied');
 });
+
+test('three automatic hero slides and compact attribution on mobile', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  await page.getByRole('button',{name:'Essential only'}).click();
+  const hero = page.locator('#sg-departure figure');
+  for (const n of [1,2,3,1]) await expect(hero).toContainText('0'+n+' / 03',{timeout:7500});
+  for (const url of ['/services.html','/services/']) {
+    await page.goto(url);
+    await expect(page.locator('.sx-feature figcaption')).toHaveCount(0);
+    await expect(page.locator('.sx-feature-link')).toHaveCount(2);
+    await page.locator('.sx-credits summary').click();
+    await expect(page.locator('.sx-credits a')).toHaveCount(4);
+  }
+});
