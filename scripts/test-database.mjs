@@ -35,7 +35,7 @@ try {
   await db.exec("reset role; select set_config('request.jwt.claim.sub','',false)");
   await run("study_publication");
   await run("study_launch");
-  await run("retire_legacy_fields");
+  await run("approved_catalogue_fields");
 } catch (error) {
   console.error(step, error.message, error.detail, error.where, error.position);
   process.exitCode = 1;
