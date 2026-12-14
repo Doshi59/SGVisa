@@ -169,7 +169,9 @@ function research(data, owner, controls) {
   });
   const bulk = startForm('research-import') + field('Research snapshot (JSON)', '<input type="file" name="snapshot" accept="application/json,.json" required>') + '<div>' + action('Import for review') + '</div>' + subStatus() + '</form>';
   return panel('Bulk research import', bulk) + panel('Research queue', jobs) + panel('Submit sourced guidance', draft) +
-    '<section id="review" class="panel"><h2>Guidance review</h2>' + reviewControls(data, controls) + review + '</section>';
+    '<section id="review" class="panel"><h2>Guidance review</h2>' +
+    (owner ? '<div id="screened-review"><button type="button">Review source-screened drafts</button><p role="status"></p><div></div></div>' : '') +
+    reviewControls(data, controls) + review + '</section>';
 }
 
 function releasePanel(report) {

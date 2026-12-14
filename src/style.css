@@ -102,3 +102,9 @@ textarea{min-height:6rem;resize:vertical}
 #review nav { margin-block:1rem; }
 #ask-results h2 { margin-top:1.5rem; }
 #ask-search input { min-width:0; width:100%; }
+
+.team-entry { width:min(32rem, 92%); margin:clamp(2rem, 10vh, 7rem) auto; }
+.team-entry > img { display:block; width:min(100%, 18rem); background:#171f3b; border-radius:.8rem; padding:.7rem; }
+.team-entry h1 { font-size:clamp(2rem, 5vw, 2.75rem); margin:1.5rem 0 .5rem; }
+#screened-review article label { display:block; margin-top:1rem; }
+#screened-review input[type=checkbox] { width:auto; }

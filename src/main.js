@@ -1,3 +1,4 @@
+import { bindReview } from './screened.js';
 import { askPage, bindAsk } from './ask.js';
 import './style.css';
 import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
@@ -133,8 +134,14 @@ function render() {
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
   else if (page.pathname === '/about/') body = '<h1>About Shiksha Guide</h1><p>Shiksha Guide was founded by Chirag Doshi in Surat, Gujarat. The Global Visa &amp; Travel Hub helps Indian passport holders research destinations and prepare for international travel.</p>' + button('Explore visa guidance', '/visa-guide/');
   else body = '<h1>Service catalogue</h1><div id="services-catalogue" aria-live="polite"><p>Check with Shiksha Guide for current availability.</p></div>' + button('Contact us', '/contact.html');
+  const teamEntry = !account && (page.pathname === '/workspace/' ||
+    (page.pathname === '/account/' && params.get('next') === '/workspace/'));
   app.innerHTML = page.pathname === '/service-catalogue/' && params.has('embed')
-    ? '<main class="wrap" id="main" aria-label="Visa services"><div id="services-catalogue" aria-live="polite">Checking available services…</div></main>' : shell(body);
+    ? '<main class="wrap" id="main" aria-label="Visa services"><div id="services-catalogue" aria-live="polite">Checking available services…</div></main>'
+    : teamEntry ? '<main id="main" class="team-entry"><img src="/assets/sg-logo.png" alt="Shiksha Guide">' + body + '</main>'
+    : shell(body);
+  if (page.pathname === '/account/' && !account) app.querySelector('footer')?.remove();
+  if (role === 'super_admin') bindReview(app.querySelector('#screened-review'), db);
   if (page.pathname === '/ask.html/') bindAsk(app);
   if (page.pathname === '/visa-finder/') {
     refreshFinder(purpose, finderCatalogue);

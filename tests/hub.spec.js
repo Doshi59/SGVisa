@@ -403,6 +403,7 @@ test('owner opens private CRM with password and no sign-in email', async ({page}
   const email = await mockProject(page,'super_admin');
   await page.goto('/workspace/');
   await expect(page.getByText(/Only the Super Admin/)).toBeVisible();
+  await expect(page.locator('footer,nav,[data-theme]')).toHaveCount(0);
   await expect(page.getByRole('button',{name:/Email me/})).toHaveCount(0);
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password',{exact:true}).fill('sample-only-password');
