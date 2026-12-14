@@ -1,3 +1,4 @@
+import { isForeignAdvisory } from './shared.js';
 import { result, knowledgeFields } from './client.js';
 import { directory, purposes, serviceDestination, escape as e, safeSource, moduleNames } from './shared.js';
 
@@ -151,10 +152,10 @@ function research(data, owner, controls) {
   const review = empty('No guidance submitted yet.', data.knowledge, row => {
     const source = safeSource(row.source_url);
     const age = daysSince(row.checked_on);
-    const eligible = source && age >= 0 && age <= 30;
+    const eligible = source && !isForeignAdvisory(source) && age >= 0 && age <= 30;
     const expired = row.status === 'published' && (age > 90 || !row.verified_at || Date.parse(row.verified_at) < Date.now() - 90*864e5);
-    const context = source && new URL(source).hostname === 'travel.gc.ca'
-      ? '<p>Canadian traveller advisory. Check the intended audience before using this for an Indian passport holder.</p>'
+    const context = isForeignAdvisory(source)
+      ? '<p>Internal research only. This advisory addresses another nationality and cannot be published.</p>'
       : source && /(^|\.)mea\.gov\.in$/.test(new URL(source).hostname)
         ? '<p>Indian ministry listing. Confirm any destination-specific conditions with the destination authority.</p>' : '';
     return '<article class="panel"><h3>' + e(row.title) + '</h3><p>' +
@@ -236,6 +237,7 @@ async function load(db, role, viewer) {
     queries.jobs = tail('research_jobs');
     const start = (review.page - 1) * 25;
     queries.knowledge = db.from('knowledge').select(knowledgeFields)
+      .eq('nationality','IN').not('source_url','ilike','https://travel.gc.ca/%').not('source_url','ilike','https://www.gov.uk/foreign-travel-advice%')
       .order('checked_on', { ascending: false }).order('country_code').order('id').range(start, start + 25);
     for (const key of ['country_code','purpose','status','module']) if (review[key]) queries.knowledge.eq(key,review[key]);
   }

@@ -85,10 +85,10 @@ select public.hub_save_application(current_setting('qa.case')::uuid,0,'{"officia
 do $$begin
   if exists(select from public.hub_application_details where shared_with is not null) then raise exception 'Shared by default'; end if;
 end$$;
-select public.hub_save_application(current_setting('qa.case')::uuid,1,'{"share_tracking":true,"tracking_reference":"QA-123","tracking_channel":"centre","applicant_login":"client@example.test"}');
+select public.hub_save_application(current_setting('qa.case')::uuid,1,'{"share_tracking":true,"tracking_reference":"QA-123","filing_country":"US","status":"Student","tracking_channel":"centre","applicant_login":"client@example.test"}');
 select set_config('request.jwt.claim.sub','bb000000-0000-4000-8000-000000000001',true);
 do $$begin
-  if not exists(select from public.hub_client_tracking() where details->>'tracking_reference'='QA-123' and not details ? 'readiness') then raise exception 'Tracking summary missing'; end if;
+  if not exists(select from public.hub_client_tracking() where details->>'tracking_reference'='QA-123' and not details ?| array['readiness','status','filing_country','host','permit']) then raise exception 'Tracking summary missing'; end if;
   if exists(select from storage.objects where name=current_setting('qa.path')) then raise exception 'Client sees private file'; end if;
   if not exists(select from public.hub_client_updates() where checklist->'items'->>0='QA' and appointments->0->>'kind'='consultation') then raise exception 'Client summary missing'; end if;
   if not exists(select from public.visa_cases where id=current_setting('qa.case')::uuid) then raise exception 'Linked account missing case'; end if;

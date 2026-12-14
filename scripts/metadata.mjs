@@ -1,7 +1,7 @@
 import { escape } from '../src/shared.js';
 
 const titles = {
-  'index.html': 'Visa & Study Abroad Guidance in Surat',
+  'index.html': 'Visa Guidance for Indian Passport Holders Worldwide',
   'about.html': 'About Shiksha Guide and Chirag Doshi',
   'guides.html': 'Study Abroad & Visa Preparation Guides',
   'faqs.html': 'Visa & Study Abroad FAQs',
@@ -32,6 +32,8 @@ export function legacyMetadata(html, name, origin) {
   const path = name === 'index.html' ? '/' : '/' + name;
   const title = titles[name] ? titles[name] + ' | Shiksha Guide' : null;
   return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, head => {
+    if (name === 'index.html') head = head.replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g,
+      '$1Visa and study abroad support for Indian passport holders in India and overseas. Plan family visits to Canada or a visitor visa while studying in the US or UK.').replace('</head>', '<link rel="preload" as="image" href="/airport.webp"></head>');
     if (title) {
       head = head.replace(/<title>.*?<\/title>/i, '<title>' + escape(title) + '</title>')
         .replace(/<meta property="og:title"[^>]*>/i, '<meta property="og:title" content="' + escape(title) + '">');

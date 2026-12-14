@@ -108,3 +108,9 @@ textarea{min-height:6rem;resize:vertical}
 .team-entry h1 { font-size:clamp(2rem, 5vw, 2.75rem); margin:1.5rem 0 .5rem; }
 #screened-review article label { display:block; margin-top:1rem; }
 #screened-review input[type=checkbox] { width:auto; }
+
+.journey-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.journey .field,.journey select{min-width:0;width:100%;max-width:100%}
+.journey h2{margin-top:0}
+.journey [data-clear-journey]{margin-top:16px}
+.journey li{margin:.5em 0}

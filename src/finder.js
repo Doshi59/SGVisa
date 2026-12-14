@@ -1,6 +1,7 @@
 import { featuredCountries as popular, matchesDestination, directory, purposes, pathFor, escape as e } from './shared.js';
 import { visaEntryResources } from './indian-passport-entry.js';
 
+import { journeyFields } from './journey.js';
 const regionNames = [...new Set(directory.map(item => item.region))].sort();
 const purposeLabels = { 'Tourist / Visitor': 'Visitor', Student: 'Study', 'Family / Dependent': 'Family or dependent', Work: 'Work' };
 const approvedFlags = new Set(["AR","AU","AZ","BB","BH","BR","BT","CN","DE","EG","ES","FJ","GE","ID","IE","JM","JO","JP","KE","KH","KR","KW","LA","LK","MA","MM","MN","MT","MU","MV","MX","MY","NP","NZ","OM","PH","QA","RS","RU","SA","SC","SG","TH","TR","TZ","VN","ZA"]);
@@ -35,10 +36,10 @@ function cards(items, purpose, offered) {
 export function finderPage(purpose) {
   return '<div class="finder-intro sx-finder-hero">' +
     '<h1>Visa by Destination</h1>' +
-    '<p>Choose your destination and reason for travel to find the visa services we offer.</p><div class="finder-shortcuts" aria-label="Featured destinations">' +
+    '<p>Choose your destination and purpose. We help Indian passport holders applying from India and abroad.</p><div class="finder-shortcuts" aria-label="Featured destinations">' +
     popular.slice(0, 2).map(code => '<a href="' + pathFor('visa', code) + '">' + flagMarkup(code) + e(directory.find(item => item.code === code).name) + '</a>').join('') +
     '</div></div>' +
-    '<section class="panel" aria-label="Filter destinations"><div class="finder-filters">' +
+    journeyFields() + '<section class="panel" aria-label="Filter destinations"><div class="finder-filters">' +
     '<label class="field">Search destination<input id="finder-search" type="search" autocomplete="off" placeholder="Type a country or territory"></label>' +
     '<label class="field">Region<select id="finder-region"><option value="">All regions</option>' +
     regionNames.map(name => '<option value="' + e(name) + '">' + e(name) + '</option>').join('') + '</select></label>' +

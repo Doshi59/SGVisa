@@ -1,3 +1,4 @@
+import { routeFields } from './journey.js';
 import { escape as e, directory } from './shared.js';
 
 const applicationOptions = {
@@ -8,7 +9,10 @@ const applicationOptions = {
   decision_outcome: { '': 'Pending or unrecorded', approved: 'Approved', refused: 'Refused', withdrawn: 'Withdrawn' },
 };
 const countries = { '': 'Select country', ...Object.fromEntries(directory.map(({ code, name }) => [code, name])) };
-const countryFields = { passport_country: 'Passport country', residence_country: 'Country of residence' };
+const countryFields = { passport_country: 'Passport country', residence_country: 'Country of residence', filing_country:'Country of application' };
+for (const key of ['status','host','permit']) {
+  applicationOptions[key] = { '':'Choose if applicable', ...Object.fromEntries(routeFields[key][1].map(v=>[v,v])) };
+}
 const channels = { '':'Select if applicable', portal:'Applicant portal', centre:'Visa application centre', consulate:'Embassy or consulate', sponsor:'Sponsor or representative', permit:'Permit authority', manual:'Team follow-up' };
 const trackingLabels = { tracking_reference:'Tracking ID or receipt number', applicant_login:'Applicant portal login ID' };
 const textFields = { application_type: 'Visa category or application type', official_reference: 'Official application reference' };
@@ -27,11 +31,12 @@ export function applicationFields(record, clientId) {
     '<p>Record dates and decisions confirmed by the applicant or issuing authority. This is the team’s manual record.</p>' +
     '<input type="hidden" name="version" value="' + e(value.version ?? 0) + '">' +
     '<div class="crm-metrics">' +
-    Object.entries(countryFields).map(([key, label]) => field(label, options(key, value[key], countries))).join('') +
+    Object.entries(countryFields).map(([key, label]) => field(label, options(key, value[key] || (key === 'passport_country' ? 'IN' : ''), key === 'passport_country' ? { IN:'India', ...(value[key] && value[key] !== 'IN' ? { [value[key]]:countries[value[key]] } : {}) } : countries))).join('') +
     Object.entries(textFields).map(([key, label]) => field(label,
       '<input maxlength="100" name="' + key + '" value="' + e(value[key]) + '">')).join('') +
     Object.entries(dateFields).map(([key, label]) => field(label,
       '<input type="date" name="' + key + '" value="' + e(value[key]) + '">')).join('') +
+    ['status','host','permit'].map(k => field(routeFields[k][0],options(k,value[k],applicationOptions[k]))).join('') +
     field('Application readiness', options('readiness', value.readiness, applicationOptions.readiness)) +
     field('Official decision recorded', options('decision_outcome', value.decision_outcome, applicationOptions.decision_outcome)) +
     '</div><h4>Client tracking</h4><p>Use the filing receipt to select the channel. Enter only the applicant’s own login ID. Never enter passwords, codes or agency credentials.</p>' +

@@ -501,11 +501,12 @@ async function mockOffers(page) {
 test('approved Lovable pages retain their content, artwork and original navigation', async ({ page }) => {
   await mockOffers(page);
   await page.goto('/');
-  await expect(page.getByRole('heading',{level:1})).toContainText('Your application.');
+  await expect(page.getByRole('heading',{level:1})).toContainText('wherever you live.');
   await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','/assets/sg-logo.png');
   await expect(page.locator('header nav a')).toHaveCount(6);
   await expect(page.locator('header').getByRole('link', { name: 'Travel Help' })).toHaveAttribute('href', '/travel-essentials/');
-  await expect(page.locator('canvas[data-engine]')).toBeVisible();
+  await expect(page.locator('#sg-departure img')).toHaveJSProperty('naturalWidth',1536);
+  await expect(page.locator('canvas[data-engine]')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Client account',exact:true})).toHaveAttribute('href','/account/');
   await page.goto('/student-plan.html');
   await expect(page.getByRole('heading',{level:1})).toContainText(/My study plan/i);
@@ -712,7 +713,7 @@ test('independent review pages filter by destination and flag stale sources', as
   await page.goto('/workspace/');
   await page.getByRole('link',{name:'Canada queue'}).click();
   await expect(page.locator('#review article')).toHaveCount(25);
-  await expect(page.locator('#review article').first()).toContainText('Canadian traveller advisory');
+  await expect(page.locator('#review article').first()).toContainText('This advisory addresses another nationality and cannot be published');
   await expect(page.locator('#review article').first()).toContainText('Recheck the source');
   await expect(page.getByRole('button',{name:'Approve guidance'})).toHaveCount(0);
   await page.getByRole('link',{name:'Next guidance'}).click();
@@ -800,4 +801,24 @@ test('signed in student saves and reopens a private plan',async({page})=>{
   await expect(page.locator('#plan-status')).toContainText('Saved to your account.');
   await page.reload();
   await expect(page.locator('#study-goal')).toHaveValue('Engineering');
+});
+
+test('Indian family and student journeys follow the traveller and require permission to share',async ({page})=>{
+  await page.goto('/');
+  await page.getByRole('link',{name:/Parents visiting Canada/}).click();
+  await expect(page.getByLabel('Applicant’s country of residence')).toHaveValue('IN');
+  await expect(page.locator('#checklist')).toContainText('parents’ plans to return');
+  await page.getByRole('link',{name:'Ask about this trip'}).click();
+  await expect(page.locator('input[name=shareRoute]')).not.toBeChecked();
+  await page.goto('/');
+  await page.getByRole('link',{name:/A spouse joining/}).click();
+  await expect(page.locator('#checklist')).toContainText('spouse work permit');
+  await page.goto('/');
+  await page.getByRole('link',{name:/An Indian student/}).click();
+  await expect(page.getByLabel('Country of application')).toHaveValue('US');
+  await page.getByLabel('Applicant’s country of residence').selectOption('GB');
+  await expect(page.locator('#checklist')).toContainText('non-resident');
+  await expect(page.locator('#checklist')).toContainText('proof of enrolment');
+  await page.getByRole('button',{name:'Clear choices'}).click();
+  await expect(page.locator('#checklist')).not.toContainText('proof of enrolment');
 });

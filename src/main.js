@@ -1,4 +1,6 @@
+import { isForeignAdvisory } from './shared.js';
 import { clientTracking } from './applications.js';
+import { relevantToFiling, journeyFields, refreshJourney, updateJourney, routeTasks, clearJourney } from './journey.js';
 import { bindReview } from './screened.js';
 import { askPage, bindAsk } from './ask.js';
 import './style.css';
@@ -63,7 +65,7 @@ function directoryPage() {
     button('Browse visas by destination', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
   return '<h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p>' +
-    '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
+    journeyFields() + '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
     '<label class="field">Region<select id="region"><option value="">All regions</option>' +
     regions.map(item => '<option>' + e(item) + '</option>').join('') + '</select></label></div>' +
     '<p id="directory-count" role="status">' + directory.length + ' destinations</p>' +
@@ -78,7 +80,7 @@ function destinationPage() {
     '<h1>' + e(page.heading) + '</h1><p>For Indian passport holders travelling to ' + e(name) + '.</p>' +
     '<div class="row no-print"><label class="field">Purpose of travel<select id="purpose">' + purposeOptions(purpose) + '</select></label>' +
     button(module === 'visa' ? 'Travel checklist' : 'Visa guidance', pathFor(module === 'visa' ? 'travel' : 'visa', code) + '?purpose=' + encodeURIComponent(purpose)) +
-    '</div>' + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
+    '</div>' + journeyFields() + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
     '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
     (module === 'travel' ? '<div id="checklist"></div>' : '') +
     (import.meta.env.VITE_STAGING_DESTINATION_MEDIA !== 'false' ? landmarkFigure(code) : '');
@@ -156,6 +158,7 @@ function render() {
     });
   }
   if (page.pathname === '/service-catalogue/') refreshServices();
+  refreshJourney(page.destination?.code,purpose);
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination && page.module === 'travel') loadChecklist();
@@ -192,7 +195,7 @@ async function refreshServices() {
 function guidanceCards(items) {
   return items.map(item => {
     const source = safeSource(item.source_url);
-    if (!source) return '';
+    if (!source || isForeignAdvisory(source) || !relevantToFiling(item)) return '';
     return '<article class="panel"><h3>' + e(item.title) + '</h3><p class="prose">' + e(item.content) + '</p>' +
       '<p>Source checked <time datetime="' +
       e(item.checked_on) + '">' + e(item.checked_on) + '</time></p>' + (page.destination ? '' :
@@ -219,6 +222,8 @@ async function loadGuidance() {
 
 function renderChecklist(element, items, owner, locked = false) {
   const groups = { ...checklistGroups, 'Purpose-specific preparation': checklistExtras[purpose] };
+  const extra = routeTasks(page.destination.code,purpose);
+  if (extra.length) groups['Your application route'] = extra;
   const all = Object.values(groups).flat();
   const checked = new Set(Array.isArray(items) ? items : []);
   element.innerHTML = '<h2>Your travel checklist</h2><p>General preparation for this trip. Confirm exact requirements with the relevant authorities.</p>' +
@@ -393,9 +398,17 @@ app.addEventListener('input', ({ target }) => {
   document.querySelector('#directory-count').textContent = items.length ? items.length + (items.length === 1 ? ' destination' : ' destinations') : 'No matching destinations.';
 });
 app.addEventListener('change', ({ target }) => {
+  if (target.matches('[data-journey]')) {
+    updateJourney(target);
+    refreshJourney(page.destination?.code,purpose);
+    if (page.destination) loadGuidance();
+    if (page.destination && page.module === 'travel') loadChecklist();
+    return;
+  }
   if (target.id === 'finder-region') refreshFinder(purpose, finderCatalogue);
   if (target.id === 'finder-purpose') {
     purpose = target.value;
+    refreshJourney(page.destination?.code,purpose);
     const next = new URL(location.href);
     next.searchParams.set('purpose', purpose);
     history.replaceState({}, '', next);
@@ -403,6 +416,7 @@ app.addEventListener('change', ({ target }) => {
   }
   if (target.id === 'purpose') {
     purpose = target.value;
+    refreshJourney(page.destination?.code,purpose);
     const next = new URL(location.href);
     next.searchParams.set('purpose', purpose);
     history.replaceState({}, '', next);
@@ -415,6 +429,14 @@ app.addEventListener('change', ({ target }) => {
   if (target.matches('[data-task]')) saveChecklist(target);
 });
 app.addEventListener('click', async ({ target }) => {
+  if (target.closest('[data-clear-journey]')) {
+    updateJourney();
+    app.querySelectorAll('[data-journey]').forEach(input => { input.value = ''; });
+    refreshJourney(page.destination?.code,purpose);
+    if (page.destination) loadGuidance();
+    if (page.destination && page.module === 'travel') loadChecklist();
+    return;
+  }
   const access = target.closest('[data-logins]');
   if (access && role === 'super_admin') {
     const panel = document.getElementById('signins');
@@ -449,7 +471,7 @@ app.addEventListener('click', async ({ target }) => {
   if (target.closest('[data-theme]')) store('sg-hub-dark', document.documentElement.classList.toggle('dark'));
   if (target.closest('[data-print]')) window.print();
   if (target.closest('[data-signout]') && db) {
-    try { await result(db.auth.signOut({ scope: 'local' })); }
+    try { clearJourney(); await result(db.auth.signOut({ scope: 'local' })); }
     catch { app.querySelector('.status').textContent = 'Could not sign out. Please try again.'; }
   }
   const download = target.closest('[data-case-file]');

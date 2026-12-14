@@ -119,3 +119,12 @@ export function pageTitle(page) {
   if (page.pathname === '/ask.html/') return 'Ask Shiksha Guide | Visa & Travel Help';
   return (page.pathname === '/' ? 'Global Visa & Travel Hub' : page.heading) + ' | Shiksha Guide';
 }
+
+// Destination authorities such as IRCC remain useful for Indian applicants.
+export function isForeignAdvisory(source) {
+  const url = safeSource(source);
+  if (!url) return false;
+  const { hostname, pathname } = new URL(url);
+  return /(^|[.])travel[.]gc[.]ca$/.test(hostname) ||
+    (/(^|[.])gov[.]uk$/.test(hostname) && pathname.startsWith('/foreign-travel-advice'));
+}

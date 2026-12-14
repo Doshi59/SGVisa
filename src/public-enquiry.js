@@ -1,4 +1,5 @@
 import './enquiry.css';
+import { journeySummary } from './journey.js';
 import { db } from './client.js';
 import { directory, escape as e, purposes } from './shared.js';
 
@@ -21,7 +22,8 @@ export function enquiryForm(query, email = '', fixed = false) {
       options(directory.map(item => [item.code, item.name]), country?.code) + '</select></label>' +
       '<label>Visa type <small>(optional)</small><select name="purpose"><option value="">Undecided</option>' +
       options(purposes.map(value => [value, value]), purpose) + '</select></label></div>') +
-    '<label>How can we help? <small>(optional)</small><textarea name="message" maxlength="2800" rows="3" aria-describedby="enquiry-note"></textarea></label>' +
+    (journeySummary() ? '<label class="enquiry-consent"><input type="checkbox" name="shareRoute"><span>Include these optional details with my enquiry<br>' + e(journeySummary()).replaceAll('\n','<br>') + '</span></label>' : '') +
+    '<label>How can we help? <small>(optional)</small><textarea name="message" maxlength="2400" rows="3" aria-describedby="enquiry-note"></textarea></label>' +
     '<small id="enquiry-note">Please leave out passport numbers, documents and payment details.</small>' +
     '<label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
     '<label class="enquiry-consent"><input name="consent" type="checkbox" required><span>Shiksha Guide may contact me about this enquiry.</span></label>' +
@@ -48,7 +50,7 @@ async function submitEnquiry(event) {
       p_email: values.get('email'),
       p_country: values.get('country'),
       p_purpose: values.get('purpose'),
-      p_message: [service && 'Service: ' + service, note].filter(Boolean).join('\n\n'),
+      p_message: [service && 'Service: ' + service, values.has('shareRoute') && 'Indian passport holder\n' + journeySummary(), note].filter(Boolean).join('\n\n'),
       p_consent: values.has('consent'),
       p_website: values.get('website'),
     });
