@@ -13,7 +13,7 @@ const originalPages = new Map([
   ['guides', 'guides.html'], ['faqs', 'faqs.html'], ['study', 'study.html'], ['checklist', 'checklist.html'],
 ]);
 const alternateEntries = {
-  'index.html': [['Visa by Destination', '/visa-finder/'], ['Client account', '/account/'], ['Ask Shiksha Guide', '/ask.html']],
+  'index.html': [['Visa by Destination', '/visa-finder/'], ['Client account', '/account/'], ['CRM login', '/account/?next=/workspace/'], ['Ask Shiksha Guide', '/ask.html']],
   'services.html': [['Available services and fees', '/service-catalogue/']],
   'guides.html': [['Visa by Destination', '/visa-finder/'], ['Ask Shiksha Guide', '/ask.html']],
 };

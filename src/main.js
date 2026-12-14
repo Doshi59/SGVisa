@@ -92,18 +92,21 @@ function home() {
 }
 
 function accountPage() {
+  const teamLogin = params.get('next') === '/workspace/';
+  const explanation = '<p>Sign in with the same email each time. Use the code or link in your inbox. No password is needed.</p>';
+  const savedHelp = '<p>Travel checklists saved while signed in follow your account. Guest progress stays in this browser. Your <a href="/student-plan.html">study plan</a> lasts for this tab’s session only.</p>';
   if (account) return '<h1>Your account</h1><p>Signed in as ' + e(account.email) + '.</p><div class="row">' +
     button('Find a travel checklist', '/travel-essentials/') + (role !== 'visitor' ? button('Open team workspace', '/workspace/') : '') +
     '<button type="button" data-signout>Sign out</button></div><p class="status" role="status">' + e(authMessage) +
-    '</p><section class="panel"><h2>My visa cases</h2><div id="account-cases" aria-live="polite">Checking your cases…</div></section>';
-  return '<h1>' + (invite ? 'Accept your team invitation' : 'Sign in') + '</h1><p>' +
-    (invite ? 'Use the email address listed on your invitation.' : 'Sign in by email to save checklists and track your cases.') +
-    '</p><form class="stack panel" id="otp-start"><label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="' +
+    '</p>' + savedHelp + (teamLogin && role === 'visitor' ? '<p role="alert">This account has no CRM access. Sign out and use your authorised team email.</p>' : '') + '<section class="panel"><h2>My visa cases</h2><div id="account-cases" aria-live="polite">Checking your cases…</div></section>';
+  return '<h1>' + (invite ? 'Accept your team invitation' : teamLogin ? 'CRM login' : 'Sign in') + '</h1><p>' +
+    (invite ? 'Use the email address listed on your invitation.' : teamLogin ? 'Use your authorised team email to open the CRM.' : 'Sign in by email to save checklists and track your cases.') +
+    '</p>' + explanation + '<form class="stack panel" id="otp-start"><label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="' +
     e(sentTo) + '"></label><div class="row"><button class="primary">Send sign-in email</button><button type="button" data-existing-code>I already have a code</button></div></form>' +
     (sentTo ? '<form class="stack panel" id="otp-confirm"><p>Check your email for a code or sign-in link.</p>' +
     '<label class="field">Email code<input name="code" inputmode="numeric" pattern="[0-9]{6,10}" autocomplete="one-time-code" required></label>' +
     '<div><button class="primary">Verify code</button></div></form>' : '') +
-    '<p class="status" id="auth-status" role="status">' + e(authMessage) + '</p>';
+    '<p class="status" id="auth-status" role="status">' + e(authMessage) + '</p>' + (invite ? '' : teamLogin ? '<a href="/account/">Client sign in</a>' : savedHelp + '<a class="button secondary" href="/account/?next=/workspace/">CRM login</a>');
 }
 
 function contact() {
@@ -329,6 +332,10 @@ async function userChanged(session) {
     }
   }
   const next = params.get('next');
+  if (account && !invite && role !== 'visitor' && next === '/workspace/') {
+    location.replace('/workspace/');
+    return;
+  }
   if (account && !invite && next && /^\/(contact|enquire|travel-essentials)(\/[a-z]{2})?\/(?:\?.*)?$/.test(next)) {
     location.replace(next);
     return;
@@ -392,6 +399,24 @@ app.addEventListener('change', ({ target }) => {
   if (target.matches('[data-task]')) saveChecklist(target);
 });
 app.addEventListener('click', async ({ target }) => {
+  const access = target.closest('[data-logins]');
+  if (access && role === 'super_admin') {
+    const panel = document.getElementById('signins');
+    const outlet = panel.querySelector('#signin-list');
+    const index = Number(access.dataset.logins);
+    panel.hidden = false;
+    panel.scrollIntoView();
+    outlet.textContent = 'Loading sign-ins…';
+    try {
+      const rows = await result(db.rpc('hub_account_access', {p_page:index}));
+      const when = value => new Date(value).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
+      outlet.innerHTML = (rows.length ? '<ul>' + rows.slice(0,25).map(row =>
+        '<li style="overflow-wrap:anywhere"><strong>' + e(row.account_email) + '</strong> · ' + e(row.account_role) + ' · ' + e(when(row.last_login)) + ' IST</li>').join('') + '</ul>' : '<p>No sign-ins found.</p>') +
+        (index ? '<button data-logins="' + (index-1) + '">Previous</button>' : '') +
+        (rows.length > 25 ? '<button data-logins="' + (index+1) + '">Next</button>' : '');
+    } catch { outlet.textContent = 'Sign-ins are unavailable. Try again from your owner account.'; }
+    return;
+  }
   const filter = target.closest('[data-finder-purpose]');
   if (filter) {
     const dropdown = document.querySelector('#finder-purpose');
@@ -466,7 +491,7 @@ app.addEventListener('submit', async event => {
     if (!db) throw new Error('The Supabase connection is not configured for this preview.');
     if (form.id === 'otp-start') {
       const email = String(data.get('email')).trim().toLowerCase();
-      await result(db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + location.search } }));
+      await result(db.auth.signInWithOtp({ email, options: { shouldCreateUser: params.get('next') !== '/workspace/', emailRedirectTo: location.origin + location.pathname + location.search } }));
       sentTo = email;
       authMessage = 'Sign-in email requested.';
       render();

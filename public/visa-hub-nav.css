@@ -21,3 +21,8 @@ header.hubnav{position:sticky;top:0;z-index:40;background:#18203b;color:#e9edf6;
 @media(max-width:760px){
   body #whatsapp-float,body .whatsapp-float{display:none!important}
 }
+.hubnav a.sg-account{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 .85rem;border:1px solid #f4cc76;border-radius:.6rem;color:#f4cc76;background:#18203b;white-space:nowrap;text-decoration:none;font:700 .9rem/1.2 SGHeader,system-ui,sans-serif}
+.hubnav a.sg-account:is(:hover,:focus-visible){background:#f4cc76;color:#18203b}
+@media(max-width:1200px) and (min-width:1031px){.hubnav .brand img.sg-logo{width:166px}.hubnav nav.links{gap:.3rem}.hubnav nav.links a.navigation-link{padding:.5rem;font-size:.86rem}}
+@media(max-width:1030px){.hubnav .menu{order:3}.hubnav a.sg-account{margin-left:auto}}
+@media(max-width:480px){.hubnav .shell.navin{width:calc(100% - 1.25rem);gap:.4rem}.hubnav .brand img.sg-logo{width:min(43vw,180px)}.hubnav a.sg-account{font-size:.78rem;padding:0 .45rem}}

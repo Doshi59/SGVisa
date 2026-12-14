@@ -186,7 +186,7 @@ function releasePanel(report) {
 }
 
 export function workspace(role, data, controls) {
-  if (role === 'visitor') return '<h1>Team workspace</h1><p>Sign in with your authorised team email.</p><a class="button" href="/account/">Sign in or check your account</a>';
+  if (role === 'visitor') return '<h1>Team workspace</h1><p>Sign in with your authorised team email.</p><a class="button" href="/account/?next=/workspace/">CRM login</a>';
   let body = '<h1>Team workspace</h1><p>' + e({ super_admin: 'Super Admin', staff: 'Staff', researcher: 'Researcher' }[role]) +
     '</p><p id="workspace-status" class="status" role="status"></p>';
   if (data.error) return body + '<p role="alert">' + e(data.error) + '</p>';
@@ -195,8 +195,8 @@ export function workspace(role, data, controls) {
   body += '<nav class="workspace-nav" aria-label="Workspace sections">' +
     (owner || role === 'staff' ? '<a href="#cases">Cases &amp; enquiries</a>' : '') +
     (owner || role === 'researcher' ? '<a href="#research">Research</a><a href="#review">Guidance review</a>' : '') +
-    (owner ? '<a href="#customers">Customers</a><a href="#catalogue">Services</a><a href="#team">Team</a>' : '') + '</nav>';
-  if (owner) body += releasePanel(data.report);
+    (owner ? '<a href="#customers">Customers</a><a href="#catalogue">Services</a><a href="#team">Team</a><a href="#signins" data-logins="0">Sign-ins</a>' : '') + '</nav>';
+  if (owner) body += '<section id="signins" class="panel" hidden><h2>Account sign-ins</h2><p>Latest successful sign-in per verified account, in India time. This does not indicate who is online.</p><div id="signin-list" aria-live="polite"></div></section>' + releasePanel(data.report);
   if (owner || role === 'staff') body += '<div id="cases">' + crm(data, owner, controls) + '</div>';
   if (owner || role === 'researcher') body += '<div id="research">' + research(data, owner, controls) + '</div>';
   if (owner) body += templatesPanel(data.crm?.workflow, caseForm)

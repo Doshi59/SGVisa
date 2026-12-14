@@ -27,6 +27,8 @@ try {
   await db.exec("insert into auth.users values(gen_random_uuid(),'chirag@shikshaguide.in',now(),null)");
   await run('test_staging_additions');
   await run('test_customer_journey');
+  await run('account_access');
+  await run('test_account_access');
 } catch (error) {
   console.error(step, error.message, error.detail, error.where, error.position);
   process.exitCode = 1;

@@ -51,6 +51,7 @@ async function mockProject(page, role, extra) {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
+    if (path.endsWith('/rpc/hub_account_access')) return reply([{account_email:'returning@example.test',account_role:'visitor',last_login:'2026-12-14T07:00:00Z'}]);
     if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
@@ -107,6 +108,8 @@ test('owner sees CRM, review and invitations and approval sends the correct deci
   await signIn(page, email);
   await page.getByRole('link', { name: 'Open team workspace' }).click();
   await expect(page.getByRole('heading', { name: 'CRM enquiries' })).toBeVisible();
+  await page.getByRole('link',{name:'Sign-ins'}).click();
+  await expect(page.locator('#signin-list')).toContainText('returning@example.test');
   await expect(page.getByRole('heading', { name: 'Team invitations' })).toBeVisible();
   await page.getByRole('button', { name: 'Approve guidance' }).click();
   await expect(page.getByRole('button', { name: 'Withdraw guidance' })).toBeVisible();
@@ -765,4 +768,13 @@ test('owner can follow a catalogue gap to an unsaved service-specific suggestion
   await expect(panel.getByLabel('Documents, one per line')).toHaveValue(/DS-160/);
   await expect(panel.getByLabel('Official source URL')).toHaveValue(/^https:\/\/travel\.state\.gov\//);
   await expect(panel.getByText('Publish reviewed checklist')).toHaveCount(0);
+});
+
+test('returning visitors and staff can find their sign-in pages', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link',{name:'My Account',exact:true}).click();
+  await expect(page.getByText(/same email each time/)).toBeVisible();
+  await page.getByRole('link',{name:'CRM login'}).click();
+  await expect(page.getByRole('heading',{name:'CRM login'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Sign-ins'})).toHaveCount(0);
 });
