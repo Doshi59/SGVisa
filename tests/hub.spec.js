@@ -52,7 +52,7 @@ async function mockProject(page, role, extra) {
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
     if (path.endsWith('/rpc/hub_account_access')) return reply([{account_email:'returning@example.test',account_role:'visitor',last_login:'2026-12-14T07:00:00Z'}]);
-    if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
+    if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_client_tracking', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/token') return reply(sessionResponse);
@@ -726,6 +726,9 @@ test('independent review pages filter by destination and flag stale sources', as
 test('client case tracker stays on the verified visitor account', async ({page}) => {
   const email = await mockProject(page,'visitor',route => {
     const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/rpc/hub_client_tracking')) return route.fulfill({json:[{
+      case_id:visitorId, details:{destination:'Canada',submitted_on:'2026-12-05',tracking_reference:'REF-23',applicant_login:'<b>client</b>',readiness:'PRIVATE'}
+    }]});
     if (url.pathname.endsWith('/rpc/hub_client_updates')) return route.fulfill({json:[{
       case_id:visitorId, checklist:{version:2,items:['Test document'],source_url:'https://example.test'},
       appointments:[{kind:'consultation',starts_at:'2027-01-02T10:00:00Z',ends_at:'2027-01-02T11:00:00Z'}]
@@ -735,7 +738,10 @@ test('client case tracker stays on the verified visitor account', async ({page})
   });
   await signIn(page,email);
   await expect(page.locator('.case-tracker [aria-current="step"]')).toHaveText('Preparing documents');
-  await expect(page.locator('#account-cases')).toContainText('Test document');
+  for (const value of ['REF-23','Canada','2026-12-05','<b>client</b>','Test document']) {
+    await expect(page.locator('#account-cases')).toContainText(value);
+  }
+  await expect(page.locator('#account-cases')).not.toContainText('PRIVATE');
   await expect(page.locator('#account-cases')).toContainText('consultation');
   await expect(page.locator('#account-cases')).not.toContainText('Private case files');
   await page.getByRole('button',{name:'Sign out'}).click();

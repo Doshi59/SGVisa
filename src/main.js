@@ -1,3 +1,4 @@
+import { clientTracking } from './applications.js';
 import { bindReview } from './screened.js';
 import { askPage, bindAsk } from './ask.js';
 import './style.css';
@@ -311,6 +312,8 @@ async function loadCases() {
     const rows = await result(db.from('visa_cases').select('id,stage,created_at').eq('client_id', account.id)
       .order('created_at', { ascending: false }).limit(100));
     const updates = rows.length ? await db.rpc('hub_client_updates') : { data: [] };
+    const tracking = rows.length ? await db.rpc('hub_client_tracking') : { data: [] };
+    const cards = new Map((tracking.data || []).map(item => [item.case_id, item.details]));
     const summaries = new Map((updates.data || []).map(item => [item.case_id, item]));
     const stages = { assessment:'Initial assessment', documents:'Preparing documents', submitted:'Application submitted',
       decision:'Decision stage', closed:'Closed' };
@@ -318,7 +321,8 @@ async function loadCases() {
       '<p>Opened ' + e(row.created_at?.slice(0,10)) + ' · <strong>' + e(stages[row.stage] || row.stage) + '</strong></p>' +
       '<ol class="case-tracker" aria-label="Case progress">' + Object.entries(stages).map(([stage,label]) =>
         '<li' + (row.stage === stage ? ' aria-current="step"' : '') + '>' + label + '</li>').join('') +
-      '</ol>' + clientDetails(summaries.get(row.id)) + '</article>').join('') +
+      '</ol>' + clientTracking(cards.get(row.id)) + clientDetails(summaries.get(row.id)) + '</article>').join('') +
+      (tracking.error ? '<p>Application tracking is temporarily unavailable.</p>' : '') +
       (updates.error ? '<p>Appointment and checklist updates are temporarily unavailable.</p>' : '') + '<p>This shows the stage recorded by our team. Please contact us for the official outcome.</p>' :
       'No cases are linked to this account. For an enquiry sent as a guest, contact our team for an update.';
   } catch { target.textContent = 'Your cases are temporarily unavailable.'; }

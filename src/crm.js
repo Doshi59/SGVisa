@@ -240,7 +240,7 @@ export function caseWorkspace(data, filters, stages, destination) {
           e(lead.email) + '.</label>', 'Link verified account')) : '') +
       applicantPanel(data, row.id) +
       (data.application && !data.application.error ? caseForm('application-save', row.id,
-        applicationFields(data.application.data), 'Save application details') : '') +
+        applicationFields(data.application.data, row.client_id), 'Save application details') : '') +
       caseChecklistPanel(data.serviceChecklist, row.id) +
       (data.checklist && !data.checklist.error ? documentChecklist(data.checklist.data, caseForm, row.id) : '') +
       caseFiles(data.files, caseForm, row.id, data.owner) +
