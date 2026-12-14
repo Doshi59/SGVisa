@@ -825,3 +825,16 @@ test('Indian family and student journeys follow the traveller and require permis
   await page.getByRole('button',{name:'Clear choices'}).click();
   await expect(page.locator('#checklist')).not.toContainText('proof of enrolment');
 });
+
+test('worldwide comparisons stay visible when filing overseas', async ({page}) => {
+  await page.route('**/rest/v1/knowledge?*', route => route.fulfill({json:[
+    {title:'Short visits',content:'Rules in India can differ for Indian passport holders living abroad.',source_url:'https://www.eeas.europa.eu/',checked_on:'2026-12-14'},
+    {title:'Local office',content:'Apply in New Delhi.',source_url:'https://www.eeas.europa.eu/',checked_on:'2026-12-14'}
+  ]}));
+  await page.goto('/visa-guide/fr/');
+  await page.getByLabel('Country of application').selectOption('IN');
+  await expect(page.locator('#guidance')).toContainText('Local office');
+  await page.getByLabel('Country of application').selectOption('CA');
+  await expect(page.locator('#guidance')).toContainText('Short visits');
+  await expect(page.locator('#guidance')).not.toContainText('Local office');
+});

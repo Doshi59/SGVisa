@@ -92,5 +92,7 @@ export function journeySummary() {
 export function relevantToFiling(item) {
   const location = profile.filing || profile.residence;
   if (!location || location === 'IN') return true;
+  // Worldwide comparisons explicitly cover both local and overseas applicants.
+  if (/Indian passport holders living abroad/i.test(item.content)) return true;
   return !/new delhi|from india|residents of india|in india|in bengaluru|in mumbai/i.test(item.title+' '+item.content);
 }

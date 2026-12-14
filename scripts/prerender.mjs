@@ -81,6 +81,9 @@ for (const file of await readdir('dist', { recursive: true })) {
   const path = 'dist/' + file;
   let html = (await readFile(path, 'utf8')).replace(/<head\b[^>]*>/i,
     '$&<script src="/sg-preferences.js"></script>');
+  if (file === '404.html' && !html.includes('sg-preferences.js')) {
+    html = html.replace('<meta charset="utf-8">', '$&<script src="/sg-preferences.js"></script>');
+  }
   if (file === 'index.html') html = html.replace(/<\/body>/i,'<script defer src="/sg-slides.js"></script>$&');
   await writeFile(path, html);
 }
