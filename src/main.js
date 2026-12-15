@@ -49,7 +49,6 @@ function store(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; }
   catch { return false; }
 }
-document.documentElement.classList.toggle('dark', stored('sg-hub-dark', false));
 
 const button = (text, href, style = '') => '<a class="button ' + style + '" href="' + e(href) + '">' + e(text) + '</a>';
 const purposeOptions = value => purposes.filter(x=>x!=="Student" || !page.destination || supportsStudy(page.destination.code)).map(item => '<option' + (item === value ? ' selected' : '') + '>' + e(item) + '</option>').join('');
@@ -486,7 +485,6 @@ app.addEventListener('click', async ({ target }) => {
     dropdown.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
-  if (target.closest('[data-theme]')) store('sg-hub-dark', document.documentElement.classList.toggle('dark'));
   if (target.closest('[data-print]')) window.print();
   if (target.closest('[data-signout]') && db) {
     try { clearJourney(); await result(db.auth.signOut({ scope: 'local' })); }

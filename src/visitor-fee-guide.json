@@ -1,0 +1,439 @@
+{
+  "AE": {
+    "service": "1259d47c-4d68-4195-8c49-cddcf71882e3",
+    "title": "Dubai visitor visa",
+    "conditions": "Dubai single-entry tourist visa via a tourism sponsor. Choose the duration before paying. The authority adds 5% VAT. Check security deposits and any in-country charges separately.",
+    "charges": [
+      "30 days · AED 200",
+      "60 days · AED 300"
+    ],
+    "sources": [
+      "https://gdrfad.gov.ae/en/services/f9e586fe-0642-11ec-0320-0050569629e8"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "AR": {
+    "service": "9ba60225-a681-4e76-b3c3-2507ba858ea3",
+    "title": "Visitor visa",
+    "conditions": "Argentina’s embassy in India waives the tourist visa fee for Indian nationals. Apply with the required evidence unless a separate exemption applies.",
+    "charges": [
+      "Tourist visa fee waived"
+    ],
+    "sources": [
+      "https://eindi.cancilleria.gob.ar/en/node/75902"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "BH": {
+    "service": "7c9de6c2-3052-47cd-8a50-da9c2149fa3f",
+    "title": "Visitor visa",
+    "conditions": "Two-week single-entry visit eVisa for eligible applicants. Check passport, accommodation, return ticket and bank statement requirements before applying.",
+    "charges": [
+      "Application · BHD 4",
+      "Visa · BHD 9"
+    ],
+    "sources": [
+      "https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1871"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "BR": {
+    "service": "f888b2b0-5995-4b43-a38e-19b8cd4281d5",
+    "title": "Visitor visa",
+    "conditions": "Check the visitor visa tariff and payment instructions with the Brazilian post handling your e-consular appointment.",
+    "charges": [],
+    "sources": [
+      "https://ec-novadelhi.itamaraty.gov.br/"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "BT": {
+    "service": "6dbeb424-3356-4a63-93aa-95585c655581",
+    "title": "Visitor entry permit",
+    "conditions": "Sustainable Development Fee per person per night for Indian nationals with the required identification. This is a tourism levy, separate from the entry permit.",
+    "charges": [
+      "Age 12 and above · INR 1,200",
+      "Age 6 to 11 · INR 600",
+      "Under 6 · exempt"
+    ],
+    "sources": [
+      "https://bhutan.travel/faqs"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "CN": {
+    "service": "29e8d96f-3c13-4d72-9f97-5adf00050af2",
+    "title": "Visitor visa",
+    "conditions": "Regular single-entry visa for Indian passport holders applying in India. Centre, express and delivery charges are separate.",
+    "charges": [
+      "Single entry · INR 2,900"
+    ],
+    "sources": [
+      "https://in.china-embassy.gov.cn/eng/lsfw/qz/202610/t20261021_12044639.htm"
+    ],
+    "checked": "2026-12-15",
+    "until": "2026-12-31"
+  },
+  "EG": {
+    "service": "54e30c5a-1556-4ae3-9f92-60fb0caf401e",
+    "title": "Visitor visa",
+    "conditions": "Tourism eVisa. Select the correct number of entries and retain a printed copy of the approval.",
+    "charges": [
+      "Single entry · USD 30",
+      "Multiple entries · USD 65"
+    ],
+    "sources": [
+      "https://visa2egypt.gov.eg/eVisa/FAQ"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "FJ": {
+    "service": "f448a724-2508-4a64-8e0a-dd73492c1c7c",
+    "title": "Holiday visitor permit",
+    "conditions": "India appears on the visa-exempt list. Check eligibility for a visitor permit at the border. Extensions and other permits are separate.",
+    "charges": [
+      "No advance visitor visa fee for eligible travellers"
+    ],
+    "sources": [
+      "https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "GE": {
+    "service": "e8f04e8b-c7ed-44f8-b4ea-457a29633d69",
+    "title": "Visitor visa",
+    "conditions": "Confirm eligibility first. The eVisa portal lists a 2% service charge in addition to the application fee. Complete the separate DuVerify step within 24 hours of the first step.",
+    "charges": [
+      "eVisa · USD 20",
+      "DuVerify · USD 15 per applicant"
+    ],
+    "sources": [
+      "https://evisa.gov.ge/GeoVisa/en/Home/FAQ",
+      "https://www.evisa.gov.ge/geovisa/en/VisaApp"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "JO": {
+    "service": "0aa0390a-95e9-406a-b765-9257d3baa427",
+    "title": "Visitor visa",
+    "conditions": "The Ministry lists this tariff for a two-month, single-trip visa. Confirm prior approval requirements and any processing charges for your route. Visa validity and authorised stay can differ.",
+    "charges": [
+      "Single trip · JOD 40"
+    ],
+    "sources": [
+      "https://moi.gov.jo/EBV4.0/Root_Storage/AR/EB_Info_Page/user_manual_EN.pdf#page=24"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "KE": {
+    "service": "0ca12b77-e2af-418d-b2af-b2b043b809c6",
+    "title": "Visitor travel authorisation",
+    "conditions": "Standard eTA for travellers who require it. Payment charges are extra. Check approval before departure.",
+    "charges": [
+      "Standard eTA · USD 30"
+    ],
+    "sources": [
+      "https://borders.etakenya.go.ke/media/AIC_14.25.pdf#page=1"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "KH": {
+    "service": "d51e159f-2b3d-4b97-b6a5-20da63e64ee8",
+    "title": "Visitor visa",
+    "conditions": "Tourism eVisa T only. Confirm that your intended border crossing accepts it.",
+    "charges": [
+      "Tourist eVisa · USD 30"
+    ],
+    "sources": [
+      "https://vps.akp.gov.kh/post/detail/326354"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "KR": {
+    "service": "b6940030-6503-4c3c-876e-387efb505da9",
+    "title": "Visitor visa",
+    "conditions": "Check the Mumbai consulate’s revised visa fee notice effective 3 August 2026 if applying in its jurisdiction. Confirm the amount for your entry type and local centre.",
+    "charges": [],
+    "sources": [
+      "https://overseas.mofa.go.kr/in-mumbai-en/brd/m_1978/list.do"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "KW": {
+    "service": "f1913517-5392-4fe0-aa03-bf999abbf0f9",
+    "title": "Kuwait visitor visa",
+    "conditions": "Sponsor-filed tourist visit under the Kuwait government service linked below. Check whether the sponsor and traveller qualify before payment.",
+    "charges": [
+      "Fixed fee · KWD 10 per month"
+    ],
+    "sources": [
+      "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "KZ": {
+    "service": "d07019ec-4f6a-4392-9da9-2a3af95986f1",
+    "title": "Short visit entry documents",
+    "conditions": "Indian citizens can visit for up to 14 days per trip and 42 days in any 180 days under the exemption. Check the correct permission for other purposes.",
+    "charges": [
+      "No visa fee within the exemption"
+    ],
+    "sources": [
+      "https://www.gov.kz/org/mfa-delhi/press/news/details/398872?lang=en"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "LA": {
+    "service": "18e39266-76a1-4ea5-ac16-b493aafc59ab",
+    "title": "Visitor visa",
+    "conditions": "Select India in the Lao eVisa calculator. The displayed amount excludes bank charges. Verify that your entry point accepts an eVisa.",
+    "charges": [
+      "eVisa · USD 50 per applicant"
+    ],
+    "sources": [
+      "https://laoevisa.gov.la/fee-calculator"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "LK": {
+    "service": "a4fe6972-1f6e-44db-b156-580403e335d0",
+    "title": "Visitor visa",
+    "conditions": "Eligible Indian tourists must obtain an ETA before arrival. Two entries share one 30-day period from first arrival. A paid extension is separate.",
+    "charges": [
+      "Tourist ETA · free for eligible Indian visitors"
+    ],
+    "sources": [
+      "https://www.immigration.gov.lk/pages_t.php?id=60"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "MA": {
+    "service": "282ad192-c62c-433c-9b9a-13030ec14006",
+    "title": "Visitor visa",
+    "conditions": "Check the standard or expedited tariff on the official Accès Maroc portal after confirming eligibility.",
+    "charges": [],
+    "sources": [
+      "https://www.acces-maroc.ma/assets/docs/Conditions%20utilisation%20eVisa%20-%20An.pdf"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "MU": {
+    "service": "76875b29-d431-482a-b3f8-f0e0ae655e53",
+    "title": "Visitor entry documents",
+    "conditions": "The Mauritius passport office lists India as visa exempt. Entry conditions still apply.",
+    "charges": [
+      "No tourist visa fee under the exemption"
+    ],
+    "sources": [
+      "https://passport.govmu.org/passport/wp-content/uploads/2021/03/Visa-Requirement-Country-2025.pdf#page=5"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "MV": {
+    "service": "e7427493-6809-44c4-9845-58081ad420a7",
+    "title": "Tourist entry on arrival",
+    "conditions": "Tourist visa on arrival for eligible visitors. Complete the traveller declaration separately.",
+    "charges": [
+      "Initial 30-day tourist visa · free"
+    ],
+    "sources": [
+      "https://mdvmission.gov.mv/ae/articles/tourist-visa-16"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "MX": {
+    "service": "cd411f1a-824b-4209-82f3-6ee88955834d",
+    "title": "Visitor visa",
+    "conditions": "Mexico’s embassy in India lists a USD 56 application fee, payable in INR. The conversion below is for December 2026 only. Confirm the current month before payment.",
+    "charges": [
+      "December 2026 payment · INR 5,257"
+    ],
+    "sources": [
+      "https://embamex.sre.gob.mx/india/en/consulares/visas"
+    ],
+    "checked": "2026-12-15",
+    "until": "2026-12-31"
+  },
+  "MY": {
+    "service": "53f173a9-f899-4195-b943-a7e48188496e",
+    "title": "Visitor visa",
+    "conditions": "The Indian passport exemption is published through 31 December 2026. Check trip purpose, permitted duration and arrival registration before departure.",
+    "charges": [
+      "No visa fee for qualifying visits"
+    ],
+    "sources": [
+      "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/"
+    ],
+    "checked": "2026-12-15",
+    "until": "2026-12-31"
+  },
+  "NP": {
+    "service": "1ee1f011-8879-4fc1-868f-90ae64052f54",
+    "title": "Travel documents for Nepal",
+    "conditions": "Indian nationals do not require a visa for Nepal. Check the original identity documents accepted for your journey.",
+    "charges": [
+      "No visa fee"
+    ],
+    "sources": [
+      "https://www.indembkathmandu.gov.in/storage/pdfs/1649763998RTI%20replies%20for%20Website%281%29.pdf#page=1"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "NZ": {
+    "service": "b9d9fac6-2905-47b9-94bc-0c3907306e83",
+    "title": "Visitor visa",
+    "conditions": "Online visitor visa example for a single Indian applicant in India under Band C. Pay the international visitor levy only where applicable.",
+    "charges": [
+      "Application · NZD 300",
+      "Immigration levy · NZD 41",
+      "Visitor levy · NZD 100 per liable traveller"
+    ],
+    "sources": [
+      "https://www.immigration.govt.nz/assets/inz/documents/forms-and-guides/Fees-Guide-INZ-1028.pdf#page=3"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "OM": {
+    "service": "bcab8236-df58-4dfe-acc2-cfe410e12baf",
+    "title": "Visitor visa",
+    "conditions": "India is in the second group. Check the qualifying visa or residence requirement and other conditions. The 14-day stay cannot be extended or converted.",
+    "charges": [
+      "No visa fee if the conditional exemption applies"
+    ],
+    "sources": [
+      "https://www.fm.gov.om/en/visitors/entry-visas/"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "PH": {
+    "service": "dc4692c4-7e9c-4526-8b37-e5740738a8f2",
+    "title": "Visitor visa",
+    "conditions": "Eligible Indian nationals can visit for tourism for up to 14 days under the standard exemption. Check passport validity, accommodation, funds and onward travel.",
+    "charges": [
+      "No visa fee for qualifying visits"
+    ],
+    "sources": [
+      "https://manamape.dfa.gov.ph/images/2025/PUBLIC_ADVISORY/PA_AJL-1-2025/Public_Advisory_No._AJL-1-2025_Announcement_on_the_New_PHL_Visa_Policy_for_Indian_Nationals.pdf#page=1"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "QA": {
+    "service": "37fc08c4-b19c-4fb6-8fe1-05db70f99550",
+    "title": "Qatar visitor visa",
+    "conditions": "For a paid visa through Hayya where the official checker directs you to that route. Check your eligibility for other entry options, insurance and hotel conditions first.",
+    "charges": [
+      "Paid Hayya route · QAR 100"
+    ],
+    "sources": [
+      "https://visitqatar.com/intl-en/plan-your-trip/visas"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "RU": {
+    "service": "1c97e9f4-1ab0-4753-957c-c8ffbc8a19ac",
+    "title": "Visitor visa",
+    "conditions": "Use the unified eVisa portal for the current consular payment and payment method. Confirm eligibility and checkpoint before paying.",
+    "charges": [],
+    "sources": [
+      "https://evisa.kdmid.ru/Home/Instruction"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "SA": {
+    "service": "120eba73-7362-40c0-ad3a-eea263337a4b",
+    "title": "Saudi Arabia visitor visa",
+    "conditions": "The official Saudi eVisa portal confirms the price during application. Verify eligibility and the insurance component before checkout.",
+    "charges": [],
+    "sources": [
+      "https://visa.visitsaudi.com/Home/TermsConditions"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "SC": {
+    "service": "9c372da6-6bfa-49a2-b3fe-677c95b28446",
+    "title": "Travel authorisation and visitor permit",
+    "conditions": "Standard travel authorisation for travel by air. Apply before departure. Faster processing is priced separately.",
+    "charges": [
+      "Standard travel authorisation · EUR 10.90"
+    ],
+    "sources": [
+      "https://mfa.gov.sc/travelling-to-seychelles/"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "TH": {
+    "service": "3adaa1da-e23c-4591-926d-12fcb9ae3565",
+    "title": "Visitor visa",
+    "conditions": "For Indian ordinary passport holders travelling for tourism only, the embassy lists a 30-day exemption from 15 September 2026 until further notice.",
+    "charges": [
+      "No tourist visa fee within the exemption"
+    ],
+    "sources": [
+      "https://newdelhi.thaiembassy.org/en/page/visa"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "TR": {
+    "service": "62c120ad-677d-48bb-a319-c2849b4e6d3e",
+    "title": "Visitor visa",
+    "conditions": "Use the official eVisa application to select India and your travel document type. Check eligibility and the displayed price. A consular application has separate charges.",
+    "charges": [],
+    "sources": [
+      "https://agents.evisa.gov.tr/en/info/26ac5854-8216-4bb0-89fa-ce11017be1c3/"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "UZ": {
+    "service": "ea774804-0729-47fd-beb8-3b6800b0a426",
+    "title": "Visitor visa",
+    "conditions": "The government portal lists this consular charge for processing a standard eVisa application. Confirm entry count before paying.",
+    "charges": [
+      "eVisa application · USD 20"
+    ],
+    "sources": [
+      "https://www.e-visa.gov.uz/what-you-need-to-know"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  },
+  "ZA": {
+    "service": "b789e4dc-a90e-4d74-b041-b135a036e504",
+    "title": "Visitor visa",
+    "conditions": "Check the electronic travel authorisation portal for your passport and arrival airport. Confirm the applicable charge for the chosen channel before submission.",
+    "charges": [],
+    "sources": [
+      "https://eta.dha.gov.za/eta-landing"
+    ],
+    "checked": "2026-12-15",
+    "until": "2027-03-14"
+  }
+}

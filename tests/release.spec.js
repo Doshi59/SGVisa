@@ -84,20 +84,22 @@ test('public services respect scope, region cards, aliases and country changes',
   await expect(page.locator('#destinations')).toContainText('Australia');
 });
 
-test('destination cards remain readable at mobile, tablet and desktop sizes in both themes', async ({page}) => {
+test('previous dark preferences cannot affect public pages or hide card text', async ({page}) => {
+  await page.addInitScript(()=>localStorage.setItem('sg-hub-dark','true'));
+  for (const path of [...routes,'/visa-finder/','/visa-guide/ca/','/service-catalogue/']) {
+    await page.goto(path);
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await expect(page.locator('.sg-theme,[data-theme]')).toHaveCount(0);
+  }
   await page.goto('/services.html');
   const card = page.locator('#sx-service-overview article').first();
   for (const width of [375,768,1440]) {
     await page.setViewportSize({width,height:900});
-    for (const dark of [false,true]) {
-      if (await page.locator('html').evaluate(el => el.classList.contains('dark')) !== dark)
-        await page.locator('.sg-theme').click();
-      await expect(card.getByRole('heading')).toHaveText('Canada');
-      await expect(card.getByRole('link',{name:'View visa details'})).toBeVisible();
-      await expect(card).toHaveCSS('background-color',dark ? 'rgb(23, 38, 61)' : 'rgb(255, 255, 255)');
-      await expect(card.getByRole('heading')).toHaveCSS('color',dark ? 'rgb(241, 245, 250)' : 'rgb(25, 43, 67)');
-      await expect(page.locator('header summary,.sx-feature-link')).toHaveCount(0);
-    }
+    await expect(card.getByRole('heading')).toHaveText('Canada');
+    await expect(card.getByRole('link',{name:'View visa details'})).toBeVisible();
+    await expect(card).toHaveCSS('background-color','rgb(255, 255, 255)');
+    await expect(card.getByRole('heading')).toHaveCSS('color','rgb(25, 43, 67)');
+    await expect(page.locator('header summary,.sx-feature-link')).toHaveCount(0);
   }
 });
 

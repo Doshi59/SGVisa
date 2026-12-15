@@ -28,7 +28,7 @@ export function publicHeader(current = '') {
     '<img class="sg-logo" src="/assets/sg-logo.png" width="248" height="67" alt="Shiksha Guide — Your Compass to Success"></a>' +
     '<button type="button" class="menu" aria-label="Open menu" aria-controls="links" aria-expanded="false" ' +
     'onclick="this.setAttribute(\'aria-expanded\',this.nextElementSibling.classList.toggle(\'show\'))">☰</button>' +
-    '<nav class="links" id="links" aria-label="Main">' + publicNavLinks(current) + '</nav><a class="sg-account" href="/account/">Client Login</a><button type="button" class="sg-theme" aria-label="Switch light or dark theme" title="Switch theme">◐</button></div></header>';
+    '<nav class="links" id="links" aria-label="Main">' + publicNavLinks(current) + '</nav><a class="sg-account" href="/account/">Client Login</a></div></header>';
 }
 
 export const nav = [

@@ -44,16 +44,6 @@
   });
 })();
 
-(() => {
- const root=document.documentElement;
- try { root.classList.toggle('dark',localStorage.getItem('sg-hub-dark')==='true'); } catch {}
- document.addEventListener('click',event=>{
-   if(!event.target.closest('.sg-theme'))return;
-   const dark=root.classList.toggle('dark');
-   try{localStorage.setItem('sg-hub-dark',String(dark))}catch{}
- });
-})();
-
 document.addEventListener('click',event=>{
   for(const disclosure of document.querySelectorAll('.sg-navgroup details[open]')){
     if(!disclosure.contains(event.target))disclosure.open=false;
