@@ -1,6 +1,6 @@
 (() => {
   const photos = [
-    ['airport','Visitor visa','A traveller watching a plane take off'],
+    ['hero-home','Visitor visa','A traveller overlooking Istanbul'],
     ['sg-study','Study abroad','Graduates walking across campus'],
     ['sg-family','Family visits','A family reunion at the airport'],
   ];

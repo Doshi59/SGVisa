@@ -72,7 +72,7 @@ function directoryPage() {
   if (page.module === 'visa') return '<h1>' + e(page.heading) + '</h1><p>Find visa services by destination or purpose of travel.</p>' +
     button('Find visa requirements', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
-  return '<div class="sg-scene sg-directory-hero"><h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p></div><h2>Search destinations</h2>' +
+  return '<div class="sg-scene sg-directory-hero"><div class="eyebrow">Travel Essentials</div><h1>Ready for <em>takeoff?</em></h1><p>Check your travel documents, baggage and arrival preparations before you leave for the airport.</p><a class="intro-action" href="#search">Build my travel checklist →</a></div><h2>Search destinations</h2>' +
     '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
     '<label class="field">Region<select id="region"><option value="">All regions</option>' +
     regions.map(item => '<option>' + e(item) + '</option>').join('') + '</select></label></div>' +

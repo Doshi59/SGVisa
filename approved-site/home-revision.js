@@ -28,10 +28,10 @@ home=function(){return `<style>
 </style>
 <section id="sg-departure"><div class="sg-layout"><div>
 <div class="sg-kicker">Indian passport holders</div>
-<h1>Visa guidance, <em>wherever you live.</em></h1>
-<p>Applying from India or living abroad? Plan a visit, invite family or study overseas with a checklist tailored to where you live and where you’re going.</p>
+<h1>Where are you <em>travelling next?</em></h1>
+<p>Choose a country to see visa requirements, documents and steps for your trip.</p>
 <div class="sg-ctas"><a href="/visa-finder/">Find my visa <span aria-hidden="true">→</span></a><a href="/travel-essentials/">Build my checklist →</a></div>
-</div><figure><img src="/airport.webp" width="1536" height="1024" fetchpriority="high" alt="A traveller watches a flight take off from an airport terminal"></figure></div></section>
+</div><figure><img src="/hero-home.webp" width="1536" height="1024" fetchpriority="high" alt="A traveller overlooking Istanbul"></figure></div></section>
 <section class="sg-routes"><div><h2>Who is travelling?</h2><nav aria-label="Start with an example">
 <a href="/travel-essentials/ca/?plan=parents">Parents visiting Canada →<small>Prepare for a visit from India to a student in Canada.</small></a>
 <a href="/travel-essentials/ca/?plan=spouse&amp;purpose=Family%20%2F%20Dependent">A spouse joining a student →<small>Plan a family application for Canada and check the purpose of stay.</small></a>

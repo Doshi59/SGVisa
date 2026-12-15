@@ -2,7 +2,7 @@ import { escape } from '../src/shared.js';
 
 const titles = {
   'index.html': 'Visa Guidance for Indian Passport Holders Worldwide',
-  'about.html': 'About Shiksha Guide and Chirag Doshi',
+  'about.html': 'About Shiksha Guide | Visa and Travel Guidance',
   'guides.html': 'Study Abroad & Visa Preparation Guides',
   'faqs.html': 'Visa & Study Abroad FAQs',
   'contact.html': 'Contact the Visa Hub in Surat',

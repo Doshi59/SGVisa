@@ -36,8 +36,8 @@ function cards(items, purpose, offered) {
 
 export function finderPage(purpose) {
   return '<div class="finder-intro sx-finder-hero">' +
-    '<h1>Find visa requirements</h1>' +
-    '<p>Choose the country you’re travelling to and why you’re going. Open its guide for visa documents, fees and travel preparation.</p></div>' +
+    '<div class="eyebrow">Visa Guide &amp; Checklist</div><h1>Which documents <em>do you need?</em></h1>' +
+    '<p>Choose your destination and reason for travel to find the right document checklist and application steps.</p><a class="intro-action" href="#finder-search">Choose a country →</a></div>' +
     '<section class="panel" aria-label="Filter destinations"><div class="finder-filters">' +
     '<label class="field">Search destination<input id="finder-search" type="search" autocomplete="off" placeholder="Type a country or territory"></label>' +
     '<label class="field">Region<select id="finder-region"><option value="">All regions</option>' +

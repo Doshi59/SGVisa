@@ -282,9 +282,9 @@ test('landing heroes keep their headings legible and their imagery relevant',asy
   for(const width of [390,768,1280]){
     await page.setViewportSize({width,height:800});
     for(const [path,selector,asset] of [
-      ['/about.html','.pagehead','chirag-doshi.png'],['/services.html','.hero-services','sg-business.webp'],
-      ['/visa-finder/','.sx-finder-hero','sg-passport.webp'],['/travel-essentials/','.sg-directory-hero','sg-transit.webp'],
-      ['/contact.html','.hero-contact',null]]){
+      ['/about.html','.pagehead','hero-about.webp'],['/services.html','.hero-services','hero-services.webp'],
+      ['/visa-finder/','.sx-finder-hero','hero-finder.webp'],['/travel-essentials/','.sg-directory-hero','hero-travel.webp'],
+      ['/contact.html','.hero-contact','hero-contact.webp']]){
       await page.goto(path);
       const hero=page.locator(selector).first();
       await expect(hero).toBeVisible();
@@ -296,8 +296,13 @@ test('landing heroes keep their headings legible and their imagery relevant',asy
       }));
       expect(info.size,path).toBeGreaterThanOrEqual(32);
       expect(info.overflow,path).toBe(false);
-      if(asset)expect(info.image,path).toContain(asset);
-      else expect(info.display,path).toBe('none');
+      expect(info.image,path).toContain(asset);
+      expect(info.display,path).not.toBe('none');
+      if(path==='/about.html'){
+        await expect(page.locator('.intro-action')).toHaveCount(1);
+        await expect(page.locator('meta[name=description]')).not.toHaveAttribute('content', /[<>]/);
+      }
+      if(path==='/contact.html')await expect(hero.locator('a')).toHaveAttribute('href','https://wa.me/919924619959');
     }
   }
 });

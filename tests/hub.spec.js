@@ -127,7 +127,7 @@ test('owner can submit a research snapshot for human review', async ({ page }) =
 test('visa finder filters destinations and preserves purpose across both guide links', async ({ page }) => {
   await mockOffers(page);
   await page.goto('/visa-finder/');
-  await expect(page.getByRole('heading', { name: 'Find visa requirements' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Which documents do you need?' })).toBeVisible();
   await expect(page.locator('#finder-results article')).toHaveCount(2);
   await page.getByLabel('Region').selectOption('North America');
   await page.getByRole('searchbox', { name: 'Search destination' }).fill('United States');
@@ -149,7 +149,7 @@ test('visa finder filters destinations and preserves purpose across both guide l
 test('visa finder fits a small mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/visa-finder/');
-  await expect(page.getByRole('heading', { name: 'Find visa requirements' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Which documents do you need?' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
@@ -502,9 +502,9 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await mockOffers(page);
   await page.goto('/');
   const initialHome = await (await page.request.get('/')).text();
-  expect(initialHome).toContain('wherever you live.');
+  expect(initialHome).toContain('travelling next?');
   expect(initialHome).not.toContain('Explore the workspace in 3D');
-  await expect(page.getByRole('heading',{level:1})).toContainText('wherever you live.');
+  await expect(page.getByRole('heading',{level:1})).toContainText('travelling next?');
   await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','/assets/sg-logo.png');
   await expect(page.locator('header nav a.navigation-link')).toHaveCount(6);
   await expect(page.locator('header').getByRole('link', { name: 'Travel Help' })).toHaveAttribute('href', '/travel-essentials/');
@@ -517,7 +517,7 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await expect(page.locator('script[src="checklist-download.js"]')).toHaveCount(1);
   expect((await page.request.get('/assets/checklist-jspdf.js')).ok()).toBe(true);
   await page.goto('/about/');
-  await expect(page.getByRole('heading',{level:1})).toContainText('Your journey deserves');
+  await expect(page.getByRole('heading',{level:1})).toContainText('The people');
   await page.goto('/services/');
   await expect(page.locator('main')).toContainText(/Student|Visitor|Business/);
   await expect(page.getByRole('link',{name:'Available services and fees',exact:true})).toHaveAttribute('href','/service-catalogue/');
@@ -671,9 +671,9 @@ test('Contact stays inside the hub and service checklists keep the visa context'
   const nav = page.locator('header nav');
   await expect(nav.locator('.navigation-link')).toHaveText(['Home','About Us','Services','Visa Guide & Checklist','Travel Help','Contact Us']);
   await expect(nav.getByRole('link', { name:'Contact Us' })).toHaveAttribute('aria-current','page');
-  await expect(page.getByRole('heading', { name: 'Contact Shiksha Guide Visa Hub' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Have a visa question?' })).toBeVisible();
   await expect(page.getByLabel('Email address')).toBeVisible();
-  await expect(page.locator('main a[href^="http"], footer a[href^="http"]:not(.sg-map)')).toHaveCount(0);
+  await expect(page.locator('main a[href^="http"]:not([href="https://wa.me/919924619959"]), footer a[href^="http"]:not(.sg-map)')).toHaveCount(0);
   await page.goto('/visa-us.html');
   const student = page.locator('.sx-offers article').filter({ has:page.getByRole('heading', {name:'F-1 student visa'}) });
   await student.getByText('Visa application checklist').click();

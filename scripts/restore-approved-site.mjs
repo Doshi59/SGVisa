@@ -65,6 +65,14 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
           .replace('<script src="scene.js"></script>', '');
         if (!html.includes('id="sg-departure"')) throw Error('Missing homepage introduction');
       }
+      if (name === 'about.html') {
+        const intro = 'From students heading abroad to families planning a visit, Shiksha Guide helps Indian travellers understand each step of the visa process.';
+        const action = '<a class="intro-action" href="/services.html">Explore our services →</a>';
+        html = html.replaceAll('Your journey deserves<br>a clear direction.', 'The people <em>we guide</em>')
+          .replaceAll('Visa and study abroad guidance from Surat, with an emphasis on organised preparation, clear explanations and personal attention.', intro)
+          .replace(intro + '</p>', intro + '</p>' + action)
+          .replace("'" + intro + "')+", "'" + intro + "').replace('</p>', '</p>" + action + "')+");
+      }
       if (name === 'student-plan.html') html = html.replace('</body>', explorerTags + '</body>');
       html = html.replace(/<html\b/i, '<html data-sg-page="'+name.replace(/\.html$/,'')+'"');
       const rawCountry = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
