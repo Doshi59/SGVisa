@@ -94,6 +94,12 @@ for (const file of await readdir('dist', { recursive: true })) {
   if (file==='404.html') html=html.replace('<h1>', '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/visa-hub-nav.css"><body style="margin:0">'+publicHeader()+'<main style="padding:3rem"><h1>').replace('</html>','</main>'+publicFooter()+'</body></html>');
   if(file.startsWith('SG_Visa_')) html=html.replace(/<footer class="contact-info">([\s\S]*?)<\/footer>/, '<div class="contact-info" hidden>$1</div>').replace(/<\/body>\s*<\/html>\s*$/i,()=>publicFooter()+'</body></html>');
   if(file==='about.html'||file==='about/index.html'){
+    html=html.replace(/<div class="shell two about-intro[^>]*>[\s\S]*?<\/section>/g, `<div class="shell sg-company">
+      <div><h2>How Shiksha Guide helps</h2>
+      <p>Our Surat team helps students, families and travellers prepare for international travel and study.</p>
+      <p>We start with where you’re going and why. Then we help you choose a visa category, organise your documents and work through the application steps.</p></div>
+      <figure><img src="/assets/chirag-doshi.png" width="1024" height="1536" alt="Chirag Doshi"><figcaption><strong>Chirag Doshi</strong>Founder &amp; Chief Strategy Officer<br>Shiksha Guide</figcaption></figure>
+    </div></section>`);
     const about='<section class="shell sg-about-sections" aria-label="About Shiksha Guide"><article id="our-story"><h2>Our story</h2><p>Shiksha Guide supports students, families and travellers from its Surat office.</p></article><article id="vision"><h2>Vision and mission</h2><p>Help people make informed education and travel decisions with clear guidance and practical preparation.</p></article><article id="team"><h2>Founder and team</h2><p>Chirag Doshi leads Shiksha Guide. The team helps clients plan education pathways and prepare travel documents.</p></article><article id="why-us"><h2>Why choose us</h2><p>Explore official sources, review destination checklists and print the documents relevant to your journey.</p></article></section>';
     html=html.replace(/<footer class="sg-footer">/,()=>about+'<footer class="sg-footer">');
   }

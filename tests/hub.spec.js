@@ -838,3 +838,20 @@ test('worldwide comparisons stay visible when filing overseas', async ({page}) =
   await expect(page.locator('#guidance')).toContainText('Short visits');
   await expect(page.locator('#guidance')).not.toContainText('Local office');
 });
+
+test('founder portraits render and staff shortcuts stay off country guides', async ({page})=>{
+  const email=await mockProject(page,'super_admin');
+  await signIn(page,email);
+  for(const path of ['/visa-guide/ca/','/visa-guide/us/']){
+    await page.goto(path);
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.locator('a[href="/workspace/"]')).toHaveCount(0);
+  }
+  for(const [path,selector] of [['/','.founder-home'],['/about.html','.sg-company']]){
+    await page.goto(path);
+    const img=page.locator(selector+' img').first();
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toBeVisible();
+    await expect(img).toHaveJSProperty('naturalWidth',1024);
+  }
+});

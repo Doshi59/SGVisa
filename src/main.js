@@ -53,12 +53,10 @@ function store(key, value) {
 const button = (text, href, style = '') => '<a class="button ' + style + '" href="' + e(href) + '">' + e(text) + '</a>';
 const purposeOptions = value => purposes.filter(x=>x!=="Student" || !page.destination || supportsStudy(page.destination.code)).map(item => '<option' + (item === value ? ' selected' : '') + '>' + e(item) + '</option>').join('');
 const countryOptions = selected => directory.map(({ code, name }) => '<option value="' + code + '"' + (selected === code ? ' selected' : '') + '>' + e(name) + '</option>').join('');
-const boardLink = () => role !== 'visitor' ? '<a href="/workspace/">Team workspace</a>' : '';
 const shell = body => '<a class="skip" href="#main">Skip to content</a>' +
   publicHeader(publicNavigationSection(page)) +
   '<main class="wrap" id="main">' + body +
-  '<div class="sg-tools no-print">' + boardLink() +
-  '</div></main>' + publicFooter();
+  '</main>' + publicFooter();
 
 const preferred=['AE','TH','SG','MY','VN','GB','US','CA'];
 const destinationRank=code=>preferred.includes(code)?preferred.indexOf(code):preferred.length;

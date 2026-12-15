@@ -52,8 +52,6 @@ footer.sg-footer{display:block;position:static;box-sizing:border-box;width:100%;
 .stage-landmark figcaption details{font:400 14px/1.5 system-ui,sans-serif;max-width:38rem;margin:auto;overflow-wrap:anywhere}
 .stage-landmark figcaption summary{cursor:pointer;padding:10px;text-align:center}
 .stage-landmark figcaption small{font-size:13px}
-.sg-tools{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:20px}
-.sg-tools [data-theme]{font-size:14px;padding:8px 12px}
 @media print{footer.sg-footer,.sg-tools{display:none!important}}
 
 
@@ -116,9 +114,6 @@ main.wrap>.finder-intro.sx-finder-hero,main.wrap>.sg-directory-hero{width:100%}
 :is(.sx .sx-hero,.pagehead,.finder-intro.sx-finder-hero,.sg-scene.sg-directory-hero) h1{font:750 clamp(2rem,3.6vw,3.8rem)/1.07 SGHeader,system-ui,sans-serif;letter-spacing:-.045em;color:var(--intro-ink);margin:0 0 .28em;max-width:24ch}
 .pagehead .eyebrow{color:var(--intro-copy);margin:0 0 .6rem}.sx .sx-hero .sx-primary{margin-top:1rem}
 :is(.sx .sx-hero,.pagehead,.finder-intro.sx-finder-hero,.sg-scene.sg-directory-hero)::after{content:"";position:absolute;inset:16px 16px 16px 59%;width:auto;height:auto;border-radius:12px;z-index:-1;opacity:1;background:var(--intro-photo,url('/sg-study.webp')) center/cover no-repeat}
-[data-sg-page="about"] .about-intro .founder-card img{display:none}
-[data-sg-page="about"] .about-intro .founder-card{min-height:0;align-self:center;background:var(--intro-paper);border-inline-start:3px solid #bc9449;color:var(--intro-ink)}
-[data-sg-page="about"] .about-intro .founder-card>div{position:static;background:none;color:inherit;padding:1.5rem}
 
 /* Shared landing composition. Leave the destination and article headers independent. */
 [data-sg-page="about"] .pagehead{--intro-photo:url('/hero-about.webp')}
@@ -172,3 +167,25 @@ html body main.wrap>:is(.finder-intro.sx-finder-hero,.sg-scene.sg-directory-hero
 .visitor-tariff ul{padding-left:1.2rem;font-weight:650}
 .visitor-tariff small{display:block;font-size:.88rem}
 .visitor-tariff small a{color:#184b79;text-decoration:underline}
+
+body section:has(>.sg-company),body section.founder-home{padding-block:clamp(24px,4vw,56px)!important;background:#f6f8fb!important;color:#192b43}
+body .sg-company,body .founder-home .founder-layout{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(20px,4vw,64px);max-width:1120px;min-height:0;padding-block:0}
+body .sg-company figure{display:flex;align-items:center;gap:18px;margin:0;padding:16px;background:white;border:1px solid #dde3eb;border-radius:18px;color:#344661;font:inherit;font-size:15px;line-height:1.6}
+body .sg-company strong{display:block;font-size:22px;color:#182640}
+body .sg-company img,body .founder-home .founder-photo img{display:block;width:126px;height:162px;object-fit:cover;object-position:50% 15%;border-radius:12px;position:static}
+body .founder-home .founder-layout{grid-template-columns:auto minmax(0,1fr)}
+body .founder-home .founder-photo{display:block;width:auto;height:auto;min-height:0;aspect-ratio:auto;background:none}
+body .founder-home .founder-photo img{width:190px;height:240px}
+body .sg-company h2,body .founder-home h2{font:700 clamp(26px,3vw,38px)/1.2 Manrope,sans-serif!important;color:#172644!important;margin:0 0 12px}
+body .founder-home h2 br{display:inline}
+body .founder-home h2 br:after{content:" "}
+body .sg-company p,body .founder-home p,body .founder-home .signature span{font:500 17px/1.6 Manrope,sans-serif!important;color:#31445c!important;margin:8px 0;max-width:65ch}
+body .founder-home .eyebrow{color:#795418!important}
+body .founder-home .actions{margin-top:14px}
+body .founder-home .btn.outline{color:#172644!important;border-color:#172644!important;background:white!important}
+@media(max-width:850px){
+body .sg-company,body .founder-home .founder-layout{grid-template-columns:1fr}
+body .sg-company figure{padding:12px;gap:12px;font-size:14px}
+body .sg-company img,body .founder-home .founder-photo img{width:88px;height:112px}
+body .founder-home .founder-photo{justify-self:start}
+}
