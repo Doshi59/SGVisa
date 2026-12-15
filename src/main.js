@@ -329,8 +329,7 @@ function clientDetails(update) {
 async function loadCases() {
   const target = document.querySelector('#account-cases');
   try {
-    const rows = await result(db.from('visa_cases').select('id,stage,created_at').eq('client_id', account.id)
-      .order('created_at', { ascending: false }).limit(100));
+    const rows = await result(db.rpc('hub_client_cases'));
     const updates = rows.length ? await db.rpc('hub_client_updates') : { data: [] };
     const tracking = rows.length ? await db.rpc('hub_client_tracking') : { data: [] };
     const cards = new Map((tracking.data || []).map(item => [item.case_id, item.details]));
@@ -378,6 +377,20 @@ async function userChanged(session) {
   }
   render();
   if (page.pathname === '/workspace/' && role !== 'visitor') await refreshWorkspace();
+}
+
+// Refresh only the reminder panel so a user editing a case never loses work.
+async function refreshReminders() {
+  const panel = document.getElementById('followup-inbox');
+  const current = account;
+  if (!panel || document.hidden || !current || !['super_admin','staff'].includes(role)) return;
+  const markup = await handleWorkspace.reminders(db);
+  if (account === current && panel.isConnected && !panel.contains(document.activeElement) &&
+      panel.innerHTML !== markup) panel.innerHTML = markup;
+}
+if (page.pathname === '/workspace/') {
+  setInterval(refreshReminders, 60000);
+  document.addEventListener('visibilitychange', refreshReminders);
 }
 
 async function refreshWorkspace() {

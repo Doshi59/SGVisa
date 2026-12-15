@@ -53,6 +53,7 @@ test('visitor notes are time limited and tied to precise service names',()=>{
 test('drafts need an exact service match and cannot populate an unpublished checklist',()=>{
   for(const [code,draft] of Object.entries(drafts)){
     const row=visitor(code);
+    assert.ok(draft.items.every(item => item.trim().length > 0 && item.length <= 240));
     assert.match(draft.source_url,/^https:\/\//);
     assert.equal(suggestedChecklist(row),draft);
     assert.equal(suggestedChecklist({...row,purpose:'Business'}),undefined);
@@ -64,7 +65,7 @@ test('drafts need an exact service match and cannot populate an unpublished chec
 import holds from '../src/visitor-review-questions.json' with {type:'json'};
 test('each visitor gap has one draft or one unresolved question',()=>{
   const expected = 'AG AL BA BD BF BJ BN BO BS BW BZ CD CI CL CM CO CU CY DJ DZ ET GA GN GQ IL KG MD MM MN MR MW MZ NA NG PA PE PG SB SR ST SZ TC TG TJ TM UG UY VE ZM'.split(' ');
-  assert.equal(Object.keys(drafts).length,17);
+  assert.equal(Object.keys(drafts).length,27);
   assert.deepEqual([...Object.keys(drafts),...Object.keys(holds)].sort(),expected);
   for(const code in holds){
     assert.ok(holds[code].length>20);

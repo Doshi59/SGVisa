@@ -134,5 +134,85 @@
       "Match the form details to the original documentation submitted to the State Migration Service.",
       "Confirm the current form version, signature and in-person submission arrangements."
     ]
+  },
+  "AG": {
+    "source_url": "https://immigration.gov.ag/visa-services/visa-application-process/",
+    "items": [
+      "Check whether advance eVisa filing is required, separately from arrival permission. Use full-colour scans of originals.",
+      "Document lodging or the host invitation, two months of bank records and birth and residence evidence.",
+      "Confirm the issuing office’s police record instructions and the remaining uploads for the selected route."
+    ]
+  },
+  "AL": {
+    "source_url": "https://punetejashtme.gov.al/en/aplikim-per-vize/",
+    "items": [
+      "Check exemption eligibility and any prior-use requirement before preparing a short-stay C application.",
+      "Complete the online form and print and sign it. Prepare a passport photo taken within six months and a passport copy showing at least three months beyond the visa validity requested.",
+      "Cover the visa period with travel health insurance. For minors, confirm consent evidence. Check the additional tourist documents and post instructions."
+    ]
+  },
+  "BN": {
+    "source_url": "https://www.mfa.gov.bn/india-newdelhi/SitePages/consularservices.aspx",
+    "items": [
+      "Use the New Delhi short-visit section for Indian ordinary passports. Check the attachment for the precise travel purpose.",
+      "Prepare one application for each traveller, the original passport and a copy. Allow six months of validity beyond intended entry and six unmarked pages.",
+      "Confirm any sponsor evidence and the current submission instructions with the High Commission before filing."
+    ]
+  },
+  "BS": {
+    "source_url": "https://mofa.gov.bs/wp-content/uploads/2020/06/Self-Sponsored-Visitor-Visa.pdf#page=1",
+    "items": [
+      "Check any applicable exemption first. This preparation list covers self-funded visitor applications only. Reconfirm the ministry’s older document list.",
+      "Prepare a digital photo and PDF copies of your signed form, passport data and signature pages, employment letter or business licence and original bank reference.",
+      "Check the currency of police and medical certificates, residence evidence, accommodation address and proposed flights. Review additional requirements for children."
+    ]
+  },
+  "BZ": {
+    "source_url": "https://immigration.gov.bz/visa/visa-requirements/",
+    "items": [
+      "Check visa and exemption status before preparing the application. Complete the form and gather the passport and arrival and departure itinerary.",
+      "For self-funding, collect employment and financial evidence.",
+      "If sponsored, check the support and invitation letters, sponsor ID and proof of relationship, employment and banking records. Confirm filing arrangements with the responsible office."
+    ]
+  },
+  "GA": {
+    "source_url": "https://evisa.dgdi.ga/?lang=en",
+    "items": [
+      "Check eligibility for the eVisa and arrival by air at Léon Mba International Airport in Libreville. Confirm another route separately.",
+      "Use matching passport data, a copy of the identity page with at least six months of passport validity and a recent 35 × 45 mm colour photograph less than six months old.",
+      "Wait for the travel authorisation receipt and check the registered arrival date before travelling."
+    ]
+  },
+  "PE": {
+    "source_url": "https://www.consulado.pe/es/nuevadelhi/tramite/Paginas/Issuance-of-Tourist-Visa.aspx",
+    "items": [
+      "Before filing, check the Indian passport exemption for qualifying US, Canadian, UK, Australian or Schengen visas with at least six months of validity. Confirm other permit types separately.",
+      "For a required tourist visa, prepare a passport valid for six months after expected arrival, copies of both sides, Aadhaar copy, two DGC 005 forms and three recent white-background colour photos measuring 4.3 × 3.5 cm.",
+      "Check the mission’s full financial and travel evidence list. Confirm New Delhi personal submission and interview arrangements, including any rules for minors."
+    ]
+  },
+  "SZ": {
+    "source_url": "https://evisa.gov.sz/FAQ",
+    "items": [
+      "Confirm that an ordinary Indian passport is eligible for the tourist eVisa and that the selected entry point accepts it.",
+      "Prepare a passport scan, recent passport photo and proof of travel arrangements.",
+      "Check the portal for further evidence and the approval document required before departure."
+    ]
+  },
+  "VE": {
+    "source_url": "https://mppre.gob.ve/index.php/descripcion/30",
+    "items": [
+      "Confirm which mission accepts the tourist application. Prepare the passport with at least six months remaining, a copy, residence proof and two recent colour ID photos.",
+      "Request bank and employment letters. Check any applicable property or business records and the medical certificate requirement.",
+      "Prepare ticket copies and hotel evidence or a notarised invitation. Verify the consular fee and payment evidence at the mission."
+    ]
+  },
+  "ZM": {
+    "source_url": "https://www.zambiaimmigration.gov.zm/for-visitors/visa-requirements-by-purpose-of-visit/",
+    "items": [
+      "Check prior approval for Indian passports. Select tourism separately from a hosted visit.",
+      "For tourism, prepare a passport copy, passport photo and a signed cover letter to the Director-General.",
+      "Collect the hotel reservation and a copy of the return flight ticket. Confirm acceptable upload formats and approval before departure."
+    ]
   }
 }

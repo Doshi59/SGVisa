@@ -12,7 +12,7 @@ import { saveFee } from './fees.js';
 import { loadServices, serviceCatalogue, servicePayload, loadCountryVisibility, loadServiceChecklists } from './services.js';
 import { checklistPayload } from './case-checklist.js';
 import { applicationPayload } from './applications.js';
-import { caseForm, crmFilters, workspaceLink, loadCrm, enquirySearch, dashboard, caseWorkspace } from './crm.js';
+import { caseForm, reminders, crmFilters, workspaceLink, loadCrm, enquirySearch, dashboard, caseWorkspace } from './crm.js';
 
 const enquiryStatuses = { new: 'New', contacted: 'Contacted', converted: 'Converted', closed: 'Closed' };
 const enquirySources = { phone: 'Phone', whatsapp: 'WhatsApp', email: 'Email', referral: 'Referral', walk_in: 'Walk-in', other: 'Other' };
@@ -58,7 +58,8 @@ function crm(data, owner, controls) {
         field('Enquiry status', select('status', options(staffStatuses, row.status)))) +
       (owner ? field('Contact phone', '<input type="tel" name="contact_phone" maxlength="40" value="' + e(row.contact_phone) + '">') +
         (row.status === 'converted' ? '' : field('Enquiry queue', select('queue_kind', options({active:'Active', test:'Test', fake:'Fake'}, row.queue_kind || 'active')))) : '') +
-      (owner ? field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) : '') +
+      (owner ? (row.status === 'converted' ? '<p>Change the assignment on the linked case.</p>' :
+        field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to)))) : '') +
       '<div>' + action('Save enquiry') + '</div>' + subStatus() + '</form>' : '') +
     (owner && (!row.queue_kind || row.queue_kind === 'active') && !['converted', 'closed'].includes(row.status) ? startForm('case-open') + hidden('id', row.id) +
       '<div>' + action('Open visa case') + '</div>' + subStatus() + '</form>' : '') + '</article>');
@@ -361,6 +362,8 @@ async function submit(db, task, data) {
       return updateRow(db, 'hub_document_checklist', { status: data.get('status') }, id);
     case 'application-save':
       return result(db.rpc('hub_save_application', applicationPayload(data)));
+    case 'reminder-read':
+      return result(db.rpc('hub_read_reminder', { p_task: id }));
     case 'task-create':
       return result(db.from('hub_case_tasks').insert({ case_id: data.get('case'), title: data.get('title').trim(), due_on: data.get('due') }));
     case 'task-complete':
@@ -391,4 +394,4 @@ async function submit(db, task, data) {
   }
 }
 
-export const handleWorkspace = { load, submit };
+export const handleWorkspace = { load, submit, reminders };

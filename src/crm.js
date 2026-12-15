@@ -112,6 +112,22 @@ function caseChecklistPanel(data, caseId) {
     '</select></label>', 'Attach this version');
 }
 
+export async function reminders(db) {
+  try {
+    const inbox = await result(db.rpc('hub_followup_inbox'));
+    if (!Array.isArray(inbox?.items)) throw new Error('Reminder data unavailable');
+    if (!inbox.total) return '<p>No unread reminders due today or earlier.</p>';
+    return '<p><strong>' + e(inbox.total) + ' unread</strong> · India time. Marking a reminder read leaves the task open. Unfinished tasks return tomorrow.</p>' +
+      (inbox.total > inbox.items.length ? '<p>Showing the earliest 20. Mark reminders read to see the next ones.</p>' : '') +
+      '<ul class="crm-list">' + inbox.items.map(t => '<li><strong>' + (t.overdue ? 'Overdue' : 'Due today') +
+        '</strong> · ' + e(calendarDay(t.due_on)) + ' · <a href="' + workspaceLink({case:t.case_id}) + '#case-workspace">' +
+        e(t.title) + '</a>' + caseForm('reminder-read', t.case_id,
+          '<input type="hidden" name="id" value="' + e(t.id) + '">','Mark read for today') + '</li>').join('') + '</ul>';
+  } catch {
+    return '<p role="alert">Reminders unavailable. Use the open follow-ups list.</p>';
+  }
+}
+
 export async function loadCrm(db, filters, cases, viewer, owner) {
   let selected = null;
   if (filters.caseId) {
@@ -128,6 +144,7 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
     return { caseLeads, viewer, selected, pendingMigration: true };
   }
   if (response.error) throw new Error(response.error.message);
+  const inbox = reminders(db);
   const queues = await result(db.from('hub_case_tasks').select('id,case_id,title,due_on')
     .is('completed_at', null).order('due_on').order('id').limit(20));
   const interval = range(filters);
@@ -136,7 +153,7 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
       .order('completed_at', { nullsFirst: true }).order('due_on').order('id').limit(30)),
     result(db.from('hub_case_notes').select('id,body,created_by,created_at').eq('case_id', selected.id)
       .order('created_at', { ascending: false }).order('id').limit(30)),
-    result(db.from('hub_case_activity').select('id,action,from_stage,to_stage,actor_id,created_at').eq('case_id', selected.id)
+    result(db.from('hub_case_activity').select('id,action,from_stage,to_stage,actor_id,previous_staff,next_staff,created_at').eq('case_id', selected.id)
       .order('created_at', { ascending: false }).order('id').limit(30)),
   ]) : Promise.resolve([[], [], []]);
   const overview = owner && interval ? loadOverview(db, interval) : null;
@@ -159,7 +176,7 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
     await Promise.all([details, reports, applicationQuery, checklistQuery, applicant, uploads, schedule, billing, workflow, overview, serviceChecklist]);
   if (checklist?.error && !missingSchema.has(checklist.error.code)) throw new Error(checklist.error.message);
   if (application?.error && !missingSchema.has(application.error.code)) throw new Error(application.error.message);
-  return { caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, serviceChecklist: serviceChecklistData, applicant: linkedApplicant, files, schedule: caseSchedule, billing: caseBilling, workflow: caseWorkflowData, ownerReport, openTasks: response.count };
+  return { inbox: await inbox, caseLeads, viewer, selected, queues, interval, tasks, notes, history, metrics, application, checklist, serviceChecklist: serviceChecklistData, applicant: linkedApplicant, files, schedule: caseSchedule, billing: caseBilling, workflow: caseWorkflowData, ownerReport, openTasks: response.count };
 }
 
 async function loadOverview(db, interval) {
@@ -209,7 +226,8 @@ export function dashboard(data, filters) {
   const { queues, metrics, openTasks } = data;
   const today = indiaDate(new Date());
   const labels = ['Enquiries received', 'Cases opened', 'Case stage changes', 'Tasks completed'];
-  return '<section class="panel"><h2>CRM reports</h2><form class="row" method="get" action="/workspace/" data-workspace-filter>' +
+  return '<section class="panel"><h2>Follow-up reminders</h2><div id="followup-inbox" aria-live="polite">' +
+    data.inbox + '</div></section><section class="panel"><h2>CRM reports</h2><form class="row" method="get" action="/workspace/" data-workspace-filter>' +
     '<label class="field">Report period<select name="period">' + Object.entries(periods).map(([key, label]) =>
       '<option value="' + key + '"' + (key === filters.period ? ' selected' : '') + '>' + label + '</option>').join('') +
     '</select></label><label class="field">Custom start<input type="date" name="from" value="' +
@@ -227,6 +245,14 @@ export function dashboard(data, filters) {
 export const caseForm = (task, caseId, fields, button) => '<form class="stack" data-task-form="' + task +
   '"><input type="hidden" name="case" value="' + e(caseId) + '">' + fields + '<div><button class="primary" type="submit">' +
   button + '</button></div><p class="status" role="status"></p></form>';
+
+function assignmentLabel(event,data) {
+  const member = id => !id ? 'Unassigned' : data.team?.find(m=>m.user_id===id)?.display_name ||
+    (data.owner ? 'Staff ' + id.slice(0,8) : actor(id,data));
+  if (event.action === 'opened') return 'Case opened' + (event.next_staff ? ' · ' + member(event.next_staff) : '');
+  return event.previous_staff || event.next_staff ?
+    'Assignment · ' + member(event.previous_staff) + ' → ' + member(event.next_staff) : 'Assignment updated';
+}
 
 export function caseWorkspace(data, filters, stages, destination) {
   if (!filters.caseId) return '';
@@ -265,7 +291,7 @@ export function caseWorkspace(data, filters, stages, destination) {
         '<p>No internal notes recorded.</p>') +
       '<h3>Case activity</h3>' +
       (data.history.length ? '<ul class="crm-list">' + data.history.map(event => '<li>' +
-        e(event.action === 'opened' ? 'Case opened' : event.action === 'assignment' ? 'Assignment updated' :
+        e(['opened','assignment'].includes(event.action) ? assignmentLabel(event,data) :
           event.action === 'application' ? 'Application details updated' :
           event.action === 'checklist' ? 'Document checklist updated' :
           event.action === 'applicant' ? 'Applicant link updated' :

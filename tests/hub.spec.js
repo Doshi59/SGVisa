@@ -52,7 +52,7 @@ async function mockProject(page, role, extra) {
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
     if (path.endsWith('/rpc/hub_account_access')) return reply([{account_email:'returning@example.test',account_role:'visitor',last_login:'2026-12-14T07:00:00Z'}]);
-    if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_client_tracking', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
+    if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_followup_inbox', 'hub_read_reminder', 'hub_client_cases', 'hub_client_tracking', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/token') return reply(sessionResponse);
@@ -737,7 +737,7 @@ test('client case tracker stays on the verified visitor account', async ({page})
       case_id:visitorId, checklist:{version:2,items:['Test document'],source_url:'https://example.test'},
       appointments:[{kind:'consultation',starts_at:'2027-01-02T10:00:00Z',ends_at:'2027-01-02T11:00:00Z'}]
     }]});
-    const own = url.pathname.endsWith('/visa_cases') && url.searchParams.get('client_id') === 'eq.' + visitorId;
+    const own = url.pathname.endsWith('/rpc/hub_client_cases');
     return route.fulfill({json:own ? [{id:visitorId,stage:'documents',created_at:'2026-12-03'}] : []});
   });
   await signIn(page,email);
@@ -935,4 +935,31 @@ test('review fixes retain checklist ticks and both sources in the print view', a
   for (const expected of ['mandatory video interview','[x]',source,'https://example.test/checklist'])
     expect(paper).toContain(expected);
   await expect(page.locator('body>.sg-paper')).toHaveCount(0);
+});
+
+test('staff reminder acknowledgement leaves the assigned follow-up open', async ({page})=>{
+  let seen=false;
+  const task={id:visitorId,case_id:ownerId,title:'Confirm appointment',due_on:'2026-01-01',overdue:true};
+  const email=await mockProject(page,'staff',(route,path,method)=>{
+    const reply=json=>route.fulfill({json});
+    if(method==='HEAD')return route.fulfill({status:200,headers:{'Content-Range':'*/1'}});
+    if(path.endsWith('/hub_followup_inbox'))return reply({total:seen?0:1,items:seen?[]:[task]});
+    if(path.endsWith('/hub_read_reminder')){
+      expect(route.request().postDataJSON()).toEqual({p_task:visitorId});
+      seen=true;
+      return route.fulfill({status:204});
+    }
+    if(path.endsWith('/hub_case_tasks'))return reply([task]);
+    return reply([]);
+  });
+  await signIn(page,email);
+  await page.goto('/workspace/');
+  const inbox=page.locator('#followup-inbox');
+  await expect(inbox).toContainText('Overdue');
+  await expect(inbox.getByRole('link')).toHaveAttribute('href',new RegExp(ownerId));
+  await inbox.getByRole('button',{name:'Mark read for today'}).click();
+  await expect(inbox).toContainText('No unread reminders');
+  await expect(page.getByRole('link',{name:task.title})).toBeVisible();
+  await expect(page.getByText('Owner operations',{exact:true})).toHaveCount(0);
+  await expect(page.locator('[name="assignee"],[name="queue_kind"]')).toHaveCount(0);
 });

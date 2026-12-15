@@ -38,6 +38,9 @@ try {
   await run("approved_catalogue_fields");
   await run("visa_review_controls");
   await run("test_visa_review_controls");
+  await run("crm_handover_preflight");
+  await run("crm_handover");
+  await run("test_crm_handover");
 } catch (error) {
   console.error(step, error.message, error.detail, error.where, error.position);
   process.exitCode = 1;
