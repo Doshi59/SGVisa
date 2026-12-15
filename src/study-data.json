@@ -84,7 +84,7 @@
     "timing": "Use Migri’s estimate for first study permits. Allow separate time for identity verification and delivery of the permit card.",
     "steps": [
       "Accept your place and confirm the tuition payment or scholarship.",
-      "Collect your passport, photograph, admission evidence, financial records and insurance certificate.",
+      "Collect your passport, photograph, admission evidence and insurance certificate valid on arrival. Show funds for any unpaid tuition in addition to living expenses.",
       "Submit through Enter Finland or follow the paper procedure. Pay the relevant charge and book an identity appointment at the designated mission or centre.",
       "Track the application, answer requests and check the residence permit card before departure."
     ],
@@ -133,7 +133,7 @@
     "steps": [
       "Check APS requirements for your Indian qualifications. Obtain your admission letter and evidence of the teaching language.",
       "Prepare your academic records, funding evidence, passport and insurance. Check the mission’s study checklist for your course type.",
-      "Follow the German mission’s national visa process in your consular district. Complete the application and attend the required appointment.",
+      "Use the Consular Services Portal questionnaire to select the study category. Upload the required APS certificate or applicable exemption and qualification evidence. Attend the required appointment.",
       "After arrival, check local registration and residence permit deadlines and complete university enrolment."
     ],
     "sources": [
@@ -179,7 +179,7 @@
     "timing": "Check the Home Affairs processing guide by education sector before fixing your start date.",
     "steps": [
       "Accept an eligible course and obtain a Confirmation of Enrolment (CoE).",
-      "Use the document checklist and apply in ImmiAccount with your CoE and evidence.",
+      "Use the individual checklist. Prepare evidence for each Genuine Student answer, limited to 150 words per response. Include the required enrolment confirmations and Overseas Student Health Cover details for covered applicants in ImmiAccount.",
       "Complete requested identity and health checks. Check work and travel conditions in the grant."
     ],
     "sources": [
@@ -192,7 +192,7 @@
     "name": "New Zealand",
     "route": "Fee Paying Student Visa",
     "tuition": "Waikato estimates NZD 34,020–44,342 for a year of Bachelor of Arts study in 2027.",
-    "funds": "Allow NZD 20,000 for one year of tertiary living costs, plus tuition and funds for departure. Document loan disbursement or sponsor income.",
+    "funds": "Allow NZD 20,000 for one year of tertiary living costs, plus tuition and funds for departure. Document loan disbursement or sponsor income. For tertiary study shorter than a year, budget NZD 1,667 per month for living expenses.",
     "tests": "Check provider English thresholds. Include evidence supporting your ability to complete the course and explain gaps in study.",
     "health": "Arrange compliant travel and medical insurance. Check the instructions for chest X-rays and medical certificates.",
     "work": "Permit conditions may allow up to 25 hours a week and full-time work in eligible holidays.",
@@ -217,7 +217,7 @@
     "work": "Eligible students can live in the UAE during their programme. Obtain separate confirmation of work authorisation for an internship.",
     "timing": "Ask the sponsor for separate entry and residence timelines before buying tickets.",
     "steps": [
-      "Secure admission at an accredited institution and agree who will sponsor residence.",
+      "Secure admission and confirm sponsorship through a UAE-resident parent or the accredited institution where you will study.",
       "Send the sponsor your passport, photograph and study certificate showing course length.",
       "Follow entry or status-change instructions and complete local identity and medical formalities. Track renewal dates."
     ],
@@ -258,7 +258,7 @@
     "timing": "ICA generally processes new cases needing a visa within two weeks. Some take longer. Apply two to three months before study.",
     "steps": [
       "Accept a full-time place and obtain registration details from the institution.",
-      "Apply through ICA with passport data, photo, address and support details.",
+      "For institutes of higher learning, apply through ICA two to three months before classes. Provide passport data, a colour photo taken within three months, address and support details.",
       "Read the in-principle approval for entry conditions and complete issuance formalities in Singapore."
     ],
     "sources": [
@@ -278,10 +278,12 @@
     "timing": "The canton must decide before the mission can issue a visa. Ask for the current timeline and tariff when booking.",
     "steps": [
       "Obtain enrolment evidence and use the current India student D checklist.",
-      "Submit the signed forms, passport, photographs, academic and funding file at the designated appointment.",
+      "For study exceeding 90 days, take the signed forms, passport, four photographs, CV and copies required by the Swiss mission in India. Include a signed study motivation letter covering career plans and departure after study.",
+      "Document admission and fee payment where applicable. For sponsorship, show relationship, origin of funds, the sponsor’s tax acknowledgements for two assessment years and three months of bank statements signed and stamped by the bank.",
       "Await cantonal clearance and complete local registration on arrival."
     ],
     "sources": [
+      "https://www.schweiz-indien.eda.admin.ch/dam/en/eda-cms/Va9LJQCTTB2K/D-Checklist_Student_more_than_90days_fee_90.00-En.pdf#page=1",
       "https://www.schweiz-indien.eda.admin.ch/en/documents-national-visa",
       "https://ethz.ch/students/en/studies/financial/tuition-fees.html"
     ]
@@ -297,7 +299,8 @@
     "timing": "Allow for university validation and separate consular processing. Follow the current intake deadline for your jurisdiction.",
     "steps": [
       "Secure admission and complete Universitaly pre-enrolment.",
-      "After validation, file the long-stay application with the responsible Italian mission or its designated centre.",
+      "Check your consular district, course length and whether your institution requires a Declaration of Value. For study exceeding 90 days, arrange a national D visa appointment after pre-enrolment validation.",
+      "If filing under the Mumbai consulate, attend the mandatory video interview upon submission. Allow up to 90 days for long-stay visa processing.",
       "Follow the residence permit instructions immediately upon arrival and finish university enrolment."
     ],
     "sources": [
@@ -317,10 +320,11 @@
     "timing": "Plan submission at least two months before the course and check the responsible mission’s appointment rules.",
     "steps": [
       "Obtain admission and proof of enrolment payment.",
-      "File with the mission covering your residence, including funding, insurance and required certificates.",
+      "For Mumbai, plan to apply at least two months before classes. Check legalisation or apostille requirements and official Spanish translations. Include funding, insurance and required certificates for your duration.",
       "Check visa dates and arrange the foreigner identity card if required after arrival."
     ],
     "sources": [
+      "https://www.exteriores.gob.es/Consulados/mumbai/en/ServiciosConsulares/Paginas/Consular/Visado-de-estudios.aspx",
       "https://exteriores.gob.es/Embajadas/nuevadelhi/en/ServiciosConsulares/Paginas/Consular/Visado-de-estudios.aspx",
       "https://education.ec.europa.eu/eu/study-in-europe/country-profiles/spain"
     ]

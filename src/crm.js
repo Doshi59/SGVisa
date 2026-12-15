@@ -24,7 +24,7 @@ const dateLabel = value => time.format(new Date(value));
 const calendarDay = value => day.format(new Date(value + 'T00:00:00+05:30'));
 const periods = {
   daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
-  quarterly: 'Quarterly', annual: 'Annual', custom: 'Custom dates'
+  quarterly: 'Quarterly', halfyear: 'Half-yearly', annual: 'Annual', custom: 'Custom dates'
 };
 const validDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') &&
   !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -37,7 +37,8 @@ export function crmFilters() {
   const status = params.get('status') || '';
   const caseId = params.get('case') || '';
   const period = Object.hasOwn(periods, params.get('period')) ? params.get('period') : 'monthly';
-  return { search, customers, status, caseId: uuidPattern.test(caseId) ? caseId : '', period,
+  const bin = ['test','fake'].includes(params.get('bin')) ? params.get('bin') : 'active';
+  return { search, customers, status, bin, caseId: uuidPattern.test(caseId) ? caseId : '', period,
     from: params.get('from') || '', to: params.get('to') || '' };
 }
 
@@ -67,8 +68,9 @@ function range(filters) {
     }
     case 'monthly':
     case 'quarterly':
+    case 'halfyear':
     case 'annual': {
-      const span = { monthly: 1, quarterly: 3, annual: 12 }[filters.period];
+      const span = { monthly: 1, quarterly: 3, halfyear: 6, annual: 12 }[filters.period];
       const firstMonth = Math.floor(start.getUTCMonth() / span) * span;
       start.setUTCMonth(firstMonth, 1);
       end.setUTCMonth(firstMonth + span, 1);
@@ -105,7 +107,7 @@ function caseChecklistPanel(data, caseId) {
   if (data?.current) return '<h3>Case checklist · Version ' + data.current.version + '</h3>' + checklistDetails(data.current, true);
   if (!data?.versions?.length) return '';
   return '<h3>Attach a reviewed document checklist</h3>' + caseForm('case-checklist-pin', caseId,
-    '<label class="field">Published checklist<select name="version" required>' + data.versions.map(version =>
+    '<label class="field">Published checklist<select name="version" required><option value="">Choose the service and version</option>' + data.versions.map(version =>
       '<option value="' + e(version.id) + '">' + e(version.title) + ' · Version ' + version.version + '</option>').join('') +
     '</select></label>', 'Attach this version');
 }
@@ -139,7 +141,7 @@ export async function loadCrm(db, filters, cases, viewer, owner) {
   ]) : Promise.resolve([[], [], []]);
   const overview = owner && interval ? loadOverview(db, interval) : null;
   const reports = interval ? Promise.all([
-    count(db, 'enquiries', 'created_at', interval, owner ? null : viewer),
+    count(db, 'enquiries', 'created_at', interval, owner ? null : viewer, query => query.eq('queue_kind', 'active')),
     count(db, 'visa_cases', 'created_at', interval, owner ? null : viewer),
     count(db, 'hub_case_activity', 'created_at', interval, null, query => query.eq('action', 'stage')),
     count(db, 'hub_case_tasks', 'completed_at', interval),
@@ -190,14 +192,16 @@ async function count(db, table, column, interval, assignee, refine = query => qu
   return total ?? 0;
 }
 
-export function enquirySearch(filters, statuses) {
+export function enquirySearch(filters, statuses, owner) {
   return '<form method="get" action="/workspace/" class="row" data-workspace-filter>' +
-    '<label class="field">Search enquiries<input name="search" type="search" maxlength="120" value="' + e(filters.search) + '"></label>' +
+    '<label class="field">Search enquiries<input name="search" type="search" placeholder="Name, email, phone, purpose or reference" maxlength="120" value="' + e(filters.search) + '"></label>' +
+    (owner ? '<label class="field">Queue<select name="bin">' + Object.entries({active:'Active enquiries',test:'Test enquiries',fake:'Fake enquiries'}).map(([value,label])=>
+      '<option value="' + value + '"' + (filters.bin === value ? ' selected' : '') + '>' + label + '</option>').join('') + '</select></label>' : '') +
     '<label class="field">Enquiry filter<select name="status"><option value="">All statuses</option>' +
     Object.entries(statuses).map(([value, label]) => '<option value="' + value + '"' +
       (filters.status === value ? ' selected' : '') + '>' + e(label) + '</option>').join('') +
     '</select></label><button type="submit">Filter enquiries</button>' +
-    '<a href="' + workspaceLink({ search: '', status: '', page: '' }) + '">Clear filters</a></form>';
+    '<a href="' + workspaceLink({ search: '', bin: '', status: '', page: '' }) + '">Clear filters</a></form>';
 }
 
 export function dashboard(data, filters) {
@@ -216,7 +220,7 @@ export function dashboard(data, filters) {
     ownerOverview(data.ownerReport) + '</section><section class="panel"><h2>Open follow-ups</h2><p>' + (openTasks ?? 0) + ' open' +
     (queues.length < openTasks ? ' · Showing the next ' + queues.length + ' by due date' : '') + '</p>' +
     (queues.length ? '<ul>' + queues.map(task => '<li><a href="' + workspaceLink({ case: task.case_id }) + '#case-workspace">' +
-      e(task.title) + '</a> · ' + e(calendarDay(task.due_on)) + (task.due_on < today ? ' · Overdue' : '') + '</li>').join('') + '</ul>' :
+      e(task.title) + '</a> · ' + e(calendarDay(task.due_on)) + (task.due_on < today ? ' · Overdue' : task.due_on === today ? ' · Due today' : '') + '</li>').join('') + '</ul>' :
       '<p>No open follow-ups.</p>') + '</section>';
 }
 

@@ -25,6 +25,10 @@ export async function mountCountryServices(panel, catalogue) {
     return;
   }
   const offers = rows.filter(row => row.country_code === code);
+  if (code === 'AU' && !offers.length && document.getElementById('au-information')) {
+    panel.hidden = true;
+    return;
+  }
   if (!offers.length) {
     outlet.insertAdjacentHTML('afterbegin', '<p>See the destination guidance and travel checklist, or <a href="/contact.html">ask us about your trip</a>.</p>');
     return;
@@ -44,6 +48,11 @@ export async function mountCountryServices(panel, catalogue) {
     outlet.querySelectorAll('[data-country-purpose]').forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.countryPurpose === current)));
     const matched = offers.filter(offer => !current || offer.purpose === current);
+    if (code === 'AU' && current === 'Tourist / Visitor') {
+      status.textContent = 'Visitor information only. Use the Australia visitor documents below to prepare for your trip.';
+      cards.replaceChildren();
+      return;
+    }
     status.textContent = matched.length ? '' : 'No matching services.';
     cards.innerHTML = serviceCards(matched, versions, true);
   }

@@ -855,3 +855,84 @@ test('founder portraits render and staff shortcuts stay off country guides', asy
     await expect(img).toHaveJSProperty('naturalWidth',1024);
   }
 });
+
+test('review fixes keep Australian visitor information separate from study sales', async ({ page }) => {
+  await page.route('https://jvbjfodfqtyubnuocbsd.supabase.co/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    const json = path.endsWith('/hub_services') ? [
+      { id: ownerId, title:'Student visa', country_code:'AU', purpose:'Student' },
+      { id: visitorId, title:'Visitor visa', country_code:'AU', purpose:'Tourist / Visitor' }
+    ] : path.endsWith('/hub_country_visibility') ? [{ country_code:'AU', visible:true }] : [];
+    return route.fulfill({ json });
+  });
+  await page.goto('/visa-guide/au/?purpose=Tourist%20%2F%20Visitor');
+  await expect(page.locator('.sx-status')).toContainText('Visitor information only');
+  await expect(page.locator('#au-information')).toContainText('Australia visitor documents');
+  await expect(page.locator('.sx-offers article')).toHaveCount(0);
+  await page.locator('#purpose').selectOption('Student');
+  await expect(page.locator('.sx-offers article')).toHaveCount(1);
+  await expect(page.locator('#study-process')).toContainText('Genuine Student');
+  await expect(page.locator('#au-information')).toBeEmpty();
+  await expect(page.locator('a[href="/workspace/"]')).toHaveCount(0);
+});
+
+test('review fixes display the portraits at phone width on both About routes and Home', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  for (const [path, selector] of [['/','.founder-home .founder-photo img'], ['/about.html','.sg-company img'], ['/about/','.sg-company img']]) {
+    await page.goto(path);
+    const photo = page.locator(selector).first();
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toHaveJSProperty('naturalWidth',1024);
+    await expect(photo).toHaveCSS('width','88px');
+    await expect(photo).toHaveCSS('height','112px');
+  }
+});
+
+test('review fixes isolate test enquiries and support reference, phone and half-year filters', async ({page}) => {
+  let search, period;
+  const email = await mockProject(page,'super_admin',(route,path,method)=>{
+    const params = new URL(route.request().url()).searchParams;
+    if (method === 'HEAD') {
+      if(path.endsWith('/enquiries')) period = params;
+      return route.fulfill({status:200, headers:{'Content-Range':'*/0'}});
+    }
+    if (path.endsWith('/enquiries')) search = params;
+    return route.fulfill({json:[]});
+  });
+  await signIn(page,email);
+  await page.goto('/workspace/?bin=test&search=%2B91+12345-67890&period=halfyear');
+  await expect(page.getByRole('combobox',{name:'Queue',exact:true})).toHaveValue('test');
+  await expect(page.getByLabel('Report period')).toHaveValue('halfyear');
+  expect(search.get('queue_kind')).toBe('eq.test');
+  expect(search.get('or')).toContain('phone_digits.like.*911234567890*');
+  expect(search.get('or')).toContain('enquiry_ref.ilike.');
+  expect(period.get('queue_kind')).toBe('eq.active');
+  const [start,end]=period.getAll('created_at').map(x=>x.split('.')[1]);
+  expect([start.slice(5,10),end.slice(5,10)].sort()).toEqual(['01-01','07-01']);
+  expect(start).toContain('T00:00:00+05:30');
+});
+
+test('review fixes retain checklist ticks and both sources in the print view', async ({page})=>{
+  await page.route('https://jvbjfodfqtyubnuocbsd.supabase.co/**',route=>{
+    const path = new URL(route.request().url()).pathname;
+    const json = path.endsWith('/hub_services') ? [
+      {id:ownerId,title:'Student visa',country_code:'IT',purpose:'Student'}
+    ] : path.endsWith('/hub_country_visibility') ? [{country_code:'IT',visible:true}] :
+      path.endsWith('/hub_service_checklist_versions') ? [{
+        service_id:ownerId,items:['Example document'],source_url:'https://example.test/checklist'
+      }] : [];
+    return route.fulfill({json});
+  });
+  await page.goto('/visa-guide/it/?purpose=Student');
+  await page.locator('.sx-offers .sg-document-panel summary').click();
+  const checklist=page.locator('.sx-offers .sg-documents');
+  await checklist.getByRole('checkbox').check();
+  await expect(checklist.getByRole('status')).toHaveText('1 of 1 reviewed');
+  const source=await checklist.locator('.route-notes a').getAttribute('href');
+  await page.evaluate(()=>{window.print=()=>{window.testPaper=document.querySelector('body>.sg-paper').textContent}});
+  await checklist.locator('button[data-print-list]').click();
+  const paper=await page.evaluate(()=>window.testPaper);
+  for (const expected of ['mandatory video interview','[x]',source,'https://example.test/checklist'])
+    expect(paper).toContain(expected);
+  await expect(page.locator('body>.sg-paper')).toHaveCount(0);
+});

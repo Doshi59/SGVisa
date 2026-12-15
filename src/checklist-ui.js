@@ -1,9 +1,13 @@
 import {escape as e,safeSource} from './shared.js';
 
-export function interactiveChecklist(version,heading) {
+export function interactiveChecklist(version,heading,notes) {
+  const extra = safeSource(notes?.source);
+  const guidance = extra ? '<section class="route-notes"><h3>Before you file</h3><ol>' +
+    notes.items.map(line=>'<li>'+e(line)+'</li>').join('') +
+    '</ol><a href="'+e(extra)+'" target="_blank" rel="noopener noreferrer">Filing guidance ↗</a></section>' : '';
   const source=safeSource(version.source_url);
   return '<div class="sg-documents"><p><strong>'+e(heading)+'</strong></p>'+
-    '<small>Use the items that apply to your trip. Ticks last while this list stays open on the page.</small>'+
+    guidance + '<small>Use the items that apply to your trip. Ticks last while this list stays open on the page.</small>'+
     '<p role="status">0 of '+version.items.length+' reviewed</p>'+
     '<progress value="0" max="'+version.items.length+'" aria-label="Checklist items reviewed"></progress>'+
     version.items.map(item=>'<label><input type="checkbox"><span>'+e(item)+'</span></label>').join('')+
@@ -26,8 +30,7 @@ if(typeof document!=='undefined'){
     copy.classList.add('sg-paper');
     copy.querySelectorAll('button,small,progress').forEach(x=>x.remove());
     copy.querySelectorAll('input').forEach(x=>x.replaceWith(x.checked?'[x] ':'[  ] '));
-    const link=copy.querySelector('a');
-    if(link)link.textContent=link.href;
+    copy.querySelectorAll('a').forEach(link=>{link.textContent=link.href});
     copy.prepend('Shiksha Guide · Indian passport holders');
     document.body.append(copy);
     try {window.print()} finally {copy.remove()}

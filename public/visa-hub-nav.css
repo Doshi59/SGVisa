@@ -189,3 +189,7 @@ body .sg-company figure{padding:12px;gap:12px;font-size:14px}
 body .sg-company img,body .founder-home .founder-photo img{width:88px;height:112px}
 body .founder-home .founder-photo{justify-self:start}
 }
+.sg-documents .route-notes{border-left:3px solid #22726c;padding:4px 14px;margin:12px 0;background:#f3f8f7;color:#172644}
+.sg-documents .route-notes ol{padding-left:1.3em}
+.sg-documents .route-notes li{margin-block:6px}
+.sg-paper a{overflow-wrap:anywhere}

@@ -1,0 +1,138 @@
+{
+  "DZ": {
+    "source_url": "https://www.mfa.gov.dz/services-for-foreigners/entry-visa-to-algeria",
+    "items": [
+      "Obtain the local consulate’s application form and complete two copies.",
+      "Prepare a passport with at least six months left, a photocopy and two recent matching photos.",
+      "Arrange travel insurance with repatriation cover and the appropriate accommodation, hotel or agency evidence."
+    ]
+  },
+  "BD": {
+    "source_url": "https://bdhcdelhi.org/faqs.php",
+    "items": [
+      "Confirm whether an exemption applies before using the ordinary tourist process.",
+      "Complete the online application and print it.",
+      "Prepare passport, photograph and evidence of purpose. Check the mission’s filing instructions before attending."
+    ]
+  },
+  "BW": {
+    "source_url": "https://www.gov.bw/visa-applications/visa-application-tourism-visa?page=0",
+    "items": [
+      "Select tourism separately from visiting family. Check whether you need advance permission.",
+      "Prepare a certified copy of the first two passport pages with at least six months of validity and two recent colour photos.",
+      "Include a letter explaining your visit and flight itinerary. Check the portal’s single PDF requirements."
+    ]
+  },
+  "BF": {
+    "source_url": "https://www.visaburkina.bf/en/entry-visas-to-burkina-faso-the-short-term-visa/",
+    "items": [
+      "Verify that the short-stay tourist product covers your activities and dates.",
+      "Collect a valid passport, completed application, recent colour photos on white and proof of the visit purpose.",
+      "Prepare health insurance for the whole stay, accommodation evidence and the required payment receipt."
+    ]
+  },
+  "CI": {
+    "source_url": "https://inde.diplomatie.gouv.ci/visa.php?lang=&num=1",
+    "items": [
+      "Use the India mission’s form and confirm the tourist submission route.",
+      "Check the photo specification and the international yellow fever certificate requirement against current mission guidance.",
+      "For a minor check legalised parental consent and additional evidence before filing."
+    ]
+  },
+  "ET": {
+    "source_url": "https://www.evisa.gov.et/information/tourist",
+    "items": [
+      "Verify that the single-entry tourist eVisa covers the intended leisure trip and arrival point.",
+      "Provide a passport with at least six months remaining from expected entry and a recent passport-size photograph.",
+      "Recheck processing and entry conditions before committing to travel."
+    ]
+  },
+  "IL": {
+    "source_url": "https://embassies.gov.il/india/en/services/foreign-citizens/entry-visa-visiting-or-touring-israel-0",
+    "items": [
+      "Use the India mission’s visitor instructions. Check the current appointment and in-person requirements.",
+      "Prepare a signed application, two recent 5 × 5 cm photos on white and a travel document valid at least three months beyond the visa period.",
+      "Prepare at least three months of bank statements and applicable employment evidence. Confirm when travel evidence is needed."
+    ]
+  },
+  "MW": {
+    "source_url": "https://www.immigration.gov.mw/visa/visa-application-process/",
+    "items": [
+      "Create a portal account if needed. Confirm eligibility and select the relevant eVisa category.",
+      "Match the form to the passport data page. Provide itinerary, photo and category-specific attachments.",
+      "Follow official payment instructions, track the decision and print the approved eVisa for entry before travelling."
+    ]
+  },
+  "MD": {
+    "source_url": "https://www.evisa.gov.md/Info/VisaApplicationGuide?c=en-US",
+    "items": [
+      "Use the official questionnaire to check eVisa eligibility and invitation requirements.",
+      "Retain the reference number and note the completion deadline.",
+      "Return to the portal to finish the application and supply the requested passport copy and any other required uploads."
+    ]
+  },
+  "MZ": {
+    "source_url": "https://evisa.gov.mz/tourist-visa.html",
+    "items": [
+      "Check the tourist eVisa route for your nationality and entry point.",
+      "Prepare a recent front-facing photograph and check file formats for the required uploads.",
+      "Include evidence of funds, hotel or other accommodation and confirmed return travel."
+    ]
+  },
+  "NG": {
+    "source_url": "https://immigration.gov.ng/info-center/tourism-visa-f5a/",
+    "items": [
+      "Confirm that the F5A single-entry tourism route applies.",
+      "Prepare a passport valid for at least six months, photo, return ticket and hotel evidence or host address.",
+      "Document available funds with 180 days of bank statements. Check birth and consent evidence for minors separately."
+    ]
+  },
+  "PG": {
+    "source_url": "https://icsa.gov.pg/travel/entry-requirements",
+    "items": [
+      "Check the exact visa category and whether you qualify for the electronic filing channel.",
+      "Confirm the six-month passport requirement and obtain the applicable visa.",
+      "Complete the Digital Arrival Card separately and keep the confirmation for entry."
+    ]
+  },
+  "SB": {
+    "source_url": "https://immigration.gov.sb/visitor-visa-tourist/",
+    "items": [
+      "Check the visitor tourism category and passport validity of at least six months.",
+      "Include a purpose letter, return or onward itinerary and hotel confirmation if staying at a hotel.",
+      "Provide evidence of available funds. Check the final attachments and timing before submitting."
+    ]
+  },
+  "TG": {
+    "source_url": "https://service-public.gouv.tg/service/62197bd433c0179346497bc5/papiers-citoyennete/demande-dun-visa",
+    "items": [
+      "Check that the listed visa procedure applies to the intended entry point and ordinary Indian passport.",
+      "Prepare a valid passport and two identity photographs.",
+      "Verify current tourism-specific uploads, submission channel and approval timing before travel."
+    ]
+  },
+  "TC": {
+    "source_url": "https://passports.gov.tc/bordercontrol/services/visa",
+    "items": [
+      "Confirm whether your passport and existing visas require a visitor application.",
+      "Complete the visitor form and arrange two photographs with the specified Justice of the Peace certification.",
+      "Check current police record and translation requirements with the issuing office."
+    ]
+  },
+  "UG": {
+    "source_url": "https://immigration.go.ug/index.php/services/tourist-visa",
+    "items": [
+      "For single-entry tourism check the passport identity page has at least six months of validity.",
+      "Collect the tour plan, itinerary, recent photograph and hotel evidence.",
+      "Verify current health instructions and any separate requirements for visiting family before submission."
+    ]
+  },
+  "TM": {
+    "source_url": "https://india.tmembassy.gov.tm/consular-services/viza-application-of-turkmenistan",
+    "items": [
+      "Check the New Delhi mission’s current tourist invitation and application instructions.",
+      "Match the form details to the original documentation submitted to the State Migration Service.",
+      "Confirm the current form version, signature and in-person submission arrangements."
+    ]
+  }
+}

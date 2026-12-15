@@ -50,14 +50,17 @@ function crm(data, owner, controls) {
     '<div>' + action('Log enquiry') + '</div>' + subStatus() + '</form></details>' : '';
   const staffStatuses = { new: 'New', contacted: 'Contacted', closed: 'Closed' };
   const enquiries = empty('No matching enquiries.', data.enquiries, row => '<article class="panel"><h3>' + e(row.name) + '</h3>' +
+    '<p class="private-info">Reference ' + e(row.enquiry_ref || row.id) + (row.contact_phone ? ' · ' + e(row.contact_phone) : '') + '</p>' +
     '<p class="private-info">' + e(row.email) + ' · ' + e(destination(row.country_code)) + ' · ' + e(row.purpose) +
     '</p><p class="private-info">' + e(row.message) + '</p><p>' + e(enquiryStatuses[row.status]) + ' · ' + e(enquirySources[row.source] || 'Website') + ' · ' + date(row.created_at) + '</p>' +
     (owner || (!data.crm.pendingMigration && row.status !== 'converted') ? startForm('enquiry-update') + hidden('id', row.id) +
       (row.status === 'converted' ? hidden('status', 'converted') :
         field('Enquiry status', select('status', options(staffStatuses, row.status)))) +
+      (owner ? field('Contact phone', '<input type="tel" name="contact_phone" maxlength="40" value="' + e(row.contact_phone) + '">') +
+        (row.status === 'converted' ? '' : field('Enquiry queue', select('queue_kind', options({active:'Active', test:'Test', fake:'Fake'}, row.queue_kind || 'active')))) : '') +
       (owner ? field('Assigned staff member', select('assignee', memberOptions(data.team, row.assigned_to))) : '') +
       '<div>' + action('Save enquiry') + '</div>' + subStatus() + '</form>' : '') +
-    (owner && !['converted', 'closed'].includes(row.status) ? startForm('case-open') + hidden('id', row.id) +
+    (owner && (!row.queue_kind || row.queue_kind === 'active') && !['converted', 'closed'].includes(row.status) ? startForm('case-open') + hidden('id', row.id) +
       '<div>' + action('Open visa case') + '</div>' + subStatus() + '</form>' : '') + '</article>');
   const cases = empty('No visa cases yet.', data.cases, row => {
     const lead = data.crm.caseLeads.find(item => item.id === row.enquiry_id);
@@ -71,7 +74,7 @@ function crm(data, owner, controls) {
   });
   return caseWorkspace({ ...data.crm, team: data.team, customers: data.customers, owner }, data.filters, stages, destination) +
     dashboard(data.crm, data.filters) +
-    panel('CRM enquiries', manual + enquirySearch(data.filters, enquiryStatuses) + enquiries) + panel('Visa cases', cases);
+    panel('CRM enquiries', manual + enquirySearch(data.filters, enquiryStatuses, owner) + enquiries) + panel('Visa cases', cases);
 }
 
 function team(data) {
@@ -222,7 +225,7 @@ async function load(db, role, viewer) {
   const review = reviewFilters();
   const tail = (table, fields = '*', order = 'created_at') => db.from(table).select(fields).order(order, { ascending: false }).order('id').range(offset, offset + 25);
   if (role === 'super_admin' || role === 'staff') {
-    queries.enquiries = tail('enquiries');
+    queries.enquiries = tail('enquiries').eq('queue_kind', role === 'super_admin' ? filters.bin : 'active');
     queries.cases = tail('visa_cases');
     if (role === 'staff') {
       queries.enquiries.eq('assigned_to', viewer);
@@ -231,7 +234,10 @@ async function load(db, role, viewer) {
     if (Object.hasOwn(enquiryStatuses, filters.status)) queries.enquiries.eq('status', filters.status);
     if (filters.search) {
       const pattern = '"*' + filters.search + '*"';
-      queries.enquiries.or(['name', 'email', 'purpose'].map(column => column + '.ilike.' + pattern).join(','));
+      const terms = ['name', 'email', 'purpose', 'enquiry_ref'].map(column => column + '.ilike.' + pattern);
+      const digits = filters.search.replace(/\D/g, '');
+      if (digits.length >= 4 && /^[+0-9. -]+$/.test(filters.search)) terms.push('phone_digits.like.*' + digits + '*');
+      queries.enquiries.or(terms.join(','));
     }
   }
   if (role === 'super_admin' || role === 'researcher') {
@@ -284,6 +290,8 @@ async function submit(db, task, data) {
         p_source: data.get('source'), p_consent: data.has('consent') }));
     case 'enquiry-update': {
       const fields = { status: data.get('status') };
+      if (data.has('queue_kind')) fields.queue_kind = data.get('queue_kind');
+      if (data.has('contact_phone')) fields.contact_phone = data.get('contact_phone').trim() || null;
       if (data.has('assignee')) fields.assigned_to = data.get('assignee') || null;
       return updateRow(db, 'enquiries', fields, id);
     }

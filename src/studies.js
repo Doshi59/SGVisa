@@ -1,4 +1,4 @@
-import studies from './study-data.json';
+import studies from './study-data.json' with { type: 'json' };
 import { escape as e } from './shared.js';
 
 export const supportsStudy = code => Object.hasOwn(studies,code);

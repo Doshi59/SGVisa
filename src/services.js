@@ -1,3 +1,5 @@
+import reviewQuestions from './visitor-review-questions.json' with { type: 'json' };
+import { routeNotes } from './route-notes.js';
 import { visitorFeeGuide } from './visitor-fee-guide.js';
 import {interactiveChecklist} from './checklist-ui.js';
 import { supportsStudy } from './studies.js';
@@ -7,7 +9,7 @@ import { suggestedChecklist } from './checklist-drafts.js';
 import { suggestedAuthority } from './authority-links.js';
 import { directory, serviceDestination, escape as e, safeSource, pathFor } from './shared.js';
 
-const serviceFields = 'id,title,country_code,purpose,included,excluded,official_source_url,active,public_visible,hub_fee_lines(id,kind,amount,currency,conditions,source_url,checked_on,status,public_visible,version)';
+const serviceFields = 'id,title,country_code,purpose,included,excluded,allow_visitor_note,official_source_url,active,public_visible,hub_fee_lines(id,kind,amount,currency,conditions,source_url,checked_on,status,public_visible,version)';
 const noCatalogue = new Set(['42P01', 'PGRST205']);
 const input = (row, name, attrs) => '<input name="' + name + '" ' + attrs + ' value="' + e(row[name]) + '">';
 const area = (row, name, max, required = false) => '<textarea name="' + name + '" maxlength="' + max + '"' +
@@ -16,12 +18,15 @@ const label = (text, html) => '<label class="field">' + text + html + '</label>'
 const checked = (row, name, text) => '<label><input type="checkbox" name="' + name + '"' +
   (row[name] ? ' checked' : '') + '> ' + text + '</label>';
 
-export async function loadServices(db, forOwner = false, offset = 0, pageSize = 25, country = '') {
+export async function loadServices(db, forOwner = false, offset = 0, pageSize = 25, country = '', legacy = false) {
   if (!db) return null;
-  const query = db.from('hub_services').select(serviceFields).order('title').order('id');
+  const query = db.from('hub_services').select(legacy ? serviceFields.replace('allow_visitor_note,', '') : serviceFields).order('title').order('id');
   if (forOwner && country) query.eq('country_code', country);
   if (!forOwner) query.eq('active', true).eq('public_visible', true);
   const { data, error } = await query.range(offset, offset + pageSize);
+  // Older previews can still serve the catalogue. Never infer permission to show an editorial price.
+  if (!legacy && !forOwner && ['42703','PGRST204'].includes(error?.code) && error.message.includes('allow_visitor_note'))
+    return loadServices(db, false, offset, pageSize, country, true);
   if (error && noCatalogue.has(error.code)) return null;
   if (error) throw new Error(error.message);
   return data;
@@ -97,7 +102,10 @@ function documentContent(row, versions) {
   if (versions === false) return '<p role="status">Document checklists are temporarily unavailable. Reload to try again.</p>';
   const checklist = versions.find(version => version.service_id === row.id);
   const country = directory.find(item => item.code === row.country_code)?.name;
-  if (checklist) return interactiveChecklist(checklist, [country, row.title].filter(Boolean).join(' · '));
+  if (checklist) {
+    const notes = routeNotes(row);
+    return interactiveChecklist(checklist, [country, row.title].filter(Boolean).join(' · '), notes);
+  }
   const query = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
   const source = safeSource(row.official_source_url);
   return '<p>A reviewed document checklist is not available online for this service. ' +
@@ -154,6 +162,7 @@ function serviceForm(row, controls) {
     (!row.official_source_url && suggestedAuthority(row) ? '<p><a href="' + e(suggestedAuthority(row)) +
       '" target="_blank" rel="noreferrer">Open suggested authority</a> · Confirm the scope for this service before saving a source or checklist.</p>' : '') +
     label('Official visa information URL', input(row, 'official_source_url', 'type="url" maxlength="1000"')) +
+    (row.purpose === 'Tourist / Visitor' ? checked(row, 'allow_visitor_note', 'Allow the matching dated visitor fee note when no catalogue fees exist') : '') +
     checked(row, 'active', 'Service is active') + checked(row, 'public_visible', 'Show service on the public website') +
     '<div><button class="primary" type="submit">Save service</button></div><p class="status" role="status"></p></form>';
 }
@@ -170,14 +179,16 @@ function checklistEditor(row, version = {}) {
 function checklistVersions(row, versions) {
   const current = versions.find(v => v.state === 'published');
   const expired = current && Date.parse(current.updated_at) < Date.now() - 90 * 86400000;
+  const question = row.purpose === 'Tourist / Visitor' && row.title === 'Visitor visa' &&
+    Object.hasOwn(reviewQuestions, row.country_code) ? reviewQuestions[row.country_code] : '';
   const start = current ? { items: current.items, source_url: current.source_url } : suggestedChecklist(row);
   return '<p>' + (expired ? 'Review overdue. This version is hidden from new visitors.' :
     current ? 'Published checklist' : 'No published checklist') + ' · ' +
     versions.filter(v => v.state === 'draft').length + ' drafts</p>' +
     '<details><summary>Create checklist draft</summary><p>' +
     (current ? 'Copied from the published version. Recheck each item against the current source.' :
-      start ? 'Editorial suggestions from 13 December 2026. Check the route, applicant and current authority instructions before approval.' :
-      'Use the destination authority’s document list for this purpose. Entry summaries alone do not establish document requirements.') +
+      start ? 'Editorial suggestions only. Check Indian passport eligibility, local office, exceptions and every required document. Save a draft only after checking the route.' :
+      question ? e(question) : 'Use the destination authority’s document list for this purpose. Entry summaries alone do not establish document requirements.') +
     '</p>' + checklistEditor(row, start) + '</details>' +
     versions.map(version => '<details><summary>Checklist version ' + version.version + ' · ' + e(version.state) + '</summary>' +
       (version.state === 'draft' ? checklistEditor(row, version) : checklistDetails(version, true)) +
@@ -224,5 +235,5 @@ export function servicePayload(data) {
   if (visible && !values.country_code) throw new Error('Choose a destination before showing this service publicly.');
   if (visible && (!serviceDestination(values.country_code) || (values.country_code === 'AU' && values.purpose !== 'Student') || (values.purpose === 'Student' && !supportsStudy(values.country_code)))) throw new Error('This destination and service combination is unavailable.');
   if (visible && !active) throw new Error('Activate this service before showing it publicly.');
-  return { ...values, official_source_url: officialSource || null, active, public_visible: visible };
+  return { ...values, allow_visitor_note: values.purpose === 'Tourist / Visitor' && data.has('allow_visitor_note'), official_source_url: officialSource || null, active, public_visible: visible };
 }

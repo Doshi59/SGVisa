@@ -1,0 +1,73 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {visitorFeeGuide} from '../src/visitor-fee-guide.js';
+import fees from '../src/visitor-fee-guide.json' with {type:'json'};
+import studies from '../src/study-data.json' with {type:'json'};
+import drafts from '../src/visitor-drafts.json' with {type:'json'};
+import {suggestedChecklist} from '../src/checklist-drafts.js';
+import {routeNotes} from '../src/route-notes.js';
+import {serviceCards} from '../src/services.js';
+
+const visitor = code => ({
+  id:fees[code]?.service, title:fees[code]?.title || 'Visitor visa', country_code:code,
+  purpose:'Tourist / Visitor', active:true, public_visible:true, allow_visitor_note:true, hub_fee_lines:[]
+});
+const day = '2026-12-16';
+test('product and post determine the amount and expiry', () => {
+  const bh = visitorFeeGuide(visitor('BH'),day);
+  assert.match(bh,/BHD 44/);
+  assert.match(bh,/1875/);
+  assert.doesNotMatch(bh,/1871|BHD 9/);
+  const mx = visitorFeeGuide(visitor('MX'),day);
+  assert.match(mx,/New Delhi · INR 5,257/);
+  assert.match(mx,/Mumbai · INR 5,245/);
+  for(const code of ['MX','MY','CN']) assert.equal(visitorFeeGuide(visitor(code),'2027-01-01'),'');
+  assert.match(visitorFeeGuide(visitor('SA'),day),/package/);
+  assert.deepEqual(Object.keys(fees).filter(k=>!fees[k].charges.length).sort(),['BR','KR','MA','RU','SA','TR','ZA']);
+});
+test('a hidden, mismatched or occupied service cannot render an editorial fee', () => {
+  for(const change of [{id:'other'},{purpose:'Student'},{title:'Other'},{active:false},{public_visible:false},
+    {allow_visitor_note:false},{allow_visitor_note:undefined},{hub_fee_lines:null},{hub_fee_lines:[{status:'draft'}]}])
+    assert.equal(visitorFeeGuide({...visitor('MX'),...change},day),'');
+});
+test('study preparation applies to initial applications and never replaces the published record', () => {
+  for(const [country_code,study] of Object.entries(studies)){
+    const row={id:'s',country_code,purpose:'Student',title:country_code==='US'?'F-1 student visa':'Student visa'};
+    assert.deepEqual(routeNotes(row).items,study.steps);
+    assert.equal(routeNotes({...row,title:'Study permit extension'}),undefined);
+    assert.doesNotMatch(serviceCards([row],[]),/Before you file/);
+    const version = {service_id:'s',items:['Example'],source_url:'https://example.test'};
+    const rendered = serviceCards([row],[version]);
+    assert.match(rendered,/Before you file/);
+    assert.match(rendered,/0 of 1 reviewed/);
+    if(country_code==='IT')assert.match(rendered,/mandatory video interview/);
+    assert.deepEqual(version.items,['Example']);
+  }
+});
+test('visitor notes are time limited and tied to precise service names',()=>{
+  const de = {...visitor('DE'),title:'Schengen visitor visa'};
+  assert.match(routeNotes(de,day).items.join(' '),/EUR 30,000/);
+  assert.equal(routeNotes(de,'2027-03-16'),undefined);
+  assert.equal(routeNotes({...de,title:'Visitor visa'},day),undefined);
+});
+test('drafts need an exact service match and cannot populate an unpublished checklist',()=>{
+  for(const [code,draft] of Object.entries(drafts)){
+    const row=visitor(code);
+    assert.match(draft.source_url,/^https:\/\//);
+    assert.equal(suggestedChecklist(row),draft);
+    assert.equal(suggestedChecklist({...row,purpose:'Business'}),undefined);
+    assert.ok(!serviceCards([row],[]).includes(draft.items[0]));
+  }
+  for(const [purpose,title] of [['Family / Dependent','Dependent visa'],['Work','Open work permit'],['Work','Post-graduation work permit']])
+    assert.match(suggestedChecklist({country_code:'CA',purpose,title}).source_url,/^https:\/\/www.canada.ca\//);
+});
+import holds from '../src/visitor-review-questions.json' with {type:'json'};
+test('each visitor gap has one draft or one unresolved question',()=>{
+  const expected = 'AG AL BA BD BF BJ BN BO BS BW BZ CD CI CL CM CO CU CY DJ DZ ET GA GN GQ IL KG MD MM MN MR MW MZ NA NG PA PE PG SB SR ST SZ TC TG TJ TM UG UY VE ZM'.split(' ');
+  assert.equal(Object.keys(drafts).length,17);
+  assert.deepEqual([...Object.keys(drafts),...Object.keys(holds)].sort(),expected);
+  for(const code in holds){
+    assert.ok(holds[code].length>20);
+    assert.equal(suggestedChecklist(visitor(code)),undefined);
+  }
+});

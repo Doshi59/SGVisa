@@ -29,15 +29,14 @@
   "BH": {
     "service": "7c9de6c2-3052-47cd-8a50-da9c2149fa3f",
     "title": "Visitor visa",
-    "conditions": "Two-week single-entry visit eVisa for eligible applicants. Check passport, accommodation, return ticket and bank statement requirements before applying.",
+    "conditions": "One-year multiple-entry visitor eVisa only. Check eligibility, the permitted stay on each visit and any payment charges. A two-week single-entry visa is a different product.",
     "charges": [
-      "Application · BHD 4",
-      "Visa · BHD 9"
+      "Multiple-entry visitor eVisa · BHD 44"
     ],
     "sources": [
-      "https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1871"
+      "https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1875"
     ],
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "until": "2027-03-14"
   },
   "BR": {
@@ -263,27 +262,30 @@
   "MX": {
     "service": "cd411f1a-824b-4209-82f3-6ee88955834d",
     "title": "Visitor visa",
-    "conditions": "Mexico’s embassy in India lists a USD 56 application fee, payable in INR. The conversion below is for December 2026 only. Confirm the current month before payment.",
+    "conditions": "December 2026 only. Choose your filing office first. Pay in New Delhi by QR at the embassy on your appointment day. For Mumbai, wait for appointment confirmation and follow the consulate’s payment instructions. Recheck the monthly rate before paying.",
     "charges": [
-      "December 2026 payment · INR 5,257"
+      "New Delhi · INR 5,257",
+      "Mumbai · INR 5,245"
     ],
     "sources": [
-      "https://embamex.sre.gob.mx/india/en/consulares/visas"
+      "https://embamex.sre.gob.mx/india/en/consulares/visas",
+      "https://consulmex.sre.gob.mx/mumbai/index.php/en/visas"
     ],
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "until": "2026-12-31"
   },
   "MY": {
     "service": "53f173a9-f899-4195-b943-a7e48188496e",
     "title": "Visitor visa",
-    "conditions": "The Indian passport exemption is published through 31 December 2026. Check trip purpose, permitted duration and arrival registration before departure.",
+    "conditions": "For qualifying arrivals through 31 December 2026 only, check the 30-day limit and Malaysia Digital Arrival Card. Visa requirements resume on 1 January 2027. Check the rule for your arrival date before booking.",
     "charges": [
       "No visa fee for qualifying visits"
     ],
     "sources": [
-      "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/"
+      "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/",
+      "https://www.kln.gov.my/web/ind_new-delhi/requirement_foreigner"
     ],
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "until": "2026-12-31"
   },
   "NP": {
@@ -367,12 +369,13 @@
   "SA": {
     "service": "120eba73-7362-40c0-ad3a-eea263337a4b",
     "title": "Saudi Arabia visitor visa",
-    "conditions": "The official Saudi eVisa portal confirms the price during application. Verify eligibility and the insurance component before checkout.",
+    "conditions": "For the Saudi tourism package, ask the authorised provider to itemise flights, accommodation, visa, insurance and taxes. Independent travel requires a separate eligibility and price check.",
     "charges": [],
     "sources": [
+      "https://www.visitsaudi.com/en/campaigns/package-visa",
       "https://visa.visitsaudi.com/Home/TermsConditions"
     ],
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "until": "2027-03-14"
   },
   "SC": {
