@@ -1,0 +1,45 @@
+-- Initial official-source visitor checklists. Never replace a published version.
+insert into public.hub_service_checklist_versions(service_id,version,items,source_url,state)
+select s.id,coalesce((select max(version) from public.hub_service_checklist_versions where service_id=s.id),0)+1,r.items,r.source_url,'published'
+from (values
+('EU','Schengen visitor visa','https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en',array['Common short-stay checklist only. Confirm the local tourism or private visit supplement with the responsible consulate before filing.',
+'Identify the main destination. For equal stays with the same purpose, check the first entry rule. Use the consulate serving your legal residence.',
+'Check remaining days under the 90 days in 180 rule. Plan the appointment before booking non-refundable travel.',
+'Prepare the completed and signed application form and a recent compliant photograph.',
+'Check that your passport remains valid at least three months after your intended departure from the Schengen area.',
+'Prepare travel medical insurance covering emergencies, hospital treatment and repatriation throughout the required area and dates.',
+'Document your visit purpose with a dated itinerary or host invitation as applicable.',
+'Account for accommodation on each night, including any stays with family or friends.',
+'Show available funds and how the trip will be paid for. Check local sponsor requirements if someone else pays.',
+'Show reasons to return after the trip, such as ongoing employment or business commitments.',
+'Book the designated submission channel, pay applicable fees and provide biometrics if requested. Check the decision and entry dates before travel.']),
+('US','B1/B2 visitor visa','https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html',array['Complete a separate DS-160 for each applicant and print the confirmation page.',
+'Prepare your current passport. Check the six-month validity rule and any applicable exception.',
+'Upload the visa photograph. Bring a compliant printed copy if the upload failed.',
+'Follow the post’s payment and appointment instructions. Keep the payment receipt if you must pay before the interview.',
+'Prepare a concise trip purpose and itinerary. Business visitors can include meeting details.',
+'If asked, show how costs will be met and why you will return, using financial, employment or family evidence relevant to you.',
+'Attend the interview if required. Follow any extra document instructions and wait for the decision before buying tickets.']),
+('CA','Visitor visa','https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html',array['Select your actual reason for travel in the IRCC application. Follow the resulting personal document list.',
+'Scan the passport identity page in colour and include pages with visas, stamps or markings as directed.',
+'If applying from another country, document your lawful status there.',
+'Prepare an itinerary and evidence of your planned stay. Include an invitation if applicable.',
+'For proof of funds, six months of account activity showing your name and balances can help. Explain any sponsor’s contribution.',
+'If employed, prepare an employer letter confirming your job and return plans. Include travel history where requested.',
+'Upload the requested files, submit and pay online. Follow the biometrics letter if issued. Send your passport only when instructed.']),
+('GB','Standard Visitor visa','https://www.gov.uk/government/publications/visitor-visa-guide-to-supporting-documents',array['Prepare a passport valid throughout the stay and check space for a visa if applicable.',
+'Explain the activities, dates, accommodation and estimated cost of the visit.',
+'Provide evidence of accessible funds and income that matches the amounts in your application.',
+'If sponsored, show the relationship, what the sponsor will pay, their resources and their UK status if relevant.',
+'Use employment, business or enrolment records as applicable to explain your circumstances and return plans.',
+'Provide a verifiable translation for documents outside English or Welsh in line with UKVI instructions.',
+'Apply online, follow the identity and appointment instructions, and submit supporting evidence using the specified channel.']),
+('SG','Visitor visa','https://new-delhi.mfa.gov.sg/consular-services/visa-information/',array['For the New Delhi filing route, confirm your authorised agent and jurisdiction before submission.',
+'Complete and sign Form 14A.',
+'Prepare your passport with at least six months of validity at entry.',
+'Prepare two passport-sized colour photographs taken within the last three months, following the mission’s photo specifications.',
+'Check whether an introduction letter or additional supporting evidence is requested for your visit.',
+'Submit through the authorised visa agent. Retain the reference, check the result and print the approved eVisa. Check separate arrival requirements before flying.'])
+) as r(code,title,source_url,items)
+join public.hub_services s on s.title=r.title and (s.country_code=r.code or (r.code='EU' and s.country_code=any(string_to_array('AT BE BG CH CZ DE DK EE ES FI FR GR HR HU IS IT LI LT LU LV MT NL NO PL PT RO SE SI SK',' '))))
+where s.purpose='Tourist / Visitor' and s.active and s.public_visible and not exists(select from public.hub_service_checklist_versions v where v.service_id=s.id and v.state='published');
