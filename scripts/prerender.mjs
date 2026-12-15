@@ -45,7 +45,7 @@ for (const pathname of routes) {
     content += '<p><a href="' + pathFor(page.module) + '">Browse all destinations</a></p>';
   }
   const stagedLandmark = stagingMedia && page.destination ? landmarkFigure(page.destination.code) : '';
-  if (stagedLandmark) content += stagedLandmark;
+  if (stagedLandmark) content = '<div class="sg-scene">'+stagedLandmark+'<div>'+content+'</div></div>';
   if (pathname === '/contact/') content += '<p><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a></p>';
   const html = shell.replace(/<title>.*?<\/title>/, '<title>' + escape(title) + '</title>')
     .replace(/(<meta name="description" content=")[^"]*/, '$1' + escape(page.description))
@@ -92,5 +92,10 @@ for (const file of await readdir('dist', { recursive: true })) {
     .replace(/<footer class="footer">[\s\S]*?<\/footer>/, () => publicFooter());
   if (file==='404.html') html=html.replace('<h1>', '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/visa-hub-nav.css"><body style="margin:0">'+publicHeader()+'<main style="padding:3rem"><h1>').replace('</html>','</main>'+publicFooter()+'</body></html>');
   if(file.startsWith('SG_Visa_')) html=html.replace(/<footer class="contact-info">([\s\S]*?)<\/footer>/, '<div class="contact-info" hidden>$1</div>').replace(/<\/body>\s*<\/html>\s*$/i,()=>publicFooter()+'</body></html>');
+  if(file==='about.html'||file==='about/index.html'){
+    const about='<section class="shell sg-about-sections" aria-label="About Shiksha Guide"><article id="our-story"><h2>Our story</h2><p>Shiksha Guide supports students, families and travellers from its Surat office.</p></article><article id="vision"><h2>Vision and mission</h2><p>Help people make informed education and travel decisions with clear guidance and practical preparation.</p></article><article id="team"><h2>Founder and team</h2><p>Chirag Doshi leads Shiksha Guide. The team helps clients plan education pathways and prepare travel documents.</p></article><article id="why-us"><h2>Why choose us</h2><p>Explore official sources, review destination checklists and print the documents relevant to your journey.</p></article></section>';
+    html=html.replace(/<footer class="sg-footer">/,()=>about+'<footer class="sg-footer">');
+  }
   await writeFile(path, scopePage(file,html));
 }
+await import('./photo-credits.mjs');

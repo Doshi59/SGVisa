@@ -1,6 +1,6 @@
 import { escape as e } from './shared.js';
 
-const verifiedLandmarks = {
+export const verifiedLandmarks = {
   "AD": [
     "Refuge perafita andorra.jpg",
     "Madriu-Perafita-Claror Valley, Andorra",

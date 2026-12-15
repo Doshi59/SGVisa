@@ -62,10 +62,34 @@
       const read=document.createElement('a');
       read.className='sg-reading';
       read.href=card.getAttribute('onclick')?.match(/openGuide\('([\w-]+)'/)?.[1] ? '/blogs/'+card.getAttribute('onclick').split("'")[1]+'.html' : card.getAttribute('href');
+      const entry=window.SG_BLOGS?.find(article=>read.href.endsWith('/'+article.id+'.html'));
+      if(entry?.words){const time=document.createElement('small');time.textContent=Math.max(1,Math.ceil(entry.words/220))+' min read';read.append(time)}
       read.append(card.querySelector('.cardbody'));
       box.append(read);card.replaceWith(box);
     }
   }
   if(list){new MutationObserver(paint).observe(list,{childList:true,subtree:true});paint()}
-  main.insertAdjacentHTML('beforeend','<div class="shell sg-credits"><a href="/ask.html">Ask a question</a><details><summary>Photo credits</summary>'+document.getElementById('sg-photo-info').innerHTML+'</details></div>');
+  const questions=main.querySelector('#question-results');
+  if(questions&&typeof FAQ_LIBRARY!=='undefined'){
+    const category=document.createElement('select');
+    category.setAttribute('aria-label','Question category');
+    for(const topic of ['All question categories',...new Set(FAQ_LIBRARY.map(row=>row.topic).filter(Boolean))])category.add(new Option(topic,topic));
+    main.querySelector('.faq-filters')?.append(category);
+    const byQuestion=new Map(FAQ_LIBRARY.map(row=>[row.question,row.topic]));
+    const filter=()=>{
+      let visible=0;
+      const nodes=[...questions.querySelectorAll('.resource-question')];
+      for(const box of nodes){
+        const topic=byQuestion.get(box.querySelector('summary span')?.textContent);
+        box.hidden=category.selectedIndex>0&&topic!==category.value;
+        if(!box.hidden)visible++;
+      }
+      const count=questions.querySelector('.question-result-label');
+      if(count)count.textContent=visible+' questions';
+    };
+    category.onchange=filter;
+    new MutationObserver(filter).observe(questions,{childList:true});
+    filter();
+  }
+  main.insertAdjacentHTML('beforeend','<div class="shell sg-credits"><a href="/contact.html">Still have questions? Contact us</a></div>');
 })();

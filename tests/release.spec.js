@@ -42,9 +42,9 @@ for (const width of [390,1280]) test('six main pages, keyboard navigation and me
       const menu = page.locator('header .menu');
       await menu.press('Enter');
       await page.keyboard.press('Tab');
-      await expect(page.locator('header nav a').first()).toBeFocused();
+      await expect(page.locator('header nav a.navigation-link').first()).toBeFocused();
     }
-    await expect(page.locator('header nav a')).toHaveText(['Home','Visa Services','Guides & FAQs','Travel Help','About Us','Contact Us']);
+    await expect(page.locator('header nav a.navigation-link')).toHaveText(['Home','About Us','Services','Visa Guide & Checklist','Travel Help','Contact Us']);
     if (path === '/guides.html') {
       await expect(page.getByRole('tablist')).toHaveCount(0);
       await expect(page.locator('main h2, main h3').first()).toHaveText('Preparation guides');
@@ -103,7 +103,7 @@ test('Ask searches the local guide index and keeps question text off the network
   expect(await page.evaluate(() => window.eventsForTest.filter(([name]) => name === 'project.guide_search')))
     .toEqual([['project.guide_search', {source:'ask'}]]);
   await link.click();
-  await expect(page.locator('header nav a')).toHaveCount(6);
+  await expect(page.locator('header nav a.navigation-link')).toHaveCount(6);
   await expect(page.locator('main h1')).toBeVisible();
 });
 

@@ -34,7 +34,8 @@ if (legacy && oldCategories) {
   document.querySelector('.countryhero .destination-photo')?.remove();
   const verified = document.querySelector('.stage-landmark');
   const hero = document.querySelector('.countryhero');
-  if (verified && hero) hero.after(verified);
+  if (verified && hero) hero.prepend(verified);
+  if (verified && hero) hero.classList.add('sg-scene');
 }
 
 async function start(panel) {
@@ -74,16 +75,13 @@ async function start(panel) {
   let revision = 0;
 
   const overview = panel.querySelector('#sx-service-overview');
-  const byPurpose = Map.groupBy(offers, offer => offer.purpose || 'Other visa services');
-  overview.innerHTML = '<div class="sx-service-grid">' + [...byPurpose].sort(([a], [b]) => {
-    const rank = key => Object.keys(categoryHeadings).includes(key) ? Object.keys(categoryHeadings).indexOf(key) : 9;
-    return rank(a) - rank(b) || a.localeCompare(b);
-  }).map(([purpose, rows]) => {
-    const titles = [...new Set(rows.map(row => row.title))].sort();
-    return '<article class="sx-service-group"><h3>' + e(categoryHeadings[purpose] || purpose) + '</h3><ul>' +
-      titles.map(title => '<li>' + e(title) + '</li>').join('') + '</ul>' + (availableTypes.includes(purpose) ?
-        '<a data-sx-overview="' + e(purpose) + '" href="?type=' + encodeURIComponent(purpose) + '#find-services">Browse destinations <span class="sr-only">for ' + e(categoryHeadings[purpose] || purpose) + '</span></a>' : '') + '</article>';
-  }).join('') + '</div>';
+  const featuredCodes = [...new Set([...featured, ...countries.keys()])].filter(code => countries.has(code)).slice(0,8);
+  overview.innerHTML = '<div class="sg-service-cards">' + featuredCodes.map(code => {
+    const name = countryNames.get(code).name;
+    const categories = [...new Set(countries.get(code).map(row => typeLabel(row.purpose)))];
+    const photo=['CA','US','GB','SG','AE','FR','JP','DE'].includes(code) ? '<img class="sg-card-photo" src="/staging-destination-media/photos/'+code.toLowerCase()+'.jpg" alt="" loading="lazy">' : '';
+    return '<article class="sg-service-card">' + photo + flagMarkup(code) + '<h3>'+e(name)+'</h3><p>'+categories.map(e).join(' · ')+'</p><a href="'+pathFor('visa',code)+'">View visa details</a> · <a href="/enquire/?country='+code+'">Enquire now</a></article>';
+  }).join('')+'</div><p><a href="#find-services">View all countries</a> · <a href="/indian-passport-entry/">Filter by entry requirements</a></p>';
   const regions = [...new Set(directory.filter(item => countries.has(item.code)).map(item => item.region))].sort();
   controls.innerHTML =
     '<div class="sx-modes" role="group" aria-label="Browse visa services">' +

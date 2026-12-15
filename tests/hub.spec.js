@@ -506,7 +506,7 @@ test('approved Lovable pages retain their content, artwork and original navigati
   expect(initialHome).not.toContain('Explore the workspace in 3D');
   await expect(page.getByRole('heading',{level:1})).toContainText('wherever you live.');
   await expect(page.locator('header img.sg-logo')).toHaveAttribute('src','/assets/sg-logo.png');
-  await expect(page.locator('header nav a')).toHaveCount(6);
+  await expect(page.locator('header nav a.navigation-link')).toHaveCount(6);
   await expect(page.locator('header').getByRole('link', { name: 'Travel Help' })).toHaveAttribute('href', '/travel-essentials/');
   await expect(page.locator('#sg-departure img').first()).toHaveJSProperty('naturalWidth',1536);
   await expect(page.locator('canvas[data-engine]')).toHaveCount(0);
@@ -556,18 +556,15 @@ test('landmark photos are credited on country pages and omitted for unverified d
     await page.goto(path);
     const figure=page.locator('.stage-landmark');
     await expect(figure.locator('small')).toBeHidden();
-    await figure.getByText('Photo credits',{exact:true}).click();
-    await expect(figure).toContainText('Statue of Liberty, New York');
-    await expect(figure).toContainText('Andrew Maiman');
-    await expect(figure.getByRole('link',{name:'CC BY-SA 3.0'})).toHaveAttribute('href','https://creativecommons.org/licenses/by-sa/3.0/');
     await figure.scrollIntoViewIfNeeded();
     await expect.poll(()=>figure.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
   }
   await page.goto('/visa-ar.html');
   const argentina=page.locator('#destination-landmark');
-  await argentina.getByText('Photo credits',{exact:true}).click();
-  await expect(argentina).toContainText('Perito Moreno Glacier, Argentina');
-  await expect(argentina.getByRole('link',{name:'Wikimedia Commons'})).toHaveAttribute('href', /Perito/);
+  await expect(argentina.locator('img')).toBeVisible();
+  await page.goto('/photo-credits.html');
+  await expect(page.locator('main')).toContainText('Andrew Maiman');
+  await expect(page.locator('main')).toContainText('Perito Moreno Glacier');
   await page.goto('/visa-guide/ax/');
   await expect(page.locator('.stage-landmark')).toHaveCount(0);
 });
@@ -614,7 +611,7 @@ test('Explore footer stacks the heading and links on desktop and mobile', async 
           const { top, bottom, left } = item.getBoundingClientRect();
           return { top, bottom, left };
         }));
-      expect(positions).toHaveLength(4);
+      expect(positions).toHaveLength(7);
       for (let i = 1; i < positions.length; i++) {
         expect(positions[i].top - positions[i - 1].bottom).toBeGreaterThanOrEqual(4);
         expect(positions[i].left).toBe(positions[0].left);
@@ -671,7 +668,7 @@ test('Contact stays inside the hub and service checklists keep the visa context'
   await mockOffers(page);
   await page.goto('/contact.html');
   const nav = page.locator('header nav');
-  await expect(nav.getByRole('link')).toHaveText(['Home','Visa Services','Guides & FAQs','Travel Help','About Us','Contact Us']);
+  await expect(nav.locator('.navigation-link')).toHaveText(['Home','About Us','Services','Visa Guide & Checklist','Travel Help','Contact Us']);
   await expect(nav.getByRole('link', { name:'Contact Us' })).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('heading', { name: 'Contact Shiksha Guide Visa Hub' })).toBeVisible();
   await expect(page.getByLabel('Email address')).toBeVisible();
@@ -686,7 +683,7 @@ test('Contact stays inside the hub and service checklists keep the visa context'
 test('public header stays consistent and Services lists the available visa types', async ({ page }) => {
   await mockOffers(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const labels = ['Home','Visa Services','Guides & FAQs','Travel Help','About Us','Contact Us'];
+  const labels = ['Home','About Us','Services','Visa Guide & Checklist','Travel Help','Contact Us'];
   for (const route of ['/', '/services.html', '/visa-finder/', '/travel-essentials/', '/guides.html', '/contact.html']) {
     await page.goto(route);
     const header = page.locator('header.hubnav');
@@ -694,15 +691,14 @@ test('public header stays consistent and Services lists the available visa types
     await expect(menu).toBeVisible();
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
-    await expect(header.locator('nav a')).toHaveText(labels);
+    await expect(header.locator('nav .navigation-link')).toHaveText(labels);
   }
   await page.goto('/services.html');
   const overview = page.locator('#visa-service-list');
-  await expect(overview.getByText('B1/B2 visitor visa', { exact: true })).toBeVisible();
-  await expect(overview.getByText('F-1 student visa', { exact: true })).toBeVisible();
-  await overview.getByRole('link', { name: 'Browse destinations for Study visas & permits' }).click();
-  await expect(page.locator('#sx-results .sx-country-grid > a')).toHaveCount(1);
-  await expect(page.locator('#sx-results .sx-country-grid > a')).toContainText('United States');
+  const card=overview.locator('.sg-service-card').filter({hasText:'United States'});
+  await expect(card).toContainText('Study');
+  await expect(card.getByText('View visa details')).toHaveAttribute('href','/visa-guide/us/');
+
 });
 
 test('independent review pages filter by destination and flag stale sources', async ({page}) => {
@@ -783,7 +779,7 @@ test('owner can follow a catalogue gap to an unsaved service-specific suggestion
 
 test('returning visitors and staff can find their sign-in pages', async ({page}) => {
   await page.goto('/');
-  await page.getByRole('link',{name:'My Account',exact:true}).click();
+  await page.getByRole('link',{name:'Client Login',exact:true}).click();
   await expect(page.getByText(/same email each time/)).toBeVisible();
   await expect(page.getByRole('link',{name:'CRM login'})).toHaveCount(0);
   await expect(page.getByLabel('Email code')).toHaveCount(0);

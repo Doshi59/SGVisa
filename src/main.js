@@ -13,7 +13,7 @@ import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
 import './services-explorer.css';
 import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { landmarkFigure } from './landmark-media.js';
-import { finderPage, refreshFinder } from './finder.js';
+import { finderPage, refreshFinder, flagMarkup } from './finder.js';
 import { db, result, knowledgeFields } from './client.js';
 import { directory, matchesDestination, purposes, pathFor, pageFor, pageTitle, publicHeader, publicFooter, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
@@ -58,18 +58,20 @@ const shell = body => '<a class="skip" href="#main">Skip to content</a>' +
   publicHeader(publicNavigationSection(page)) +
   '<main class="wrap" id="main">' + body +
   '<div class="sg-tools no-print">' + boardLink() +
-  '<button type="button" data-theme aria-label="Toggle light and dark mode">◐ Theme</button></div></main>' + publicFooter();
+  '</div></main>' + publicFooter();
 
+const preferred=['AE','TH','SG','MY','VN','GB','US','CA'];
+const destinationRank=code=>preferred.includes(code)?preferred.indexOf(code):preferred.length;
 function directoryCards(module, items) {
-  return items.map(({ code, name, region }) => '<a class="tile" href="' + pathFor(module, code) +
-    '"><strong>' + e(name) + '</strong><small>' + e(region) + '</small></a>').join('');
+  return [...items].sort((a,b)=>destinationRank(a.code)-destinationRank(b.code)).map(({ code, name, region }) => '<a class="tile sg-country-tile" href="' + pathFor(module, code) +
+    '">' + flagMarkup(code) + '<strong>' + e(name) + '</strong><small>' + e(region) + '</small></a>').join('');
 }
 
 function directoryPage() {
   if (page.module === 'visa') return '<h1>' + e(page.heading) + '</h1><p>Find visa services by destination or purpose of travel.</p>' +
     button('Browse visas by destination', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
-  return '<h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p>' +
+  return '<div class="sg-scene sg-directory-hero"><h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p></div><h2>Search destinations</h2>' +
     journeyFields() + '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
     '<label class="field">Region<select id="region"><option value="">All regions</option>' +
     regions.map(item => '<option>' + e(item) + '</option>').join('') + '</select></label></div>' +
@@ -82,13 +84,13 @@ function destinationPage() {
   const { code, name, region } = page.destination;
   const module = page.module;
   return '<div class="row no-print"><a href="' + pathFor(module) + '">All destinations</a><span class="muted">' + e(region) + '</span></div>' +
-    '<h1>' + e(page.heading) + '</h1><p>For Indian passport holders travelling to ' + e(name) + '.</p>' +
+    '<div class="sg-scene">' + landmarkFigure(code) + '<div><h1>' + e(page.heading) + '</h1><p>For Indian passport holders travelling to ' + e(name) + '.</p></div></div>' +
     '<div class="row no-print"><label class="field">Purpose of travel<select id="purpose">' + purposeOptions(purpose) + '</select></label>' +
     button(module === 'visa' ? 'Travel checklist' : 'Visa guidance', pathFor(module === 'visa' ? 'travel' : 'visa', code) + '?purpose=' + encodeURIComponent(purpose)) +
     '</div>' + journeyFields() + (code==='AU'?'<div id="au-information">'+australiaGuide(code,purpose)+'</div>':'') + (module === 'visa' && supportsStudy(code) ? '<div id="study-process">'+(purpose === 'Student' ? studyGuide(code) : '')+'</div>' : '') + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
     '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
     (module === 'travel' ? '<div id="checklist"></div>' : '') +
-    (import.meta.env.VITE_STAGING_DESTINATION_MEDIA !== 'false' ? landmarkFigure(code) : '');
+    '';
 }
 
 function home() {

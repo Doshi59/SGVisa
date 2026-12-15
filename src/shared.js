@@ -3,17 +3,28 @@ import { regions } from './destinations.js';
 export const purposes = ['Student', 'Tourist / Visitor', 'Business', 'Work', 'Family / Dependent',
   'Medical', 'Transit'];
 export const publicNav = [
-  ['Home', '/'], ['Visa Services', '/services.html'], ['Guides & FAQs', '/guides.html'],
-  ['Travel Help', '/travel-essentials/'], ['About Us', '/about.html'], ['Contact Us', '/contact.html'],
+  ['Home', '/'], ['About Us', '/about.html'], ['Services', '/services.html'], ['Visa Guide & Checklist', '/visa-finder/'],
+  ['Travel Help', '/travel-essentials/'], ['Contact Us', '/contact.html'],
 ];
 
 export function publicNavLinks(current = '') {
-  return publicNav.map(([name, href]) => '<a class="navigation-link' + (current === href ? ' active' : '') +
-    '" href="' + href + '"' + (current === href ? ' aria-current="page"' : '') + '>' + escape(name) + '</a>').join('');
+  const groups = {
+    '/about.html': [['Our story','/about.html#our-story'],['Vision & mission','/about.html#vision'],['Founder and team','/about.html#team'],['Why choose us','/about.html#why-us']],
+    '/services.html': [['Country services','/services.html#visa-service-list'],['Service catalogue','/service-catalogue/'],['Study visas','/visa-finder/?purpose=Student']],
+    '/visa-finder/': [['Country visa guides','/visa-guide/'],['Visa categories','/visa-finder/'],['Document checklist','/checklist.html'],['Entry requirements','/indian-passport-entry/']],
+    '/travel-essentials/': [['Travel essentials','/travel-essentials/'],['Travel guides','/guides.html'],['Blogs','/blogs.html'],['FAQs','/faqs.html'],['Travel updates','/indian-passport-entry/']],
+    '/contact.html': [['Contact details and location','/contact.html'],['Enquiry form','/enquire/']]
+  };
+  return publicNav.map(([name,href]) => {
+    const link='<a class="navigation-link'+(current===href?' active':'')+'" href="'+href+'"'+(current===href?' aria-current="page"':'')+'>'+escape(name)+'</a>';
+    const children=groups[href];
+    if(!children)return link;
+    return '<div class="sg-navgroup">'+link+'<details><summary aria-label="'+escape(name)+' submenu">⌄</summary><div>'+children.map(([label,url])=>'<a href="'+url+'">'+escape(label)+'</a>').join('')+'</div></details></div>';
+  }).join('');
 }
 
 export function publicNavigationSection({ pathname, module }) {
-  if (module === 'visa' || ['/services/', '/service-catalogue/', '/visa-finder/', '/indian-passport-entry/'].includes(pathname)) return '/services.html';
+  if (module === 'visa' || ['/services/', '/service-catalogue/', '/visa-finder/', '/indian-passport-entry/'].includes(pathname)) return '/visa-finder/';
   if (module === 'travel') return '/travel-essentials/';
   if (['/enquire/', '/contact/'].includes(pathname)) return '/contact.html';
   if (pathname === '/ask.html/') return '/guides.html';
@@ -26,7 +37,7 @@ export function publicHeader(current = '') {
     '<img class="sg-logo" src="/assets/sg-logo.png" width="248" height="67" alt="Shiksha Guide — Your Compass to Success"></a>' +
     '<button type="button" class="menu" aria-label="Open menu" aria-controls="links" aria-expanded="false" ' +
     'onclick="this.setAttribute(\'aria-expanded\',this.nextElementSibling.classList.toggle(\'show\'))">☰</button>' +
-    '<nav class="links" id="links" aria-label="Main">' + publicNavLinks(current) + '</nav><a class="sg-account" href="/account/">My Account</a></div></header>';
+    '<nav class="links" id="links" aria-label="Main">' + publicNavLinks(current) + '</nav><a class="sg-account" href="/account/">Client Login</a><button type="button" class="sg-theme" aria-label="Switch light or dark theme" title="Switch theme">◐</button></div></header>';
 }
 
 export const nav = [
@@ -137,7 +148,7 @@ export function publicFooter() {
       <p>Visa guidance and global education pathways.</p>
       <p>Shiksha Guide is independent of government and immigration authorities.</p>
     </div>
-    <div><b>Explore</b><a href="/services.html">Our services</a><a href="/guides.html">Guides &amp; FAQs</a><a href="/student-plan.html">My study plan</a></div>
+    <div><b>Explore</b><a href="/services.html">Our services</a><a href="/guides.html">Travel guides</a><a href="/blogs.html">Blogs</a><a href="/faqs.html">FAQs</a><a href="/photo-credits.html">Photo credits</a><a href="/student-plan.html">My study plan</a></div>
     <div><b>Online tools</b><a href="/visa-finder/">Visa by Destination</a><a href="/service-catalogue/">Available services and fees</a><a href="/ask.html">Ask Shiksha Guide</a><a href="/account/">Client account</a></div>
     <div><b><a href="/contact.html">Contact Shiksha Guide</a></b>
       <a href="tel:+919924619959">+91 99246 19959</a><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a>
