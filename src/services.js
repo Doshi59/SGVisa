@@ -1,3 +1,4 @@
+import {interactiveChecklist} from './checklist-ui.js';
 import { supportsStudy } from './studies.js';
 import { feeEditor, publicFees } from './fees.js';
 import { preparation } from './preparation.js';
@@ -99,7 +100,7 @@ export function serviceCards(rows, versions = [], compact = false) {
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
     const fees = publicFees(row.hub_fee_lines, link);
-    const reviewed = checklist ? checklistDetails(checklist) :
+    const reviewed = checklist ? interactiveChecklist(checklist,[country,row.title].filter(Boolean).join(' · ')) :
       '<p>A reviewed document checklist is not available online for this service. ' +
       '<a data-enquiry-link href="' + link + '">Ask for the document checklist</a>.</p>';
     const documents = '<details><summary>Visa application checklist</summary>' + reviewed + '</details>';

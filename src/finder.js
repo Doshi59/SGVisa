@@ -1,3 +1,4 @@
+import {priority,continents} from './visitor-priority.js';
 import { featuredCountries as popular, matchesDestination, directory, purposes, pathFor, escape as e } from './shared.js';
 import { visaEntryResources } from './indian-passport-entry.js';
 
@@ -26,7 +27,7 @@ function cards(items, purpose, offered) {
   return items.map(({ name, code, region }) =>
     '<article class="tile finder-card">' +
     '<a class="finder-card-heading" href="' + e(pathFor('visa', code) + '?purpose=' + encodeURIComponent(purpose)) + '">' + flagMarkup(code) +
-    '<div><strong>' + e(name) + '</strong><small>' + e(region) + ' · ' + offered.get(code) + (offered.get(code) === 1 ? ' service' : ' services') + '</small></div><span aria-hidden="true">↗</span></a>' +
+    '<div><strong>' + e(name) + '</strong><small>' + e(region) + ' · ' + (offered.get(code)===0?'Information only':offered.get(code) + (offered.get(code) === 1 ? ' service' : ' services')) + '</small></div><span aria-hidden="true">↗</span></a>' +
     '<div class="finder-actions">' +
     '<a class="button" href="' + e(pathFor('visa', code) + '?purpose=' + encodeURIComponent(purpose)) + '">Visa guidance</a>' +
     '<a class="button" href="' + e(pathFor('travel', code) + '?purpose=' + encodeURIComponent(purpose)) + '">Travel checklist</a>' +
@@ -48,6 +49,7 @@ export function finderPage(purpose) {
     purposes.map(name => '<option value="' + e(name) + '"' + (name === purpose ? ' selected' : '') + '>' + e(name) + '</option>').join('') +
     '</select></label></div><div class="finder-purpose-chips" role="group" aria-label="Quick purpose filters">' +
     Object.entries(purposeLabels).map(([value, label]) => '<button type="button" data-finder-purpose="' + e(value) + '" aria-pressed="' + String(value === purpose) + '">' + e(label) + '</button>').join('') + '</div></section>' +
+    '<label id="priority-control" hidden><input type="checkbox" id="priority-only" checked> Show featured visitor destinations first, grouped by continent</label>' +
     '<p id="finder-count" role="status">Checking available destinations…</p>' +
     '<div class="grid finder-grid" id="finder-results"></div>' + visaEntryResources();
 }
@@ -67,13 +69,26 @@ export function refreshFinder(purpose, catalogue) {
     link.hidden = !offered.has(link.pathname.split('/')[2].toUpperCase());
   });
   const term = search.value.trim();
+  const toggle=document.querySelector('#priority-only');
+  const visitor=purpose==='Tourist / Visitor';
+  const featured=visitor && priority.some(c=>offered.has(c)) && offered.size>10;
+  document.querySelector('#priority-control').hidden=!featured;
+  const grouped=featured && toggle.checked && !term;
+  if(featured)offered.set('AU',0);
   const items = directory.filter(item => offered.has(item.code) && (!region.value || item.region === region.value) &&
     matchesDestination(item, term));
   if (!term) items.sort((a, b) => {
     const rank = code => popular.includes(code) ? popular.indexOf(code) : popular.length;
     return rank(a.code) - rank(b.code) || a.name.localeCompare(b.name);
   });
-  results.innerHTML = cards(items, purpose, offered);
+  if(grouped) {
+    const first=items.filter(d=>priority.includes(d.code)).sort((a,b)=>priority.indexOf(a.code)-priority.indexOf(b.code));
+    const rest=items.filter(d=>!priority.includes(d.code));
+    results.innerHTML=continents.map(region=>{
+      const rows=first.filter(x=>x.region===region);
+      return rows.length?'<h2 class="priority-region">'+e(region)+' · '+rows.length+'</h2>'+cards(rows,purpose,offered):'';
+    }).join('')+(rest.length?'<h2 class="priority-region">More destinations</h2>'+cards(rest,purpose,offered):'');
+  } else results.innerHTML = cards(items, purpose, offered);
   count.textContent = items.length
     ? items.length + (items.length === 1 ? ' destination' : ' destinations')
     : 'No matching destinations. Try another country or service type.';

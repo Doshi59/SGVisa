@@ -1,3 +1,8 @@
+import {interactiveChecklist} from './checklist-ui.js';
+import auGuide from './au-visitor.json';
+function australiaGuide(code,selected){
+  return code==='AU' && selected==='Tourist / Visitor' ? '<section class="panel"><h2>Australia visitor documents</h2>'+interactiveChecklist({items:auGuide.items,source_url:auGuide.url},'Australia · Visitor visa (information only)')+'</section>' : '';
+}
 import { isForeignAdvisory } from './shared.js';
 import { clientTracking } from './applications.js';
 import { relevantToFiling, journeyFields, refreshJourney, updateJourney, routeTasks, clearJourney } from './journey.js';
@@ -80,7 +85,7 @@ function destinationPage() {
     '<h1>' + e(page.heading) + '</h1><p>For Indian passport holders travelling to ' + e(name) + '.</p>' +
     '<div class="row no-print"><label class="field">Purpose of travel<select id="purpose">' + purposeOptions(purpose) + '</select></label>' +
     button(module === 'visa' ? 'Travel checklist' : 'Visa guidance', pathFor(module === 'visa' ? 'travel' : 'visa', code) + '?purpose=' + encodeURIComponent(purpose)) +
-    '</div>' + journeyFields() + (module === 'visa' && supportsStudy(code) ? '<div id="study-process">'+(purpose === 'Student' ? studyGuide(code) : '')+'</div>' : '') + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
+    '</div>' + journeyFields() + (code==='AU'?'<div id="au-information">'+australiaGuide(code,purpose)+'</div>':'') + (module === 'visa' && supportsStudy(code) ? '<div id="study-process">'+(purpose === 'Student' ? studyGuide(code) : '')+'</div>' : '') + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
     '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
     (module === 'travel' ? '<div id="checklist"></div>' : '') +
     (import.meta.env.VITE_STAGING_DESTINATION_MEDIA !== 'false' ? landmarkFigure(code) : '');
@@ -408,7 +413,7 @@ app.addEventListener('change', ({ target }) => {
     if (page.destination && page.module === 'travel') loadChecklist();
     return;
   }
-  if (target.id === 'finder-region') refreshFinder(purpose, finderCatalogue);
+  if (target.id === 'finder-region' || target.id === 'priority-only') refreshFinder(purpose, finderCatalogue);
   if (target.id === 'finder-purpose') {
     purpose = target.value;
     refreshJourney(page.destination?.code,purpose);
@@ -418,6 +423,7 @@ app.addEventListener('change', ({ target }) => {
     refreshFinder(purpose, finderCatalogue);
   }
   if (target.id === 'purpose') {
+    const au=document.querySelector('#au-information'); if(au) au.innerHTML=australiaGuide('AU',target.value);
     const guide = document.querySelector('#study-process'); if (guide) guide.innerHTML = target.value === 'Student' ? studyGuide(page.destination.code) : '';
     purpose = target.value;
     refreshJourney(page.destination?.code,purpose);

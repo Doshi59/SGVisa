@@ -1,0 +1,588 @@
+{
+  "AE": {
+    "url": "https://gdrfad.gov.ae/en/services/f9e586fe-0642-11ec-0320-0050569629e8",
+    "items": [
+      "Dubai single-entry tourist route. Confirm whether you need advance permission or qualify separately for arrival entry.",
+      "Send a clear passport copy and a recent personal photograph to the licensed tourism establishment sponsoring your trip.",
+      "Ask the sponsor to confirm passport validity, health cover, ticket and accommodation conditions for this application.",
+      "The sponsor submits through Dubai immigration. Obtain a copy of the issued permit, compare the passport number and check the entry deadline before flying."
+    ],
+    "title": "Dubai visitor visa"
+  },
+  "TH": {
+    "url": "https://newdelhi.thaiembassy.org/en/page/visa",
+    "items": [
+      "Check the Thai embassy notice for your arrival date. The exemption effective 15 September 2026 covers Indian ordinary passports for tourism only, up to 30 days, until further notice.",
+      "Carry your passport and keep return travel, lodging details and accessible funds ready for inspection.",
+      "For ordinary tourist entry, complete the Thailand Digital Arrival Card using passport, trip, stay and health details through tdac.immigration.go.th. Save the confirmation.",
+      "For a longer stay or other purpose check the appropriate visa before departure."
+    ],
+    "title": "Visitor visa"
+  },
+  "MY": {
+    "url": "https://www.kln.gov.my/web/ind_new-delhi/requirement_foreigner",
+    "items": [
+      "For the Indian passport waiver through 31 December 2026, check that the trip qualifies and stays within 30 days. For later arrival dates, verify the new rule before booking.",
+      "Carry a passport with at least six months remaining.",
+      "Keep confirmed return flight tickets and the confirmed hotel booking.",
+      "Complete the Malaysia Digital Arrival Card online during the three days before arrival. Retain the submission confirmation for immigration."
+    ],
+    "title": "Visitor visa"
+  },
+  "VN": {
+    "url": "https://evisa.gov.vn/instruction",
+    "items": [
+      "Check the official eVisa portal for eligible entry points. Choose single or multiple entry based on any side trips.",
+      "Prepare a recent portrait and a clear image of the passport identity page, including the machine-readable lines.",
+      "Enter the passport details, dates, border points and accommodation address. Review all names before payment.",
+      "Keep the application code. Retrieve the decision on the portal and print the issued eVisa. Check the entry point and travel dates against your booking."
+    ],
+    "title": "Visitor visa"
+  },
+  "ID": {
+    "url": "https://jakartapusat.imigrasi.go.id/layanan/warga-negara-asing-wna/visa-republik-indonesia/b1-visa-saat-kedatangan-wisata",
+    "items": [
+      "Confirm that your passport and port qualify for B1 tourism entry. Choose the official electronic process or an eligible visa-on-arrival counter.",
+      "Prepare a passport with more than six months remaining and a return or onward ticket.",
+      "For online filing have a passport image, portrait and Indonesian stay address ready. Pay through the official portal and keep the issued document.",
+      "Check any separate arrival declaration and local requirements for Bali. Count the day of arrival in the permitted stay."
+    ],
+    "title": "Visitor visa"
+  },
+  "JP": {
+    "url": "https://www.vfsglobal.com/one-pager/japan/india/mumbai/pdf/CL-01-Visitor-Visa-Without-Guarantor.pdf",
+    "items": [
+      "Mumbai jurisdiction, sightseeing without a guarantor. Check that this centre serves your residence. Use the separate guarantor checklist if someone guarantees your stay.",
+      "Bring the current and any old passports, plus copies of the current first and last pages on A4.",
+      "Complete and sign the visa form with a photograph. Add a cover letter explaining your visit.",
+      "Prepare a day-by-day itinerary, confirmed flights and hotel bookings.",
+      "Include the latest income tax return and three months of personal bank statements. Employees should add leave approval or employer NOC.",
+      "Use the current VFS submission instructions for your centre. Keep your receipt and check the returned passport or electronic issuance notice."
+    ],
+    "title": "Visitor visa"
+  },
+  "LK": {
+    "url": "https://eta.gov.lk/slvisa/visainfo/center.jsp?locale=en_US",
+    "items": [
+      "Apply through the official Sri Lanka ETA service before travel. Select tourism and match each traveller’s passport, arrival date and stay address.",
+      "Save the approval and check the passport number. An acknowledgement alone does not establish approval.",
+      "Carry the passport, return air ticket and proof of funds for your stay. Check the validity period of the permission before extending a trip."
+    ],
+    "title": "Visitor visa"
+  },
+  "MV": {
+    "url": "https://www.immigration.gov.mv/visa/tourist-visa",
+    "items": [
+      "For tourist entry on arrival, carry a machine-readable passport with at least one month remaining. Do not rely on an extension of passport validity.",
+      "Prepare the confirmed return journey, prepaid booking at a registered property and funds for the visit, or the approved immigration sponsorship where applicable.",
+      "Submit the free IMUGA Traveller Declaration within 96 hours before arrival. Keep confirmation available.",
+      "Check yellow fever certificate requirements against the full travel history and transit route."
+    ],
+    "title": "Tourist entry on arrival",
+    "add": true
+  },
+  "NP": {
+    "url": "https://indembkathmandu.gov.in/valid-travel-documents",
+    "items": [
+      "For direct air travel between India and Nepal, carry a valid Indian passport or original photo voter ID issued by the Election Commission of India.",
+      "Do not rely on Aadhaar, PAN or a driving licence for this flight.",
+      "For children, prepare an individual valid passport and confirm accepted alternatives with the airline and embassy before departure.",
+      "For flights through a third country, check that country’s transit rules separately."
+    ],
+    "title": "Travel documents for Nepal",
+    "add": true
+  },
+  "SA": {
+    "url": "https://www.visitsaudi.com/en/campaigns/package-visa",
+    "items": [
+      "This checklist covers the Saudi tourist package route for Indian passports. Confirm the package and authorised provider before paying.",
+      "Prepare passport details for each traveller, the package itinerary and the included flight and accommodation confirmations.",
+      "Obtain the provider’s list of photo, insurance and supporting evidence requirements for the chosen package before submission.",
+      "Collect the electronic visa, match it to the passport and check dates and restrictions. Independent travel and pilgrimage have separate conditions."
+    ],
+    "title": "Saudi Arabia visitor visa"
+  },
+  "QA": {
+    "url": "https://visitqatar.com/intl-en/plan-your-trip/visas",
+    "items": [
+      "Enter Indian nationality and actual residence in Visit Qatar’s visa checker. Select the applicable Hayya, advance visa or arrival option.",
+      "Prepare the passport, confirmed departure ticket and accommodation covering the stay.",
+      "If the result mandates Discover Qatar, use the qualifying booking channel and carry the voucher. A regular hotel reservation may not qualify.",
+      "Check visitor health insurance conditions. For advance applications, retain approval before boarding and bring any supporting visa or residence card used."
+    ],
+    "title": "Qatar visitor visa"
+  },
+  "OM": {
+    "url": "https://www.fm.gov.om/en/visitors/entry-visas/",
+    "items": [
+      "For short entry under the second-list concession, check the qualifying residence or visa requirement. Carry that valid document. An Indian passport alone does not establish eligibility.",
+      "Check the 14-day limit and confirm the passport has at least six months remaining.",
+      "Carry a return ticket, confirmed hotel booking, health insurance and funds sufficient for your stay.",
+      "If the concession does not fit, check Royal Oman Police eVisa eligibility and obtain the appropriate permission before departure."
+    ],
+    "title": "Visitor visa"
+  },
+  "KW": {
+    "url": "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx",
+    "items": [
+      "For a sponsor-filed visit, confirm the visa category and sponsor eligibility with Kuwait’s immigration department before booking.",
+      "Give the sponsor a copy of a passport valid for at least six months. For a family visit include proof of relationship.",
+      "Where required, the sponsor supplies civil ID and current government salary certificate or private-sector work permit.",
+      "The sponsor should file through the applicable immigration channel. Obtain the issued permission and check the names and travel window before boarding. Independent tourist applications use a separate process."
+    ],
+    "title": "Kuwait visitor visa"
+  },
+  "AU": {
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas",
+    "items": [
+      "Information only for the offshore Visitor visa, subclass 600 tourist stream. Check the offshore location conditions and do not use this stream for work.",
+      "Prepare the passport identity page, name-change evidence if relevant and previous travel records.",
+      "Add the itinerary or invitation, accommodation plans and evidence of funds such as itemised bank statements for three months.",
+      "Show reasons to return, such as approved leave, business activity or current enrolment. For minors check parental consent and identity documents.",
+      "Attach English translations with originals where needed. Apply in ImmiAccount, pay as directed and monitor requests for biometrics or health checks.",
+      "Retain the grant notice and check each condition before travel."
+    ],
+    "title": "Visitor visa"
+  },
+  "NZ": {
+    "url": "https://www.immigration.govt.nz/visas/visitor-visa/",
+    "items": [
+      "Check whether to apply separately or include eligible family members. Prepare each passport scan and an acceptable recent photograph.",
+      "Add a travel plan, accommodation and evidence of genuine visitor intent, including ties to India.",
+      "Show funds for maintenance and outward travel, or use the accepted sponsorship process. Include the return ticket or evidence of money to purchase one.",
+      "For children prepare relationship and custody evidence where relevant. Include English translations of non-English documents.",
+      "Apply online, respond to any medical, police or passport requests and check the approved entry dates and conditions."
+    ],
+    "title": "Visitor visa"
+  },
+  "MU": {
+    "url": "https://passport.govmu.org/passport/?page_id=587",
+    "items": [
+      "Prepare a valid passport and confirm the permission applicable to your nationality and length of stay.",
+      "Carry a confirmed return or onward ticket, and evidence that you can enter the next destination.",
+      "Keep the confirmed hotel reservation or accommodation sponsorship, plus evidence that you can fund the visit.",
+      "Check the current health declaration instructions, complete the applicable arrival form and present the documents to the immigration officer."
+    ],
+    "title": "Visitor entry documents",
+    "add": true
+  },
+  "CN": {
+    "url": "https://www.visaforchina.cn/DEL4_EN/qianzhengyewu/jichuzhishi/banliliucheng/553117983254384655.html",
+    "items": [
+      "For a tourism L visa, confirm which application centre covers your residence. Follow its online form and appointment instructions.",
+      "Prepare the original passport, identity-page copy and a compliant recent photograph.",
+      "Supply round-trip travel and hotel bookings, or a qualifying invitation with host details, dates, relationship and expenses.",
+      "If you have an earlier Chinese visa in a previous passport, prepare copies of the old identity page and visa.",
+      "Follow the centre’s document review, passport handover and fingerprint instructions. Check permitted entries when collecting the visa."
+    ],
+    "title": "Visitor visa"
+  },
+  "KR": {
+    "url": "https://overseas.mofa.go.kr/in-mumbai-en/brd/m_1978/view.do?seq=717617",
+    "items": [
+      "For Mumbai jurisdiction, download the current Korean visa checklist and declaration from the consulate. Select the tourism category matching the visit.",
+      "Prepare passport, photograph, trip dates, Korean address and contact details. Complete the electronic application and print it.",
+      "Write the applicant’s name and sign on the last page. Check the local attachment for employment, financial and itinerary evidence for your category.",
+      "Follow the mission’s current agency or submission channel. Use the Korea Visa Portal to check the result and print the issued notice."
+    ],
+    "title": "Visitor visa"
+  },
+  "BT": {
+    "url": "https://bhutan.travel/faqs",
+    "items": [
+      "Indian visitors need an entry permit. Use the official application channel in advance or check availability at the intended border.",
+      "Carry an Indian passport or Indian voter ID. For travellers under 18, bring a passport or birth certificate and ensure a legal guardian accompanies them.",
+      "Prepare a photo, dates, accommodation and route. Check the Sustainable Development Fee for each traveller and keep the receipt.",
+      "Present the permit and original identity document at entry. Check separate permits for restricted areas."
+    ],
+    "title": "Visitor entry permit",
+    "add": true
+  },
+  "TR": {
+    "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa?hl=en-US",
+    "items": [
+      "Ordinary Indian passport holders require a visa. Test eligibility on the Turkish eVisa portal using nationality, dates and actual supporting documents.",
+      "For conditional electronic entry, check qualifying Schengen, US, UK or Irish visa or residence evidence plus every additional declaration displayed.",
+      "Carry the supporting document, passport, issued eVisa and any required flight, hotel and funds evidence.",
+      "If any condition fails, use the sticker visa process through the mission’s designated centre. Verify any intermediary-issued eVisa through the official portal."
+    ],
+    "title": "Visitor visa"
+  },
+  "AZ": {
+    "url": "https://www.evisa.gov.az/en/conditions",
+    "items": [
+      "Confirm the passport qualifies for ASAN Visa. Check that it remains valid at least three months beyond the electronic visa expiry.",
+      "Upload a legible passport identity page. Enter the intended arrival date, address in Azerbaijan and contact email.",
+      "Review spelling and document numbers before payment, then download and print approval.",
+      "The standard single-entry permission allows up to 30 days of stay. For re-entry check a new permission and verify any place-of-stay registration duty."
+    ],
+    "title": "Visitor visa"
+  },
+  "GE": {
+    "url": "https://www.evisa.gov.ge/GeoVisa/en/Home/Faq/",
+    "items": [
+      "Select India and the ordinary passport type in Georgia’s eVisa checker. Confirm supporting visa or residence requirements before payment.",
+      "Prepare the passport image, photo and any qualifying supporting document selected in the application.",
+      "Document the trip purpose, accommodation throughout the stay, insurance and financial means. Keep return travel details available.",
+      "Complete electronic verification, retain the issued visa and present the supporting originals at the border."
+    ],
+    "title": "Visitor visa"
+  },
+  "KZ": {
+    "url": "https://www.gov.kz/org/mfa-delhi/?lang=en",
+    "items": [
+      "For ordinary Indian passport travel, check that your visit stays within 14 days per entry and 42 days in any rolling 180 days.",
+      "Review recent entry and exit stamps. Keep the passport and outward itinerary available to demonstrate the planned stay.",
+      "Have the host address and travel arrangements ready. Ask the host to check local notification duties.",
+      "For employment or longer stays confirm the appropriate visa before departure."
+    ],
+    "title": "Short visit entry documents",
+    "add": true
+  },
+  "UZ": {
+    "url": "https://e-visa.gov.uz/what-you-need-to-know",
+    "items": [
+      "Confirm eVisa eligibility and choose the entry count for your itinerary. Use the passport you will present at the border.",
+      "Upload the facial photo and passport image in the required format. Review names, dates and email carefully.",
+      "Follow the email verification and payment instructions. Check the result and keep the electronic or printed grant with your passport.",
+      "Compare the permitted length of stay with the entry window. Ask your host to confirm local registration arrangements."
+    ],
+    "title": "Visitor visa"
+  },
+  "KH": {
+    "url": "https://www.evisa.gov.kh/",
+    "items": [
+      "Use the Cambodian eVisa portal to confirm that your entry point accepts the tourist eVisa. Check the land border separately from airport entry.",
+      "Prepare a passport scan, current portrait, accommodation details, entry date and planned crossing for the online form.",
+      "Complete the application and payment. Keep the reference and print the approved document before departure.",
+      "Check the separate Cambodia e-Arrival process for the chosen crossing and travel date."
+    ],
+    "title": "Visitor visa"
+  },
+  "PH": {
+    "url": "https://manamape.dfa.gov.ph/images/2025/PUBLIC_ADVISORY/PA_AJL-1-2025/Public_Advisory_No._AJL-1-2025_Announcement_on_the_New_PHL_Visa_Policy_for_Indian_Nationals.pdf",
+    "items": [
+      "For the 14-day Indian tourism exemption, prepare a passport valid six months beyond the intended stay.",
+      "Carry confirmed accommodation, evidence of financial capacity and a return or onward ticket.",
+      "Verify the eTravel declaration for your arrival and keep the confirmation with your documents.",
+      "This permission cannot be extended or converted. Confirm an alternative route before travel for a longer stay."
+    ],
+    "title": "Visitor visa"
+  },
+  "BH": {
+    "url": "https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1875",
+    "items": [
+      "Use the Bahrain eVisa checker for Indian nationality and your actual residence. This example covers the one-year multiple-entry visitor product only.",
+      "Prepare the passport copy, hotel reservation and return ticket.",
+      "Upload the required three-month bank statement and check the current regular income threshold for your applicant category.",
+      "Provide any additional residence or supporting visa evidence requested. Pay through the portal and check the permitted duration of each visit."
+    ],
+    "title": "Visitor visa"
+  },
+  "JO": {
+    "url": "https://moi.gov.jo/EBV4.0/Root_Storage/AR/EB_Info_Page/user_manual_EN.pdf",
+    "items": [
+      "Check whether prior approval is required for your passport and residence before choosing Jordan’s electronic visit visa.",
+      "Prepare a clear copy of your passport valid for at least six months. Add residence or host evidence if requested for the selected route.",
+      "Complete the Ministry of Interior application, confirm the purpose and entry count, then follow the approval and payment instructions.",
+      "Print the approval and check the permitted border point before travel."
+    ],
+    "title": "Visitor visa"
+  },
+  "AM": {
+    "url": "https://india.mfa.am/en/visaforindians/",
+    "items": [
+      "For the Indian eVisa route prepare your passport and travel medical insurance. Check the embassy’s two evidence options.",
+      "If relying on a qualifying visa or residence permit, provide the valid document from a listed jurisdiction. Check the exact document category for Gulf residents.",
+      "Otherwise prepare return air reservations, a qualifying invitation from an Armenian organisation and financial evidence such as three months of bank statements or employment proof.",
+      "Submit the appropriate set online and retain the decision. Border issuance has distinct eligibility conditions."
+    ],
+    "title": "Visitor visa"
+  },
+  "LA": {
+    "url": "https://laoevisa.gov.la/info",
+    "items": [
+      "Check that the arrival checkpoint accepts Lao eVisa approval letters.",
+      "Prepare a portrait and a scan showing the entire passport data page, including both machine-readable lines.",
+      "Enter the travel details, pay and retain the application reference. Check the result and print the approval letter.",
+      "Present the same passport and printed letter at the designated entry counter."
+    ],
+    "title": "Visitor visa"
+  },
+  "IE": {
+    "url": "https://www.irishimmigration.ie/coming-to-visit-ireland/frequently-asked-questions/",
+    "items": [
+      "Check the short-stay C tourism route. An ordinary UK visa alone does not establish Irish entry permission. Check the BIVS endorsement and first entry rules separately.",
+      "Complete AVATS and sign the printed summary. Follow its filing instructions for your place of residence.",
+      "Prepare the passport, two photos, travel history, signed explanation of dates and purpose, lodging details and travel plan.",
+      "Document who will pay, your financial history and ties to India. For a hosted trip add the invitation and host details. Include any prior refusals with explanations.",
+      "Follow the office instructions for originals, translations, fees and any biometrics. Retain the reference and check the decision before committing to travel."
+    ],
+    "title": "Visitor visa"
+  },
+  "RU": {
+    "url": "https://evisa.kdmid.ru/Home/Instruction",
+    "items": [
+      "Confirm your passport, purpose and both border checkpoints qualify for the unified electronic visa.",
+      "Use a machine-readable passport and prepare a clear JPEG image of its identity page, a digital portrait and a payment card.",
+      "Complete the application online. Check transliteration against the machine-readable lines and enter the planned accommodation and visit details.",
+      "Monitor status, download the grant notification and carry it with the same passport. Verify medical insurance requirements and distinguish permitted stay from validity dates."
+    ],
+    "title": "Visitor visa"
+  },
+  "ZA": {
+    "url": "https://eta.dha.gov.za/eta-landing",
+    "items": [
+      "Check Indian passport eligibility and the permitted arrival airport on South Africa’s ETA portal. If the route is unavailable, check the conventional visitor visa before booking.",
+      "Register with a working email and prepare the original ordinary passport. Photograph the passport used for the journey and verify the captured number before submission.",
+      "Complete the identity checks and provide the trip details requested in the portal. Check payment and decision status.",
+      "Retain the approval linked to that passport. If your passport or arrival airport changes, recheck eligibility before departure."
+    ],
+    "title": "Visitor visa"
+  },
+  "EG": {
+    "url": "https://visa2egypt.gov.eg/eVisa/FAQ",
+    "items": [
+      "Select India and the correct number of entries on the official tourism eVisa portal.",
+      "Prepare the passport image and confirm at least six months of validity on arrival. Supply the itinerary and accommodation details.",
+      "Submit and pay online. Download and print the approved document before travelling.",
+      "Present the passport, printed eVisa, trip itinerary and hotel or destination details. Bring an invitation if the selected visit category calls for one."
+    ],
+    "title": "Visitor visa"
+  },
+  "KE": {
+    "url": "https://etakenya.go.ke/form/apply/how-to-apply",
+    "items": [
+      "Check whether an exemption applies. Otherwise apply for an eTA for each traveller including children before the journey.",
+      "Prepare a passport valid for at least six months after planned arrival with a blank page, plus a selfie or passport photo.",
+      "Provide email and phone, arrival and departure itinerary, and accommodation confirmations for the stay.",
+      "For a private visit check invitation and host ID requirements. Check vaccination evidence based on travel history.",
+      "Pay through the official service. Save the approval and present it at check-in with the matching passport."
+    ],
+    "title": "Visitor travel authorisation",
+    "add": true
+  },
+  "SC": {
+    "url": "https://seychelles.govtas.com/en/pages/TA_INTRO",
+    "items": [
+      "Apply for Seychelles Travel Authorisation before departure. The visitor permit is assessed at arrival.",
+      "Upload the passport photo page and traveller portrait. Complete trip details and the required health and customs questions.",
+      "Pay through the official system and retain the approval.",
+      "Carry the return or onward ticket, confirmed accommodation and evidence of funds for the entire stay for immigration inspection."
+    ],
+    "title": "Travel authorisation and visitor permit",
+    "add": true
+  },
+  "TZ": {
+    "url": "https://www.in.tzembassy.go.tz/services/requirements-for-visa",
+    "items": [
+      "Choose the ordinary single-entry tourist route and check that the port of entry is supported.",
+      "Prepare a passport copy and completed form. Embassy applicants should bring two passport photographs. For online submission follow the digital image requirements.",
+      "Provide the flight itinerary, ticket or tour package receipt. Check any child consent and host requirements.",
+      "Pay the prescribed charge through the chosen channel and retain the decision. Check separate Zanzibar entry requirements if visiting the islands."
+    ],
+    "title": "Visitor visa"
+  },
+  "MA": {
+    "url": "https://www.acces-maroc.ma/assets/docs/Conditions%20utilisation%20eVisa%20-%20An.pdf",
+    "items": [
+      "For an ordinary Indian passport check Category A on Morocco’s eVisa service. It requires at least 90 days of passport validity from application.",
+      "Prepare a clear passport image and a recent colour photo measuring 35 by 45 mm, taken within six months.",
+      "Complete the form with your trip and contact details. Check each entry before payment and download the approved eVisa.",
+      "Carry the passport and approval. Keep return travel, accommodation and evidence of funds accessible for inspection."
+    ],
+    "title": "Visitor visa"
+  },
+  "MX": {
+    "url": "https://embamex.sre.gob.mx/india/en/consulares/visas",
+    "items": [
+      "First check whether a qualifying multiple-entry visa or permanent residence document exempts your trip. Verify the issuing country, validity and permitted activity with the Mexican embassy.",
+      "If applying for a tourist visa, choose the visitor category without paid activities. Prepare the completed form, passport, photograph and proof for the financial or sponsorship route selected.",
+      "Use the embassy’s official appointment system and upload documents as instructed. Keep the confirmation and carry originals for the interview.",
+      "Attend for photograph and fingerprints. If relying on an exemption, travel with the qualifying document and passport."
+    ],
+    "title": "Visitor visa"
+  },
+  "BR": {
+    "url": "https://ec-novadelhi.itamaraty.gov.br/",
+    "items": [
+      "Check which Brazilian consulate serves your Indian address. For tourism select the visitor visa category and open that post’s current document list.",
+      "For New Delhi, arrange the appointment through e-consular before attending. Tourist walk-ins are not accepted.",
+      "Prepare the passport, photo and application receipt. Check the post’s instructions for financial evidence, itinerary, accommodation and sponsorship before final submission.",
+      "Take the appointment confirmation and required originals. Keep your protocol number to follow the decision. Confirm the local checklist before using this preparation list."
+    ],
+    "title": "Visitor visa"
+  },
+  "AR": {
+    "url": "https://eindi.cancilleria.gob.ar/en/01-tourist-visa",
+    "items": [
+      "First check Argentina’s India-specific visa exemption for holders of a listed valid US visa or Green Card. The exact US visa class and tourism purpose matter.",
+      "If a consular visa is required, provide the signed form, passport valid six months at entry with two blank pages, and two recent 4 by 4 cm colour photos on white.",
+      "Prepare proof of income, round-trip reservation, accommodation or invitation and the travel plan. Avoid purchasing tickets before approval.",
+      "Submit originals and copies as directed by the consulate and attend the interview. If exempt, carry the qualifying original document with your passport."
+    ],
+    "title": "Visitor visa"
+  },
+  "FJ": {
+    "url": "https://www.immigration.gov.fj/visitors-permit",
+    "items": [
+      "Confirm your passport on Fiji’s visa-exemption list and check transit requirements for every connection. If a visa is required obtain it before travelling.",
+      "Carry the valid passport, return or onward ticket and permission to enter the next destination.",
+      "Have accommodation details and sufficient funds available for inspection.",
+      "Request the holiday visitor permit at arrival. Check its expiry and activity limits before leaving immigration."
+    ],
+    "title": "Holiday visitor permit",
+    "add": true
+  },
+  "CX": {
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm5555.html",
+    "items": [
+      "For a study permit extension inside Canada, check the expiry and passport validity. IRCC instructs students to apply at least 30 days before expiry.",
+      "Consult the current IMM 5555 checklist and your personalised online list. Prepare the passport, current permit, financial evidence and any required digital photograph.",
+      "Request an acceptance or enrolment letter from the designated learning institution. Upload it in the acceptance-letter field and confirm the institution can validate it.",
+      "Check whether a provincial or territorial attestation or Quebec document applies. Complete the in-Canada application and pay the required government charges.",
+      "Keep the submission proof and monitor IRCC messages. If status has expired, check restoration eligibility separately. An extension does not renew a travel visa."
+    ],
+    "title": "Study permit extension"
+  },
+  "FR": {
+    "url": "https://france-visas.gouv.fr/en/inde",
+    "items": [
+      "Use the France-Visas assistant for the exact trip and save its personalised document list. Complete the application before scheduling with VFS India.",
+      "Provide a working email for appointment confirmation. Bring that confirmation, the generated form and the documents listed for tourism or private accommodation.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "CH": {
+    "url": "https://www.schweiz-indien.eda.admin.ch/dam/en/eda-cms/Ge-fqqWRnxrs/Checklist_Tourist-En.pdf",
+    "items": [
+      "Use the Swiss tourist checklist for India and Bhutan. File at the designated local VFS centre and organise the passport copies and reservations in checklist order.",
+      "For a multi-country trip show how Switzerland is the main destination. Follow the Swiss financial and occupation evidence sections for each traveller.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "DE": {
+    "url": "https://india.diplo.de/in-de/2674158-2674158",
+    "items": [
+      "Print all pages of the signed application including barcodes. Add a personal cover letter with the route and intended transport.",
+      "Employees should add leave evidence, three months of stamped bank statements and the last two assessment years of ITR acknowledgements or Form 16. Self-employed applicants should include company registration and financial evidence.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "IT": {
+    "url": "https://consmumbai.esteri.it/en/servizi-consolari-e-visti/servizi-per-il-cittadino-straniero/visa-checklists/",
+    "items": [
+      "Select the tourist form and corresponding checklist on the responsible Italian consulate’s page. Mumbai provides a separate list for each visa purpose.",
+      "Check passport observations before filing. Use the private hospitality instructions if staying with a host and attach transport details between overnight stops.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "ES": {
+    "url": "https://india.blsspainvisa.com/assets/pdf/english/Tourist-Visa.pdf",
+    "items": [
+      "For Mumbai jurisdiction include a cover letter explaining the trip and six months of signed, stamped bank statements for the applicant and any sponsor.",
+      "For private stays check the Spanish police invitation requirement. Submit through the correct BLS centre with the tourism or private visit list.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "NL": {
+    "url": "https://www.netherlandsworldwide.nl/visa-the-netherlands/checklist-schengen-visa-tourism/india",
+    "items": [
+      "Use the Netherlands India checklist. Obtain personal statements for the past three months stamped and signed by the bank and prepare the requested Indian tax evidence.",
+      "For a child with one parent bring notarised consent from the absent parent unless an exception applies. For a child travelling alone check both guardians’ consent and custody requirements.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "AT": {
+    "url": "https://www.vfsglobal.com/one-pager/austria/india/english/pdf/Visa-for-Tourism-Checklist-Apr-26.pdf",
+    "items": [
+      "Complete and sign the Austrian tourist application in English or German. Prepare one compliant photograph and check the passport conditions against the current VFS India PDF.",
+      "Follow the Austrian evidence order for transport, lodging and financial support. Choose a different checklist if the main purpose is a private invitation.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "GR": {
+    "url": "https://in-gr.gvcworld.eu/en/visa-info-tourism",
+    "items": [
+      "Download and complete the tourism checklist from the Greek Global Visa Center World India page. Match the centre to your Indian residence.",
+      "Use the tourism evidence list for hotel stays. For a private host, select the family or friends route and check its invitation requirements before booking.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "PT": {
+    "url": "https://visa.vfsglobal.com/one-pager/portugal/india/english/index.html",
+    "items": [
+      "Check whether the Portuguese embassy or the Goa consulate handles your Indian residence. Download the corresponding VFS tourism checklist before arranging submission.",
+      "Match accommodation and internal travel bookings to the consular itinerary. For hosted stays check the applicable responsibility form and supporting host evidence.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "CZ": {
+    "url": "https://mzv.gov.cz/mumbai/en/consular_information/index.html",
+    "items": [
+      "Residents of Gujarat fall under the Czech consulate in Mumbai. Confirm the designated filing location for your address before securing an appointment.",
+      "Use the Czech short-stay tourism instructions. For private stays check the invitation route before substituting host evidence for hotel bookings.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "HU": {
+    "url": "https://mumbai.mfa.gov.hu/hu/schengen-visa",
+    "items": [
+      "Check the Hungarian consulate serving your residence. For tourism the Mumbai mission lists a travel-agency certificate or a prepaid accommodation reservation for an individual visit.",
+      "Match every overnight stop to the itinerary and check any provider cancellation terms before making a commitment.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "NO": {
+    "url": "https://www.norway.no/globalassets/2-world/india/checklist/tourist-visa-document-checklist-july-18.pdf",
+    "items": [
+      "Complete the online Norway application. Sign the cover letter received by email and include it with the tourist checklist.",
+      "Use A4 copies without staples or pins. Arrange authorised translations for documents outside the languages accepted by the mission and identify the translator.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "SE": {
+    "url": "https://www.swedenabroad.se/globalassets/ambassader/indien-new-delhi/documents/sweden-tourist-checklist.pdf",
+    "items": [
+      "Check the Swedish tourist list for India. Prepare application form 119031 and a recent white-background photo measuring 35 by 45 mm, less than six months old.",
+      "Bring the original travel document and requested copies. Include accommodation evidence for the full itinerary and check supporting documents by occupation.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  },
+  "DK": {
+    "url": "https://um.dk/indien/en/travel-and-residence/practical-information/visa/document-checklists",
+    "items": [
+      "When applying directly to Denmark use ApplyVisa and prepare the passport and payment card for the online process. Bring the signed cover letter and the Danish tourism checklist to VFS.",
+      "If another Schengen state represents Denmark for your application, follow that state’s filing system instead of ApplyVisa.",
+      "Check your profile against the local list. Employees should check leave and payslips, owners business registration and tax records, students enrolment, and retired travellers pension evidence.",
+      "For sponsored travel check the sponsor’s undertaking, ID, relationship and bank evidence. For minors check birth records, guardian IDs, custody and non-travelling parent consent requirements."
+    ],
+    "title": "Schengen visitor visa"
+  }
+}
