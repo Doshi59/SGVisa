@@ -277,3 +277,27 @@ test('country guides carry their own colours and keep requirements and travel pr
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+test('landing heroes keep their headings legible and their imagery relevant',async({page})=>{
+  for(const width of [390,768,1280]){
+    await page.setViewportSize({width,height:800});
+    for(const [path,selector,asset] of [
+      ['/about.html','.pagehead','chirag-doshi.png'],['/services.html','.hero-services','sg-business.webp'],
+      ['/visa-finder/','.sx-finder-hero','sg-passport.webp'],['/travel-essentials/','.sg-directory-hero','sg-transit.webp'],
+      ['/contact.html','.hero-contact',null]]){
+      await page.goto(path);
+      const hero=page.locator(selector).first();
+      await expect(hero).toBeVisible();
+      const info=await hero.evaluate(el=>({
+        size:parseFloat(getComputedStyle(el.querySelector('h1')).fontSize),
+        image:getComputedStyle(el,'::after').backgroundImage,
+        display:getComputedStyle(el,'::after').display,
+        overflow:document.documentElement.scrollWidth>innerWidth
+      }));
+      expect(info.size,path).toBeGreaterThanOrEqual(32);
+      expect(info.overflow,path).toBe(false);
+      if(asset)expect(info.image,path).toContain(asset);
+      else expect(info.display,path).toBe('none');
+    }
+  }
+});

@@ -3,7 +3,7 @@ export const servicesDescription = 'Find Shiksha Guide visa application support 
 
 export function servicesView() {
   return '<div id="services-experience" class="sx">' +
-    '<div class="sx-hero"><div class="shell sx-global-intro"><div class="sx-intro">' +
+    '<div class="sx-hero hero-services"><div class="shell sx-global-intro"><div class="sx-intro">' +
     '<h1>Visa services for Indian travellers</h1>' +
     '<p>Choose a destination or a visa type to see how Shiksha Guide can help you apply.</p>' +
     '<a class="sx-primary" href="#visa-service-list">Explore destinations ↓</a>' +
@@ -22,8 +22,8 @@ export function servicesView() {
 }
 
 export function contactView() {
-  return '<div class="sx sx-contact"><div class="sx-hero"><div class="shell sx-contact-heading">' +
-    '<h1>Contact Shiksha Guide Visa Hub</h1><p>Ask about a visa service or tell us about your trip.</p></div></div>' +
+  return '<div class="sx sx-contact"><div class="sx-hero hero-contact"><div class="shell sx-contact-heading">' +
+    '<h1>Contact Shiksha Guide Visa Hub</h1><p>Ask about your documents, fees or an upcoming trip.</p><a class="sx-primary" href="#enquiry">Send an enquiry ↓</a></div><aside class="hero-office"><strong>Surat office</strong><span>The Junomoneta Tower · Pal Gam</span><a href="tel:+919924619959">+91 99246 19959</a></aside></div>' +
     '<div class="shell sx-contact-layout"><section class="sx-explorer" id="enquiry" aria-labelledby="contact-enquiry-title">' +
     '<h2 id="contact-enquiry-title">Send a visa enquiry</h2><div data-visa-contact>' +
     '<a href="/enquire/">Open the enquiry form</a></div></section>' +

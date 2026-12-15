@@ -73,12 +73,12 @@ function directoryPage() {
     button('Find visa requirements', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
   return '<div class="sg-scene sg-directory-hero"><h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p></div><h2>Search destinations</h2>' +
-    journeyFields() + '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
+    '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
     '<label class="field">Region<select id="region"><option value="">All regions</option>' +
     regions.map(item => '<option>' + e(item) + '</option>').join('') + '</select></label></div>' +
     '<p id="directory-count" role="status"></p>' +
     '<div class="grid" id="destinations">' + directoryCards(page.module, directory) + '</div>' +
-    (page.module === 'travel' ? visaEntryResources() : '');
+    '<details class="finder-profile"><summary>Personalise your travel checklist</summary>'+journeyFields()+'</details>'+visaEntryResources();
 }
 
 function destinationPage() {

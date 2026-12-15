@@ -66,6 +66,7 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
         if (!html.includes('id="sg-departure"')) throw Error('Missing homepage introduction');
       }
       if (name === 'student-plan.html') html = html.replace('</body>', explorerTags + '</body>');
+      html = html.replace(/<html\b/i, '<html data-sg-page="'+name.replace(/\.html$/,'')+'"');
       const rawCountry = /^visa-([a-z]{2})\.html$/.exec(name)?.[1].toUpperCase();
       const country = rawCountry === 'UK' ? 'GB' : rawCountry;
       const section = ({'index.html':'/','about.html':'/about.html','services.html':'/services.html','contact.html':'/contact.html'})[name]
