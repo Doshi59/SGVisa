@@ -28,3 +28,30 @@ test('visitor and study guide content stays separate and printable',async({page}
   await page.locator('#purpose').selectOption('Student');
   await expect(page.locator('#au-information')).toBeEmpty();
 });
+
+test('slow checklist responses preserve the open panel and never show a premature enquiry',async({page})=>{
+  let release;
+  const pending=new Promise(resolve=>{release=resolve});
+  await page.route('**/rest/v1/**',async route=>{
+    const table=new URL(route.request().url()).pathname.split('/').pop();
+    if(table==='hub_service_checklist_versions')await pending;
+    const json={
+      hub_country_visibility:[{country_code:'JP',visible:true}],
+      hub_services:[{id:'jp',title:'Visitor visa',country_code:'JP',active:true,public_visible:true,purpose:'Tourist / Visitor'}],
+      hub_service_checklist_versions:[{service_id:'jp',state:'published',items:batch.JP.items,source_url:batch.JP.url}]
+    }[table]||[];
+    await route.fulfill({json});
+  });
+  await page.goto('/visa-guide/jp/',{waitUntil:'domcontentloaded'});
+  const panel=page.locator('.sg-document-panel');
+  try{
+    await panel.locator('summary').click();
+    await expect(panel).toContainText('Loading document checklist');
+    await expect(panel.locator('[data-enquiry-link]')).toHaveCount(0);
+  }finally{release()}
+  await expect(panel.locator('progress')).toBeVisible();
+  await panel.locator('input').first().check();
+  await expect(panel.locator('progress')).toHaveJSProperty('value',1);
+  await panel.locator('input').first().uncheck();
+  await expect(panel.locator('progress')).toHaveJSProperty('value',0);
+});

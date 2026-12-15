@@ -5,7 +5,7 @@ import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
 import { db } from './client.js';
 import { countryServicesMarkup, mountCountryServices } from './country-services.js';
 import { flagMarkup } from './finder.js';
-import { loadCatalogue, loadServiceChecklists, serviceCards } from './services.js';
+import { loadCatalogue, fillDocuments, loadServiceChecklists, serviceCards } from './services.js';
 import { directory, featuredCountries as featured, matchesDestination, escape as e, pathFor } from './shared.js';
 
 bindPublicEnquiry();
@@ -129,15 +129,15 @@ async function start(panel) {
     results.innerHTML = '<div class="sx-selected"><div class="sx-country-title">' +
       flagMarkup(selected) + '<h3 tabindex="-1">' + e(country.name) + '</h3></div>' +
       '<button type="button" class="sx-back" data-sx-reset>← All matching destinations</button></div>' +
-      '<div class="sx-offers">' + serviceCards(matching, [], true) + '</div>' +
+      '<div class="sx-offers">' + serviceCards(matching, null, true) + '</div>' +
       '<p class="sx-country-links"><a href="' + pathFor('visa', selected) + '">Read the ' + e(country.name) +
       ' visa guide</a></p>';
     const outlet = results.querySelector('.sx-offers');
     loadServiceChecklists(db, matching.map(offer => offer.id), true).then(versions => {
-      if (revision !== active || !versions.length) return;
-      outlet.innerHTML = serviceCards(matching, versions, true);
+      if (revision !== active) return;
+      fillDocuments(outlet, matching, versions);
     }).catch(() => {
-      if (revision === active) status.textContent += ' · Document checklists are temporarily unavailable.';
+      if (revision === active) fillDocuments(outlet, matching, false);
     });
   }
 

@@ -1,7 +1,7 @@
 import { db } from './client.js';
 import { directory, escape as e, pathFor } from './shared.js';
 import { flagMarkup } from './finder.js';
-import { loadServiceChecklists, serviceCards } from './services.js';
+import { fillDocuments, loadServiceChecklists, serviceCards } from './services.js';
 
 const typeNames = { 'Tourist / Visitor': 'Visitor', Student: 'Study', 'Family / Dependent': 'Family or dependent', Work: 'Work permits' };
 
@@ -39,7 +39,7 @@ export async function mountCountryServices(panel, catalogue) {
     '<p class="sx-country-links"><a href="/visa-finder/">Find visa requirements</a></p>';
   const cards = outlet.querySelector('.sx-offers');
   const status = outlet.querySelector('.sx-status');
-  let versions = [];
+  let versions = null;
   function update() {
     outlet.querySelectorAll('[data-country-purpose]').forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.countryPurpose === current)));
@@ -66,8 +66,9 @@ export async function mountCountryServices(panel, catalogue) {
   update();
   try {
     versions = await loadServiceChecklists(db, offers.map(offer => offer.id), true);
-    if (versions.length && panel.isConnected) update();
+    if (panel.isConnected) fillDocuments(cards, offers, versions);
   } catch {
-    status.textContent += ' · Document checklists are temporarily unavailable.';
+    versions = false;
+    fillDocuments(cards, offers, versions);
   }
 }

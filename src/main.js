@@ -19,7 +19,7 @@ import { db, result, knowledgeFields } from './client.js';
 import { directory, matchesDestination, purposes, pathFor, pageFor, pageTitle, publicHeader, publicFooter, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
-import { checklistDetails, loadCatalogue, catalogueFilters, loadServiceChecklists, serviceCards } from './services.js';
+import { checklistDetails, loadCatalogue, catalogueFilters, fillDocuments, loadServiceChecklists, serviceCards } from './services.js';
 import { entryPage, entryResults, visaEntryResources } from './indian-passport-entry.js';
 
 bindPublicEnquiry();
@@ -197,9 +197,9 @@ async function refreshServices() {
     outlet.innerHTML = filters + '<div data-offers>' + serviceCards(matches) + '</div>';
     try {
       const versions = await loadServiceChecklists(db, matches.map(row => row.id), true);
-      if (versions.length && outlet.isConnected) outlet.querySelector('[data-offers]').innerHTML = serviceCards(matches, versions);
+      if (outlet.isConnected) fillDocuments(outlet, matches, versions);
     } catch {
-      outlet.insertAdjacentHTML('afterbegin','<p>Document checklists are temporarily unavailable.</p>');
+      fillDocuments(outlet, matches, false);
     }
   } catch {
     outlet.textContent = 'The service catalogue is temporarily unavailable. Contact Shiksha Guide to check availability.';

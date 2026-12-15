@@ -156,7 +156,7 @@ test('extension preparation stays on site without publishing an unreviewed check
   await page.getByText('What to prepare', {exact:true}).click();
   await expect(page.locator('.sx-offers')).toContainText('expiry date on your current permission');
   await expect(page.locator('.sx-offers a[href^="http"]')).toHaveCount(0);
-  await page.locator('.sx-offers summary').last().click();
+  await page.locator('.sx-offers summary').filter({hasText:'Visa application checklist'}).click();
   await expect(page.getByRole('link',{name:'Ask for the document checklist'})).toBeVisible();
 });
 

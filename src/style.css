@@ -115,10 +115,4 @@ textarea{min-height:6rem;resize:vertical}
 .journey [data-clear-journey]{margin-top:16px}
 .journey li{margin:.5em 0}
 
-.sg-documents{overflow-wrap:anywhere;line-height:1.55}
-.sg-documents label{display:flex;align-items:flex-start;gap:.65rem;padding:.85rem 0;border-bottom:1px solid #8795aa55;cursor:pointer;font-weight:400}
-.sg-documents input[type=checkbox]{flex:none;width:1.2rem;height:1.2rem;accent-color:#13715e;margin:.2rem 0 0}
-.sg-documents input:checked+span{border-left:3px solid #339a7a;padding-left:.6rem}
 .finder-grid .priority-region{grid-column:1/-1;margin:1.3rem 0 .15rem}
-.sg-paper{display:none}
-@media print{body:has(>.sg-paper)>*:not(.sg-paper){display:none!important}body>.sg-paper{display:block!important;color:black;background:white;font-size:11pt}body>.sg-paper label{break-inside:avoid;display:block;padding:6pt 0}}

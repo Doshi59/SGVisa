@@ -90,26 +90,44 @@ export function checklistDetails(version, staff = false) {
     (staff && source ? '<p><a href="' + e(source) + '" target="_blank" rel="noopener noreferrer">Official checklist source</a></p>' : '');
 }
 
-export function serviceCards(rows, versions = [], compact = false) {
+// Keep the summary, keyboard focus and other expanded panels intact while data arrives.
+function documentContent(row, versions) {
+  if (versions === null) return '<p role="status">Loading document checklist…</p>';
+  if (versions === false) return '<p role="status">Document checklists are temporarily unavailable. Reload to try again.</p>';
+  const checklist = versions.find(version => version.service_id === row.id);
+  const country = directory.find(item => item.code === row.country_code)?.name;
+  if (checklist) return interactiveChecklist(checklist, [country, row.title].filter(Boolean).join(' · '));
+  const query = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
+  const source = safeSource(row.official_source_url);
+  return '<p>A reviewed document checklist is not available online for this service. ' +
+    (source ? '<a href="' + e(source) + '" target="_blank" rel="noopener noreferrer">Check the official instructions</a> · ' : '') +
+    '<a data-enquiry-link href="/enquire/?' + e(query.toString()) + '">Ask for the document checklist</a>.</p>';
+}
+
+export function fillDocuments(container, rows, versions) {
+  const services = new Map(rows.map(row => [row.id, row]));
+  container.querySelectorAll('[data-document-service]').forEach(el => {
+    const row = services.get(el.dataset.documentService);
+    if (row) el.innerHTML = documentContent(row, versions);
+  });
+}
+
+export function serviceCards(rows, versions = null, compact = false) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
     const country = directory.find(item => item.code === row.country_code)?.name;
     const prepare = (row.purpose === 'Student' ? '<p><a class="button" href="/visa-guide/'+row.country_code.toLowerCase()+'/?purpose=Student#study-process">Student visa process, costs and tests</a></p>' : '') + '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
-    const checklist = versions.find(version => version.service_id === row.id);
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
     const fees = publicFees(row.hub_fee_lines, link);
-    const reviewed = checklist ? interactiveChecklist(checklist,[country,row.title].filter(Boolean).join(' · ')) :
-      '<p>A reviewed document checklist is not available online for this service. ' +
-      '<a data-enquiry-link href="' + link + '">Ask for the document checklist</a>.</p>';
-    const documents = '<details><summary>Visa application checklist</summary>' + reviewed + '</details>';
+    const documents = '<details class="sg-document-panel"><summary>Visa application checklist</summary>' +
+      '<div data-document-service="' + e(row.id) + '">' + documentContent(row, versions) + '</div></details>';
     const trip = row.country_code && row.purpose ? '<p><a href="' + e(pathFor('travel', row.country_code) +
       '?purpose=' + encodeURIComponent(row.purpose)) + '">Travel preparation checklist</a></p>' : '';
     if (compact) return '<article class="tile"><p class="sx-offer-type">' + e(row.purpose) + '</p><h2>' + e(row.title) + '</h2>' +
-      '<details><summary>What’s included and fees</summary><p>' + e(row.included) + '</p>' +
+      documents + '<details><summary>What’s included and fees</summary><p>' + e(row.included) + '</p>' +
       (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
-      prepare +
-      documents + trip +
+      prepare + trip +
       '<p><a class="sx-primary" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
     return '<article class="tile"><h2>' + e(row.title) + '</h2>' +
       ([country, row.purpose].some(Boolean) ? '<p>' + [country, row.purpose].filter(Boolean).map(e).join(' · ') + '</p>' : '') +
