@@ -1,3 +1,4 @@
+import { verifiedLandmarks } from './landmark-media.js';
 import './services-explorer.css';
 import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
 import { db } from './client.js';
@@ -47,25 +48,19 @@ async function start(panel) {
     offers = await loadCatalogue(db);
     if (!offers) throw new Error('Catalogue unavailable');
     if (!offers.length) {
-      panel.querySelector('.sx-featured')?.remove();
       panel.querySelector('#sx-service-overview').innerHTML = '<p>There are no published services at present. <a href="/enquire/">Ask our team</a>.</p>';
       return;
     }
   } catch {
-    panel.querySelector('.sx-featured')?.remove();
     controls.insertAdjacentHTML('afterbegin', '<p>Live service availability could not be loaded.</p>');
     return;
   } finally {
     controls.removeAttribute('aria-busy');
   }
   const countries = Map.groupBy(offers, offer => offer.country_code);
-  for (const link of panel.querySelectorAll('.sx-feature-link')) {
-    if (!countries.has(link.dataset.sxCountry)) link.closest('figure').remove();
-  }
-  const categoryHeadings = { 'Tourist / Visitor': 'Visitor & tourist visas', Student: 'Study visas & permits', 'Family / Dependent': 'Family & dependent visas', Work: 'Work permits' };
   const availableTypes = [...new Set(offers.map(offer => offer.purpose).filter(Boolean))];
   const typeLabel = value => types[value] || value;
-  const countLabel = count => count === 1 ? '1 service' : count + ' services';
+
   const pageSize = 12;
   const params = new URL(location.href).searchParams;
   let mode = params.get('type') ? 'type' : 'country';
@@ -79,8 +74,8 @@ async function start(panel) {
   overview.innerHTML = '<div class="sg-service-cards">' + featuredCodes.map(code => {
     const name = countryNames.get(code).name;
     const categories = [...new Set(countries.get(code).map(row => typeLabel(row.purpose)))];
-    const photo=['CA','US','GB','SG','AE','FR','JP','DE'].includes(code) ? '<img class="sg-card-photo" src="/staging-destination-media/photos/'+code.toLowerCase()+'.jpg" alt="" loading="lazy">' : '';
-    return '<article class="sg-service-card">' + photo + flagMarkup(code) + '<h3>'+e(name)+'</h3><p>'+categories.map(e).join(' · ')+'</p><a href="'+pathFor('visa',code)+'">View visa details</a> · <a href="/enquire/?country='+code+'">Enquire now</a></article>';
+    const photo=Object.hasOwn(verifiedLandmarks,code) ? '<img class="sg-card-photo" src="/staging-destination-media/photos/'+code.toLowerCase()+'.jpg" alt="" loading="lazy">' : '';
+    return '<article class="sg-service-card">' + photo + flagMarkup(code) + '<h3>'+e(name)+'</h3><p>'+categories.map(e).join(' · ')+'</p><div class="sg-card-actions"><a href="'+pathFor('visa',code)+'">View visa details</a> · <a href="/enquire/?country='+code+'">Enquire now</a></div></article>';
   }).join('')+'</div><p><a href="#find-services">View all countries</a> · <a href="/indian-passport-entry/">Filter by entry requirements</a></p>';
   const regions = [...new Set(directory.filter(item => countries.has(item.code)).map(item => item.region))].sort();
   controls.innerHTML =
@@ -126,7 +121,7 @@ async function start(panel) {
     const active = ++revision;
     const country = countryNames.get(selected);
     const matching = countries.get(selected).filter(offer => !visaType || offer.purpose === visaType);
-    status.textContent = country.name + ' · ' + countLabel(matching.length);
+    status.textContent = country.name;
     results.innerHTML = '<div class="sx-selected"><div class="sx-country-title">' +
       flagMarkup(selected) + '<h3 tabindex="-1">' + e(country.name) + '</h3></div>' +
       '<button type="button" class="sx-back" data-sx-reset>← All matching destinations</button></div>' +
@@ -160,8 +155,7 @@ async function start(panel) {
       const priority = code => featured.includes(code) ? featured.indexOf(code) : featured.length;
       return priority(a.code) - priority(b.code) || a.name.localeCompare(b.name);
     });
-    status.textContent = matches.length ? matches.length + (matches.length === 1 ? ' destination' : ' destinations') +
-      (visaType ? ' for ' + typeLabel(visaType).toLowerCase() : '') : 'No matching destinations.';
+    status.textContent = matches.length ? '' : 'No matching destinations.';
     results.innerHTML = matches.length ? '<div class="sx-country-grid">' + matches.slice(0, limit).map(country => {
       const relevant = countries.get(country.code).filter(offer => !visaType || offer.purpose === visaType);
       const category = [...new Set(relevant.map(offer => typeLabel(offer.purpose)).filter(Boolean))].join(' · ');
@@ -182,18 +176,13 @@ async function start(panel) {
     else showDestinations();
   }
 
-  function select(code, isFeatured) {
+  function select(code) {
     if (!countries.has(code)) return false;
-    if (isFeatured) {
-      mode = 'country';
-      visaType = '';
-    }
     selected = code;
     render();
     history.pushState({}, '', urlFor());
     results.querySelector('h3').focus({ preventScroll: true });
-    if (isFeatured) controls.closest('section').scrollIntoView({ block: 'start' });
-    else if (results.getBoundingClientRect().top < 100) results.scrollIntoView({ block: 'start' });
+    if (results.getBoundingClientRect().top < 100) results.scrollIntoView({ block: 'start' });
     return true;
   }
 
@@ -214,7 +203,7 @@ async function start(panel) {
     }
     const countryLink = event.target.closest('[data-sx-country]');
     if (countryLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      if (select(countryLink.dataset.sxCountry, countryLink.classList.contains('sx-feature-link'))) event.preventDefault();
+      if (select(countryLink.dataset.sxCountry)) event.preventDefault();
       return;
     }
     const button = event.target.closest('button');

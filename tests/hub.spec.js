@@ -5,10 +5,10 @@ const ownerId = '10000000-0000-4000-8000-000000000001';
 
 test('public directory, direct routes, browser checklist and metadata', async ({ page }) => {
   await page.goto('/travel-essentials/');
-  await expect(page.getByRole('status')).toHaveText('249 destinations');
+  await expect(page.locator('#destinations .tile')).toHaveCount(249);
   await page.getByLabel('Region').selectOption('Europe');
   await page.getByRole('searchbox', { name: 'Search destinations' }).fill('aland');
-  await expect(page.getByRole('status')).toHaveText('1 destination');
+  await expect(page.locator('#destinations .tile')).toHaveCount(1);
   await page.getByRole('link', { name: /Åland Islands/ }).click();
   await expect(page).toHaveURL(/\/travel-essentials\/ax\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Åland Islands');
@@ -128,10 +128,10 @@ test('visa finder filters destinations and preserves purpose across both guide l
   await mockOffers(page);
   await page.goto('/visa-finder/');
   await expect(page.getByRole('heading', { name: 'Visa by Destination' })).toBeVisible();
-  await expect(page.locator('#finder-count')).toHaveText('2 destinations');
+  await expect(page.locator('#finder-results article')).toHaveCount(2);
   await page.getByLabel('Region').selectOption('North America');
   await page.getByRole('searchbox', { name: 'Search destination' }).fill('United States');
-  await expect(page.locator('#finder-count')).toHaveText('1 destination');
+  await expect(page.locator('#finder-results article')).toHaveCount(1);
   const card = page.locator('#finder-results').locator('article');
   await expect(card).toContainText('United States');
   await page.getByLabel('Purpose of travel').selectOption('Student');

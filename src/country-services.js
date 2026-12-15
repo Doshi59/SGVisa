@@ -44,7 +44,7 @@ export async function mountCountryServices(panel, catalogue) {
     outlet.querySelectorAll('[data-country-purpose]').forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.countryPurpose === current)));
     const matched = offers.filter(offer => !current || offer.purpose === current);
-    status.textContent = matched.length === 1 ? '1 available service' : matched.length + ' available services';
+    status.textContent = matched.length ? '' : 'No matching services.';
     cards.innerHTML = serviceCards(matched, versions, true);
   }
   outlet.addEventListener('click', event => {

@@ -84,6 +84,23 @@ test('public services respect scope, region cards, aliases and country changes',
   await expect(page.locator('#destinations')).toContainText('Australia');
 });
 
+test('destination cards remain readable at mobile, tablet and desktop sizes in both themes', async ({page}) => {
+  await page.goto('/services.html');
+  const card = page.locator('#sx-service-overview article').first();
+  for (const width of [375,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    for (const dark of [false,true]) {
+      if (await page.locator('html').evaluate(el => el.classList.contains('dark')) !== dark)
+        await page.locator('.sg-theme').click();
+      await expect(card.getByRole('heading')).toHaveText('Canada');
+      await expect(card.getByRole('link',{name:'View visa details'})).toBeVisible();
+      await expect(card).toHaveCSS('background-color',dark ? 'rgb(23, 38, 61)' : 'rgb(255, 255, 255)');
+      await expect(card.getByRole('heading')).toHaveCSS('color',dark ? 'rgb(241, 245, 250)' : 'rgb(25, 43, 67)');
+      await expect(page.locator('header summary,.sx-feature-link')).toHaveCount(0);
+    }
+  }
+});
+
 test('Ask searches the local guide index and keeps question text off the network', async ({page}) => {
   const requests = [];
   page.on('request', req => requests.push(req.url() + ' ' + (req.postData() || '')));
@@ -202,10 +219,9 @@ test('three automatic hero slides and compact attribution on mobile', async ({pa
   for (const n of [1,2,3,1]) await expect(hero).toContainText('0'+n+' / 03',{timeout:7500});
   for (const url of ['/services.html','/services/']) {
     await page.goto(url);
-    await expect(page.locator('.sx-feature figcaption')).toHaveCount(0);
-    await expect(page.locator('.sx-feature-link')).toHaveCount(2);
-    await page.locator('.sx-credits summary').click();
-    await expect(page.locator('.sx-credits a')).toHaveCount(4);
+    await expect(page.locator('.sx-feature-link')).toHaveCount(0);
+    await expect(page.locator('#sx-service-overview h3').first()).toHaveText('Canada');
+    await expect(page.locator('.sg-footer a[href="/photo-credits.html"]')).toBeVisible();
   }
 });
 

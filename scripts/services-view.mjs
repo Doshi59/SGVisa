@@ -1,28 +1,13 @@
-const features = [
-  ['CA', 'Canada', 'Study, visit, family and work permits', '/visa-ca.html', 'Toronto skyline', 'Runner1928', 'CN_Tower_Toronto_Canada_and_Rogers_Centre.jpg'],
-  ['US', 'United States', 'B1/B2 visitor and F-1 student visas', '/visa-us.html', 'Statue of Liberty', 'Andrew Maiman', 'Statue_of_Liberty_from_front.jpg'],
-];
-
 export const servicesTitle = 'Visa Services from India | Visitor, Study, Family & Work | Shiksha Guide';
 export const servicesDescription = 'Find Shiksha Guide visa application support by country or visa type. Browse visitor, study, family and work visa support, then check services for your destination.';
 
-export function servicesView(media) {
-  const featured = features.map(([code, name, summary, href]) =>
-    '<figure class="sx-feature"><a href="' + href + '" data-sx-country="' + code + '"' +
-    ' class="sx-feature-link">' +
-    (media ? '<img class="sx-landmark" src="/staging-destination-media/photos/' + code.toLowerCase() +
-      '.jpg" width="900" height="600" alt="" decoding="async">' : '') +
-    '<span class="sx-feature-copy">' +
-    (media ? '<img class="sx-flag" src="/staging-destination-media/flags/' + code.toLowerCase() +
-      '.svg" width="30" height="20" alt="">' : '') +
-    '<strong>' + name + '</strong><span>' + summary + '</span></span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
-    '</figure>').join('');
+export function servicesView() {
   return '<div id="services-experience" class="sx">' +
-    '<div class="sx-hero"><div class="shell sx-hero-layout"><div class="sx-intro">' +
+    '<div class="sx-hero"><div class="shell sx-global-intro"><div class="sx-intro">' +
     '<h1>Visa services for Indian travellers</h1>' +
     '<p>Choose a destination or a visa type to see how Shiksha Guide can help you apply.</p>' +
-    '<a class="sx-primary" href="#visa-service-list">See all visa services ↓</a>' +
-    '</div><div class="sx-featured" aria-label="Featured destinations">' + featured + '</div></div></div>' +
+    '<a class="sx-primary" href="#visa-service-list">Explore destinations ↓</a>' +
+    '</div></div></div>' +
     '<div class="shell sx-body"><section id="visa-service-list" class="sx-explorer" aria-labelledby="visa-service-title">' +
     '<h2 id="visa-service-title">Visa services we offer</h2><div id="sx-service-overview"><p>Browse <a href="/service-catalogue/">all available visa services</a>.</p></div></section>' +
     '<section id="find-services" class="sx-explorer" aria-labelledby="sx-title">' +
@@ -33,11 +18,7 @@ export function servicesView(media) {
     '<a href="/indian-passport-entry/"><strong>Worldwide visitor entry</strong><span>Visa-free, arrival, ETA, eVisa and regular visa routes.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
     '<a href="/travel-essentials/"><strong>Travel Help</strong><span>Prepare your documents, baggage and airport checklist.</span><span class="sx-arrow" aria-hidden="true">↗</span></a>' +
     '</section>' +
-    (media ? '<details class="sx-credits" style="margin:24px 0;font-size:14px"><summary style="cursor:pointer">Photo credits</summary>' +
-      features.map(([, name, , , landmark, author, file]) =>
-        '<p>' + name + ' · <a href="https://commons.wikimedia.org/wiki/File:' + file + '">' + landmark + ' · ' + author +
-        '</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized</p>').join('') +
-      '</details>' : '') + '</div></div>';
+    '</div></div>';
 }
 
 export function contactView() {

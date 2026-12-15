@@ -69,13 +69,12 @@ export async function loadServiceChecklists(db, ids, published = false) {
 
 export function catalogueFilters(rows, country, type, embedded, fixedCountry) {
   const codes = new Set(rows.map(row => row.country_code));
-  const regions = Map.groupBy(directory.filter(item => codes.has(item.code) || (item.code === country && serviceDestination(country))), item => item.region);
+  const destinations = directory.filter(item => codes.has(item.code) || item.code === country && serviceDestination(country));
   const option = (value, name, selected) => '<option value="' + e(value) + '"' + (value === selected ? ' selected' : '') + '>' + e(name) + '</option>';
-  const countryOptions = ['CA','US'].filter(code => codes.has(code)).map(code => option(code, directory.find(item => item.code === code).name, country)).join('') +
-    [...regions].map(([region, items]) => {
-      const options = items.filter(item => !['US', 'CA'].includes(item.code)).map(item => option(item.code, item.name, country)).join('');
-      return options ? '<optgroup label="' + e(region) + '">' + options + '</optgroup>' : '';
-    }).join('');
+  const pinned = ['CA','US'];
+  const rank = code => pinned.includes(code) ? pinned.indexOf(code) : pinned.length;
+  const countryOptions = destinations.sort((a,b) => rank(a.code)-rank(b.code) || a.name.localeCompare(b.name))
+    .map(item => option(item.code, item.name, country)).join('');
   const types = [...new Set(rows.map(row => row.purpose).filter(Boolean))].sort();
   return '<form id="service-search" class="row" action="/service-catalogue/" method="get" aria-label="Search services">' +
     (embedded ? '<input type="hidden" name="embed" value="' + (fixedCountry ? 'country' : '1') + '">' : '') +

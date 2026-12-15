@@ -75,7 +75,7 @@ function directoryPage() {
     journeyFields() + '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
     '<label class="field">Region<select id="region"><option value="">All regions</option>' +
     regions.map(item => '<option>' + e(item) + '</option>').join('') + '</select></label></div>' +
-    '<p id="directory-count" role="status">' + directory.length + ' destinations</p>' +
+    '<p id="directory-count" role="status"></p>' +
     '<div class="grid" id="destinations">' + directoryCards(page.module, directory) + '</div>' +
     (page.module === 'travel' ? visaEntryResources() : '');
 }
@@ -405,7 +405,7 @@ app.addEventListener('input', ({ target }) => {
   const items = directory.filter(item => (!region || item.region === region) &&
     matchesDestination(item, query));
   document.querySelector('#destinations').innerHTML = directoryCards(page.module, items);
-  document.querySelector('#directory-count').textContent = items.length ? items.length + (items.length === 1 ? ' destination' : ' destinations') : 'No matching destinations.';
+  document.querySelector('#directory-count').textContent = items.length ? '' : 'No matching destinations.';
 });
 app.addEventListener('change', ({ target }) => {
   if (target.matches('[data-journey]')) {

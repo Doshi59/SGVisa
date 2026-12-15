@@ -8,19 +8,10 @@ export const publicNav = [
 ];
 
 export function publicNavLinks(current = '') {
-  const groups = {
-    '/about.html': [['Our story','/about.html#our-story'],['Vision & mission','/about.html#vision'],['Founder and team','/about.html#team'],['Why choose us','/about.html#why-us']],
-    '/services.html': [['Country services','/services.html#visa-service-list'],['Service catalogue','/service-catalogue/'],['Study visas','/visa-finder/?purpose=Student']],
-    '/visa-finder/': [['Country visa guides','/visa-guide/'],['Visa categories','/visa-finder/'],['Document checklist','/checklist.html'],['Entry requirements','/indian-passport-entry/']],
-    '/travel-essentials/': [['Travel essentials','/travel-essentials/'],['Travel guides','/guides.html'],['Blogs','/blogs.html'],['FAQs','/faqs.html'],['Travel updates','/indian-passport-entry/']],
-    '/contact.html': [['Contact details and location','/contact.html'],['Enquiry form','/enquire/']]
-  };
-  return publicNav.map(([name,href]) => {
-    const link='<a class="navigation-link'+(current===href?' active':'')+'" href="'+href+'"'+(current===href?' aria-current="page"':'')+'>'+escape(name)+'</a>';
-    const children=groups[href];
-    if(!children)return link;
-    return '<div class="sg-navgroup">'+link+'<details><summary aria-label="'+escape(name)+' submenu">⌄</summary><div>'+children.map(([label,url])=>'<a href="'+url+'">'+escape(label)+'</a>').join('')+'</div></details></div>';
-  }).join('');
+  return publicNav.map(([name, href]) =>
+    '<a class="navigation-link'+(current===href?' active':'')+'" href="'+href+'"'+
+    (current===href?' aria-current="page"':'')+'>'+escape(name)+'</a>'
+  ).join('');
 }
 
 export function publicNavigationSection({ pathname, module }) {

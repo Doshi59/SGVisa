@@ -120,8 +120,7 @@ export function entryResults(query = '', route = '') {
   return groups.filter(([key]) => !route || route === key).map(([key, heading, data]) => {
     const rows = rowsFor(data, term, date);
     return '<section class="panel entry-options" aria-labelledby="entry-' + key + '"><h2 id="entry-' + key + '">' + heading +
-      '</h2>' + (rows.length ? '<p>' + rows.length + ' ' + (rows.length === 1 ? 'destination' : 'destinations') +
-      '</p><div class="table-scroll"><table><thead><tr><th scope="col">Destination</th><th scope="col">Entry conditions</th>' +
+      '</h2>' + (rows.length ? '<div class="table-scroll"><table><thead><tr><th scope="col">Destination</th><th scope="col">Entry conditions</th>' +
       '<th scope="col">Preparation</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' :
       '<p>No destinations match this search.</p>') + '</section>';
   }).join('');
