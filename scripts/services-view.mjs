@@ -11,7 +11,7 @@ export function servicesView() {
     '<div class="shell sx-body"><section id="visa-service-list" class="sx-explorer" aria-labelledby="visa-service-title">' +
     '<h2 id="visa-service-title">Visa services we offer</h2><div id="sx-service-overview"><p>Browse <a href="/service-catalogue/">all available visa services</a>.</p></div></section>' +
     '<section id="find-services" class="sx-explorer" aria-labelledby="sx-title">' +
-    '<h2 id="sx-title">Find your visa service</h2><p><a href="/visa-finder/">Browse visas by destination</a></p>' +
+    '<h2 id="sx-title">Find your visa service</h2><p><a href="/visa-finder/">Find visa requirements</a></p>' +
     '<div id="sx-controls"><p><a href="/service-catalogue/">Browse the service catalogue</a> or <a href="/contact.html">contact Shiksha Guide</a>.</p></div>' +
     '<div id="sx-results"></div></section>' +
     '<section class="sx-travel" aria-label="Entry rules and travel preparation">' +

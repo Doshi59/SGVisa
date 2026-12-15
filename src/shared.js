@@ -32,7 +32,7 @@ export function publicHeader(current = '') {
 }
 
 export const nav = [
-  ['Home', '/'], ['About Us', '/about/'], ['Visa Services', '/services/'], ['Visa by Destination', '/visa-finder/'], ['Visa Guide', '/visa-guide/'],
+  ['Home', '/'], ['About Us', '/about/'], ['Visa Services', '/services/'], ['Find visa requirements', '/visa-finder/'], ['Visa Guide', '/visa-guide/'],
   ['Travel Essentials', '/travel-essentials/'], ['Insights', '/insights/'], ['Contact Us', '/contact/']
 ];
 
@@ -119,6 +119,7 @@ export function matchesDestination(item, query) {
 
 export function pageTitle(page) {
   if (page.pathname === '/ask.html/') return 'Ask Shiksha Guide | Visa & Travel Help';
+  if (page.destination && page.module === 'visa') return page.destination.name + ' visa requirements, fees and documents for Indian passport holders | Shiksha Guide';
   return (page.pathname === '/' ? 'Global Visa & Travel Hub' : page.heading) + ' | Shiksha Guide';
 }
 
@@ -140,7 +141,7 @@ export function publicFooter() {
       <p>Shiksha Guide is independent of government and immigration authorities.</p>
     </div>
     <div><b>Explore</b><a href="/services.html">Our services</a><a href="/guides.html">Travel guides</a><a href="/blogs.html">Blogs</a><a href="/faqs.html">FAQs</a><a href="/photo-credits.html">Photo credits</a><a href="/student-plan.html">My study plan</a></div>
-    <div><b>Online tools</b><a href="/visa-finder/">Visa by Destination</a><a href="/service-catalogue/">Available services and fees</a><a href="/ask.html">Ask Shiksha Guide</a><a href="/account/">Client account</a></div>
+    <div><b>Online tools</b><a href="/visa-finder/">Find visa requirements</a><a href="/service-catalogue/">Available services and fees</a><a href="/ask.html">Ask Shiksha Guide</a><a href="/account/">Client account</a></div>
     <div><b><a href="/contact.html">Contact Shiksha Guide</a></b>
       <a href="tel:+919924619959">+91 99246 19959</a><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a>
       <address>C6, 1812, The Junomoneta Tower, Opp. Pal RTO, Pal Gam, Surat 395009, Gujarat, India</address>

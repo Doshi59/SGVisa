@@ -6,6 +6,7 @@ import { restoreApprovedSite } from './restore-approved-site.mjs';
 import { loadEnv } from 'vite';
 import { nav, directory, pageFor, pageTitle, pathFor, publicHeader, publicFooter, publicNavigationSection, escape } from '../src/shared.js';
 
+const countryColours = JSON.parse(await readFile('src/country-colours.json','utf8'));
 const entry = await readFile('dist/index.html', 'utf8');
 const shellCache = 'node_modules/.cache/sg-visa-entry.html';
 const isHubEntry = entry.includes('<div id="app"></div>');
@@ -45,7 +46,7 @@ for (const pathname of routes) {
     content += '<p><a href="' + pathFor(page.module) + '">Browse all destinations</a></p>';
   }
   const stagedLandmark = stagingMedia && page.destination ? landmarkFigure(page.destination.code) : '';
-  if (stagedLandmark) content = '<div class="sg-scene">'+stagedLandmark+'<div>'+content+'</div></div>';
+  if (page.destination) content = '<div class="country-guide" style="--country-accent:'+countryColours[page.destination.code]+'"><header class="sg-scene country-hero">'+stagedLandmark+'<div class="country-heading">'+content+'</div></header></div>';
   if (pathname === '/contact/') content += '<p><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a></p>';
   const html = shell.replace(/<title>.*?<\/title>/, '<title>' + escape(title) + '</title>')
     .replace(/(<meta name="description" content=")[^"]*/, '$1' + escape(page.description))

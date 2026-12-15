@@ -262,3 +262,18 @@ for (const width of [390,1280]) test('same public navigation and footer across t
     expect(await footer.evaluate(f=>f.scrollWidth<=f.clientWidth),path).toBe(true);
   }
 });
+
+test('country guides carry their own colours and keep requirements and travel preparation together',async ({page})=>{
+  for(const [code,colour,width] of [['ca','#af1836',1280],['us','#193d77',390],['qa','#7a293e',768]]){
+    await page.setViewportSize({width,height:850});
+    await page.goto('/visa-guide/'+code+'/');
+    const guide=page.locator('.country-guide');
+    await expect(guide).toBeVisible();
+    expect(await guide.evaluate(el=>el.style.getPropertyValue('--country-accent'))).toBe(colour);
+    await expect(guide.locator('[data-country-catalogue]')).toHaveAttribute('data-country-catalogue',code.toUpperCase());
+    await guide.locator('.country-sections').getByRole('link',{name:'Travel checklist'}).click();
+    await expect(page).toHaveURL(new RegExp('/visa-guide/'+code+'/#checklist$'));
+    await expect(guide.getByRole('checkbox',{name:'Passport',exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});

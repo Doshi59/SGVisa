@@ -1,3 +1,4 @@
+import countryColours from './country-colours.json';
 import {interactiveChecklist} from './checklist-ui.js';
 import auGuide from './au-visitor.json';
 function australiaGuide(code,selected){
@@ -69,7 +70,7 @@ function directoryCards(module, items) {
 
 function directoryPage() {
   if (page.module === 'visa') return '<h1>' + e(page.heading) + '</h1><p>Find visa services by destination or purpose of travel.</p>' +
-    button('Browse visas by destination', '/visa-finder/') + visaEntryResources();
+    button('Find visa requirements', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
   return '<div class="sg-scene sg-directory-hero"><h1>' + e(page.heading) + '</h1><p>' + e(page.description) + '</p></div><h2>Search destinations</h2>' +
     journeyFields() + '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
@@ -83,14 +84,21 @@ function directoryPage() {
 function destinationPage() {
   const { code, name, region } = page.destination;
   const module = page.module;
-  return '<div class="row no-print"><a href="' + pathFor(module) + '">All destinations</a><span class="muted">' + e(region) + '</span></div>' +
-    '<div class="sg-scene">' + landmarkFigure(code) + '<div><h1>' + e(page.heading) + '</h1><p>For Indian passport holders travelling to ' + e(name) + '.</p></div></div>' +
-    '<div class="row no-print"><label class="field">Purpose of travel<select id="purpose">' + purposeOptions(purpose) + '</select></label>' +
-    button(module === 'visa' ? 'Travel checklist' : 'Visa guidance', pathFor(module === 'visa' ? 'travel' : 'visa', code) + '?purpose=' + encodeURIComponent(purpose)) +
-    '</div>' + journeyFields() + (code==='AU'?'<div id="au-information">'+australiaGuide(code,purpose)+'</div>':'') + (module === 'visa' && supportsStudy(code) ? '<div id="study-process">'+(purpose === 'Student' ? studyGuide(code) : '')+'</div>' : '') + (module === 'visa' ? countryServicesMarkup(code) : '') + '<section class="panel" aria-label="Reviewed guidance"><h2>' + (module === 'visa' ? 'Visa guidance' : 'Destination-specific travel guidance') +
-    '</h2><div id="guidance" aria-live="polite"><p>Checking for reviewed guidance…</p></div></section>' +
-    (module === 'travel' ? '<div id="checklist"></div>' : '') +
-    '';
+  const sectionLink = (id,label) => '<a href="#'+id+'">'+label+'</a>';
+  return '<div class="country-guide" style="--country-accent:'+ (countryColours[code] || '#345264') +'">' +
+    '<nav class="country-crumb" aria-label="Breadcrumb"><a href="/visa-finder/">Choose a country</a> / '+e(region)+' / '+e(name)+'</nav>'+
+    '<header class="sg-scene country-hero">'+landmarkFigure(code)+'<div class="country-heading">'+flagMarkup(code)+
+    '<h1>'+e(page.heading)+'</h1><p>Visa documents and travel preparation for Indian passport holders.</p></div></header>'+
+    '<nav class="country-sections" aria-label="On this page">'+sectionLink('country-services','Visas, fees &amp; documents')+
+    sectionLink('country-rules','Entry guidance')+sectionLink('checklist','Travel checklist')+sectionLink('country-profile','Application details')+'</nav>'+
+    '<div class="row country-purpose no-print"><label class="field">Purpose of travel<select id="purpose">'+purposeOptions(purpose)+'</select></label>'+
+    '</div>'+
+    '<section id="country-services">'+countryServicesMarkup(code)+'</section>'+
+    (code==='AU'?'<div id="au-information">'+australiaGuide(code,purpose)+'</div>':'')+
+    (supportsStudy(code)?'<div id="study-process">'+(purpose==='Student'?studyGuide(code):'')+'</div>':'')+
+    '<section class="panel" id="country-rules"><h2>'+e(name)+' entry guidance</h2><div id="guidance" aria-live="polite">Loading guidance…</div></section>'+
+    '<div id="checklist" class="country-checklist"></div>'+
+    '<section id="country-profile">'+journeyFields()+'</section></div>';
 }
 
 function home() {
@@ -167,8 +175,8 @@ function render() {
   refreshJourney(page.destination?.code,purpose);
   if (page.module && !page.destination) return;
   if (page.destination || page.pathname === '/insights/') loadGuidance();
-  if (page.destination && page.module === 'travel') loadChecklist();
-  if (page.destination && page.module === 'visa') mountCountryServices(document.querySelector('[data-country-catalogue]'), loadCatalogue(db));
+  if (page.destination) loadChecklist();
+  if (page.destination) mountCountryServices(document.querySelector('[data-country-catalogue]'), loadCatalogue(db));
   if (account && page.pathname === '/account/' && !params.has('reset')) { loadCases(); loadSavedTrips(); }
 }
 
@@ -217,7 +225,7 @@ async function loadGuidance() {
     let query = db.from('knowledge').select(knowledgeFields).eq('status', 'published').eq('nationality', 'IN')
       .gte('checked_on', new Date(Date.now() - 90 * 864e5).toISOString().slice(0,10))
       .gte('verified_at', new Date(Date.now() - 90 * 864e5).toISOString()).order('verified_at', { ascending: false }).limit(30);
-    if (page.destination) query = query.eq('country_code', page.destination.code).eq('module', page.module).eq('purpose', purpose);
+    if (page.destination) query = query.eq('country_code', page.destination.code).in('module', ['visa','travel']).eq('purpose', purpose);
     const articles = guidanceCards(await result(query));
     if(active===request && !articles && purpose==='Student' && page.module==='visa' && supportsStudy(page.destination?.code)){
       element.innerHTML='<a href="#study-process">Review the student visa process and official sources</a>';
@@ -412,7 +420,7 @@ app.addEventListener('change', ({ target }) => {
     updateJourney(target);
     refreshJourney(page.destination?.code,purpose);
     if (page.destination) loadGuidance();
-    if (page.destination && page.module === 'travel') loadChecklist();
+    if (page.destination) loadChecklist();
     return;
   }
   if (target.id === 'finder-region' || target.id === 'priority-only') refreshFinder(purpose, finderCatalogue);
@@ -432,11 +440,9 @@ app.addEventListener('change', ({ target }) => {
     const next = new URL(location.href);
     next.searchParams.set('purpose', purpose);
     history.replaceState({}, '', next);
-    const sibling = target.closest('.row').querySelector('a');
-    sibling.search = '?purpose=' + encodeURIComponent(purpose);
     app.querySelector('[data-country-catalogue]')?.dispatchEvent(new CustomEvent('purpose-change', { detail: purpose }));
     loadGuidance();
-    if (page.module === 'travel') loadChecklist();
+    if (page.destination) loadChecklist();
   }
   if (target.matches('[data-task]')) saveChecklist(target);
 });
@@ -446,7 +452,7 @@ app.addEventListener('click', async ({ target }) => {
     app.querySelectorAll('[data-journey]').forEach(input => { input.value = ''; });
     refreshJourney(page.destination?.code,purpose);
     if (page.destination) loadGuidance();
-    if (page.destination && page.module === 'travel') loadChecklist();
+    if (page.destination) loadChecklist();
     return;
   }
   const access = target.closest('[data-logins]');
@@ -588,7 +594,7 @@ if (db) {
   db.auth.onAuthStateChange((event, session) => {
     if (event === 'INITIAL_SESSION' && !session) {
       authReady = true;
-      if (page.destination && page.module === 'travel') loadChecklist();
+      if (page.destination) loadChecklist();
       return;
     }
     if (event === 'PASSWORD_RECOVERY' || event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && account?.id !== session?.user?.id)) {

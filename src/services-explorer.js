@@ -1,3 +1,4 @@
+import countryColours from './country-colours.json';
 import { verifiedLandmarks } from './landmark-media.js';
 import './services-explorer.css';
 import { bindPublicEnquiry, enquiryForm } from './public-enquiry.js';
@@ -36,7 +37,10 @@ if (legacy && oldCategories) {
   const verified = document.querySelector('.stage-landmark');
   const hero = document.querySelector('.countryhero');
   if (verified && hero) hero.prepend(verified);
-  if (verified && hero) hero.classList.add('sg-scene');
+  if (hero) {
+    hero.style.setProperty('--country-accent',countryColours[legacy.dataset.legacyVisaCountry]);
+    hero.classList.add('sg-scene','country-hero');
+  }
 }
 
 async function start(panel) {
@@ -159,7 +163,7 @@ async function start(panel) {
     results.innerHTML = matches.length ? '<div class="sx-country-grid">' + matches.slice(0, limit).map(country => {
       const relevant = countries.get(country.code).filter(offer => !visaType || offer.purpose === visaType);
       const category = [...new Set(relevant.map(offer => typeLabel(offer.purpose)).filter(Boolean))].join(' · ');
-      return '<a href="' + pathFor('visa', country.code) + '" data-sx-country="' + country.code + '">' +
+      return '<a href="' + pathFor('visa', country.code) + (visaType ? '?purpose=' + encodeURIComponent(visaType) : '') + '" data-sx-country="' + country.code + '">' +
         flagMarkup(country.code) + '<span><strong>' + e(country.name) + '</strong><small>' + e(category) +
         '</small></span><span class="sx-arrow" aria-hidden="true">↗</span></a>';
     }).join('') + '</div>' + (matches.length > limit ? '<button class="sx-more" type="button" data-sx-more>Show more destinations</button>' : '') :
@@ -176,16 +180,6 @@ async function start(panel) {
     else showDestinations();
   }
 
-  function select(code) {
-    if (!countries.has(code)) return false;
-    selected = code;
-    render();
-    history.pushState({}, '', urlFor());
-    results.querySelector('h3').focus({ preventScroll: true });
-    if (results.getBoundingClientRect().top < 100) results.scrollIntoView({ block: 'start' });
-    return true;
-  }
-
   panel.addEventListener('click', event => {
     const category = event.target.closest('[data-sx-overview]');
     if (category && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -199,11 +193,6 @@ async function start(panel) {
       history.pushState({}, '', urlFor());
       controls.closest('section').scrollIntoView({ block: 'start' });
       search.focus({ preventScroll: true });
-      return;
-    }
-    const countryLink = event.target.closest('[data-sx-country]');
-    if (countryLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      if (select(countryLink.dataset.sxCountry)) event.preventDefault();
       return;
     }
     const button = event.target.closest('button');
