@@ -1,7 +1,7 @@
 import { visitorFeeGuide } from './visitor-fee-guide.js';
 import {interactiveChecklist} from './checklist-ui.js';
 import { supportsStudy } from './studies.js';
-import { feeEditor, publicFees } from './fees.js';
+import { feeEditor, feeReview, publicFees } from './fees.js';
 import { preparation } from './preparation.js';
 import { suggestedChecklist } from './checklist-drafts.js';
 import { suggestedAuthority } from './authority-links.js';
@@ -200,6 +200,8 @@ function countryVisibility(countries) {
 
 export function serviceCatalogue(rows, controls, countries, versions = [], country = '') {
   if (!rows) return '';
+  const states={missing:'No government fee record',review:'No publishable government fee',soon:'Due for review within 14 days',current:'Current government fee'};
+  const reviews=rows.map(row=>feeReview(row.hub_fee_lines));
   return '<section class="panel"><h2>Service catalogue</h2><p>List only the services Shiksha Guide is authorised to offer.</p>' +
     '<form class="row" data-workspace-filter="catalogue">' +
     label('Filter services by destination', '<select name="serviceCountry"><option value="">All destinations</option>' +
@@ -209,8 +211,12 @@ export function serviceCatalogue(rows, controls, countries, versions = [], count
     (!rows.length ? '<p>No services on this page.</p>' : '') +
     (countries ? countryVisibility(countries) : '') +
     '<details><summary>Add a service</summary>' + serviceForm({}, controls) + '</details>' +
-    rows.map(row => '<details><summary>' + e(row.title) + ' · ' + e(row.country_code || 'No destination') + ' · ' +
-      (!serviceDestination(row.country_code) && row.country_code ? 'Travel only' : row.public_visible ? 'Public' : row.active ? 'Internal' : 'Inactive') + '</summary>' + serviceForm(row, controls) + feeEditor(row) + (countries ? checklistVersions(row, versions.filter(version => version.service_id === row.id)) : '') + '</details>').join('') +
+    '<label class="field">Government fee review on this page<select data-fee-review><option value="">All services</option>'+
+    Object.entries(states).map(([key,title])=>'<option value="'+key+'">'+title+' ('+reviews.filter(v=>v===key).length+')</option>').join('')+
+    '</select></label><p>Checks CRM government charges only. A missing record does not mean free entry. Website guidance and service visibility are separate.</p>'+
+    '<p role="status" data-review-result></p>'+
+    rows.map((row,i) => '<details data-review-state="'+reviews[i]+'"><summary><span>' + e(row.title) + ' · ' + e(row.country_code || 'No destination') + ' · ' +
+      (!serviceDestination(row.country_code) && row.country_code ? 'Travel only' : row.public_visible ? 'Public' : row.active ? 'Internal' : 'Inactive') + '</span> · <small>'+states[reviews[i]]+'</small></summary>' + serviceForm(row, controls) + feeEditor(row) + (countries ? checklistVersions(row, versions.filter(version => version.service_id === row.id)) : '') + '</details>').join('') +
     '</section>';
 }
 

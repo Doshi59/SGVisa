@@ -358,6 +358,10 @@ test('owner controls which service entries appear on the public Services page', 
   await expect(catalogue.getByLabel('Consulting fee')).toHaveCount(0);
   await catalogue.getByRole('button', { name: 'Save service' }).click();
   await expect(catalogue.getByText('Visa consultation · CA · Inactive')).toBeVisible();
+  await catalogue.locator("[data-fee-review]").selectOption("current");
+  await expect(catalogue.locator("[data-review-result]")).toContainText("No matching");
+  await catalogue.locator("[data-fee-review]").selectOption("missing");
+  await expect(catalogue.locator("[data-review-result]")).toContainText("page: 1");
   await page.goto('/service-catalogue/');
   await expect(page.getByText('Contact Shiksha Guide to check which services are available')).toBeVisible();
   await page.goto('/workspace/');

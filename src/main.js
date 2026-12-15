@@ -413,6 +413,16 @@ app.addEventListener('input', ({ target }) => {
   document.querySelector('#directory-count').textContent = items.length ? '' : 'No matching destinations.';
 });
 app.addEventListener('change', ({ target }) => {
+  if(target.matches('[data-fee-review]')){
+    const panel=target.closest('section');
+    let matches=0;
+    for(const item of panel.querySelectorAll('[data-review-state]')){
+      item.hidden=!!target.value && item.dataset.reviewState!==target.value;
+      if(!item.hidden)matches++;
+    }
+    panel.querySelector('[data-review-result]').textContent=matches ? 'Matching services on this page: '+matches : 'No matching services on this page.';
+    return;
+  }
   if (target.matches('[data-journey]')) {
     updateJourney(target);
     refreshJourney(page.destination?.code,purpose);

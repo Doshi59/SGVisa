@@ -7,12 +7,25 @@ const types = {
 const states = { draft: 'Draft', verified: 'Verified', archived: 'Archived' };
 const today = () => new Date(Date.now() + 19800000).toISOString().slice(0,10);
 
-export function publicFees(lines, link) {
-  const now = Date.parse(today());
-  const visible = (lines || []).filter(row => row.status === 'verified' && row.public_visible &&
+function visibleFees(lines, now) {
+  return (lines || []).filter(row => row.status === 'verified' && row.public_visible &&
     Object.hasOwn(types,row.kind) && row.amount != null && Number.isFinite(+row.amount) && +row.amount >= 0 &&
     /^[A-Z]{3}$/.test(row.currency) && safeSource(row.source_url) && Date.parse(row.checked_on) <= now &&
     now-Date.parse(row.checked_on) <= 90*86400000);
+}
+
+// Counts apply to the current catalogue page. A valid zero is an explicit waiver.
+export function feeReview(lines, date=today()) {
+  const now=Date.parse(date);
+  const government=(lines||[]).filter(line=>line.kind==='government' && line.status!=='archived');
+  const current=visibleFees(government,now);
+  if(!current.length)return government.length?'review':'missing';
+  if(current.some(line=>now-Date.parse(line.checked_on)>=76*86400000))return 'soon';
+  return 'current';
+}
+
+export function publicFees(lines, link) {
+  const visible=visibleFees(lines, Date.parse(today()));
   const list = visible.sort((a,b) => Object.keys(types).indexOf(a.kind)-Object.keys(types).indexOf(b.kind))
     .map(row => '<dt>' + types[row.kind] + '</dt><dd><strong>' + e(row.currency) + ' ' +
       e(Number(row.amount).toLocaleString('en-IN',{maximumFractionDigits:3})) + '</strong> · ' + e(row.conditions) +
