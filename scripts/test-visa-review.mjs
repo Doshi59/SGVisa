@@ -93,3 +93,16 @@ test('staff review distinguishes suggestions, saved drafts and holds without exp
   assert.equal(reviewQueue([a,{...b,public_visible:false}],[{service_id:'a',state:'published'}]),'');
   assert.ok(!serviceCards([b],[]).includes(holds.CL));
 });
+
+import research from '../src/visitor-research.json' with {type:'json'};
+import {researchPanel} from '../src/services.js';
+test('all research holds have sourced evidence separate from public content and other products',()=>{
+  assert.deepEqual(Object.keys(research).sort(),Object.keys(holds).sort());
+  for(const [code,r] of Object.entries(research)){
+    const row=visitor(code);
+    assert.ok(r.items.length>=3 && r.items.every(x=>x.length<=240));
+    assert.ok(researchPanel(row).includes('Review supporting source'));
+    assert.equal(researchPanel({...row,purpose:'Student'}),'');
+    assert.ok(!serviceCards([row],[]).includes(r.items[0]));
+  }
+});

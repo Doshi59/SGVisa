@@ -1,3 +1,4 @@
+import research from './visitor-research.json' with {type:'json'};
 import reviewQuestions from './visitor-review-questions.json' with { type: 'json' };
 import { routeNotes } from './route-notes.js';
 import { visitorFeeGuide } from './visitor-fee-guide.js';
@@ -176,6 +177,15 @@ function checklistEditor(row, version = {}) {
     '<div><button type="submit">Save checklist draft</button></div><p class="status" role="status"></p></form>';
 }
 
+export function researchPanel(row) {
+  if(row.purpose !== 'Tourist / Visitor' || row.title !== 'Visitor visa' || !Object.hasOwn(research,row.country_code))return '';
+  const evidence = research[row.country_code];
+  const source = safeSource(evidence.source_url);
+  return '<aside><strong>Research only · 16 December 2026</strong><p>Check the filing office, passport and route before drafting. These notes do not populate the public checklist.</p><ul>' +
+    evidence.items.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul>' +
+    (source ? '<a href="'+e(source)+'" target="_blank" rel="noopener noreferrer">Review supporting source</a>' : '')+'</aside>';
+}
+
 function checklistVersions(row, versions) {
   const current = versions.find(v => v.state === 'published');
   const expired = current && Date.parse(current.updated_at) < Date.now() - 90 * 86400000;
@@ -189,7 +199,7 @@ function checklistVersions(row, versions) {
     (current ? 'Copied from the published version. Recheck each item against the current source.' :
       start ? 'Editorial suggestions only. Check Indian passport eligibility, local office, exceptions and every required document. Save a draft only after checking the route.' :
       question ? e(question) : 'Use the destination authority’s document list for this purpose. Entry summaries alone do not establish document requirements.') +
-    '</p>' + checklistEditor(row, start) + '</details>' +
+    '</p>' + (current ? '' : researchPanel(row)) + checklistEditor(row, start) + '</details>' +
     versions.map(version => '<details><summary>Checklist version ' + version.version + ' · ' + e(version.state) + '</summary>' +
       (version.state === 'draft' ? checklistEditor(row, version) : checklistDetails(version, true)) +
       (version.state === 'archived' ? '' : '<form data-task-form="service-checklist-state">' +

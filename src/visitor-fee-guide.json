@@ -438,5 +438,201 @@
     ],
     "checked": "2026-12-15",
     "until": "2027-03-14"
+  },
+  "BN": {
+    "service": "2c9be57e-da0d-45bb-a1b2-c8cc62c547a3",
+    "title": "Visitor visa",
+    "conditions": "Short visit through the Brunei High Commission in New Delhi. Confirm entry count before filing.",
+    "charges": [
+      "Single entry INR 1,000",
+      "Multiple entry INR 2,500"
+    ],
+    "sources": [
+      "https://www.mfa.gov.bn/india-newdelhi/SitePages/consularservices.aspx"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "BW": {
+    "service": "c380a94a-8003-4555-a4d2-ebc58a22dea5",
+    "title": "Visitor visa",
+    "conditions": "Botswana tourism category only. A private visit has a different tariff.",
+    "charges": [
+      "Single entry up to one month BWP 300",
+      "Multiple entry up to three months BWP 500"
+    ],
+    "sources": [
+      "https://www.gov.bw/taxonomy/term/114?page=0"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "GA": {
+    "service": "04365081-324d-4b91-b1f2-30df8e6204ea",
+    "title": "Visitor visa",
+    "conditions": "Gabon eVisa for air entry at Libreville Léon Mba airport. Confirm payment currency before travel.",
+    "charges": [
+      "Single entry for one to three months EUR 70 or XAF 45,000",
+      "File processing EUR 15"
+    ],
+    "sources": [
+      "https://evisa.dgdi.ga/?lang=en"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "GQ": {
+    "service": "c34e0df7-208b-45f4-a53d-bbbb08f265de",
+    "title": "Visitor visa",
+    "conditions": "Tourist eVisa through the designated VFS portal. Confirm eligibility before paying.",
+    "charges": [
+      "Visa USD 50",
+      "VFS service USD 25 before taxes"
+    ],
+    "sources": [
+      "https://www.equatorialguinea-evisa.com/tourist-visa.html"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "SB": {
+    "service": "aff23251-e532-449d-8984-c45f4eed4d5c",
+    "title": "Visitor visa",
+    "conditions": "Tourist visitor visa where required. Confirm passport eligibility and category first.",
+    "charges": [
+      "Tourist visa USD 50"
+    ],
+    "sources": [
+      "https://immigration.gov.sb/visitor-visa-tourist/"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "TJ": {
+    "service": "7926fe7c-6a14-442a-914d-52cf9f69c750",
+    "title": "Visitor visa",
+    "conditions": "Only for travellers eligible for the eVisa. Confirm the crossing and whether a separate GBAO permit is required.",
+    "charges": [
+      "Single entry USD 30",
+      "Multiple entry USD 50",
+      "GBAO permit if required USD 20"
+    ],
+    "sources": [
+      "https://mfa.tj/en/korea/consular-issues/consular-services/standard-visa"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "TC": {
+    "service": "5e3bb4f2-8285-4fa5-8aa6-de4a9e72f74f",
+    "title": "Visitor visa",
+    "conditions": "Visitor visa where required. The second charge is due only on approval. Confirm currency with the issuing office.",
+    "charges": [
+      "Non-refundable application charge $100",
+      "After approval $150"
+    ],
+    "sources": [
+      "https://passports.gov.tc/bordercontrol/services/visa"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "CY": {
+    "service": "35dfdf23-4b70-4986-b70f-11887f12230b",
+    "title": "Visitor visa",
+    "conditions": "Standard adult Category C filing in India. The INR amount is the local equivalent, not an additional visa charge. Confirm exchange rates and centre fees.",
+    "charges": [
+      "EUR 90 equivalent listed as INR 9,900",
+      "New Delhi VFS service INR 312 including GST"
+    ],
+    "sources": [
+      "https://visa.vfsglobal.com/one-pager/cyprus/india/english/index.html",
+      "https://visa.vfsglobal.com/ind/en/cyp/attend-centre/new-delhi"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "CM": {
+    "service": "1eab05b8-0ef0-421f-bb78-b65c9344c3ab",
+    "title": "Visitor visa",
+    "conditions": "Cameroon short stay through the official eVisa system. Confirm the mission and amount shown at checkout.",
+    "charges": [
+      "Ordinary XAF 100,000",
+      "Express XAF 150,000"
+    ],
+    "sources": [
+      "https://www.diplocam.cm/e-visa/"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "DZ": {
+    "service": "990dc373-2ec8-4168-a710-c52f11e00a22",
+    "title": "Visitor visa",
+    "conditions": "For Indian nationals filing at the Algerian Embassy in New Delhi. Confirm payment by bank cheque.",
+    "charges": [
+      "30-day single entry INR 8,100",
+      "90-day visa INR 9,700"
+    ],
+    "sources": [
+      "https://embnewdelhi.mfa.gov.dz/en/consular-services/civil-status-1/entry-visa-to-algeria-1"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "BD": {
+    "service": "7f6d5217-3ec7-48f1-a27e-91baa5b82ba9",
+    "title": "Visitor visa",
+    "conditions": "Bangladesh High Commission, New Delhi. Indian citizens still need to check application requirements and current intake.",
+    "charges": [
+      "Tourist visa government fee waived for Indian citizens"
+    ],
+    "sources": [
+      "https://bdhcdelhi.org/Visa%20Check%20List_24.07.2024.pdf#page=1"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "MW": {
+    "service": "1eebb850-d415-4a25-bfd0-14c207897cb8",
+    "title": "Visitor visa",
+    "conditions": "Online visa fees where a visa is required. Confirm category before paying.",
+    "charges": [
+      "Single entry USD 75",
+      "Six months multiple entry USD 150",
+      "Twelve months multiple entry USD 250"
+    ],
+    "sources": [
+      "https://immigration.gov.mw/visa/visa-fees/"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "MD": {
+    "service": "bd9530a9-46d0-4912-81cf-1176dbc3bf2b",
+    "title": "Visitor visa",
+    "conditions": "Standard adult Type C short-stay consular tariff. Check exemptions and the amount on the eVisa payment screen before submitting.",
+    "charges": [
+      "Short stay EUR 60"
+    ],
+    "sources": [
+      "https://www.evisa.gov.md/Info/TaxeViza?c=en-US"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "NA": {
+    "service": "b6b6251c-bbb6-4113-864a-5eed7167fab6",
+    "title": "Visitor visa",
+    "conditions": "Non-African passport tariff only where the Namibian arrival visa scheme applies. Confirm eligibility first. Separate port charges may apply.",
+    "charges": [
+      "Age 12 and above NAD 1,600",
+      "Age 6–11 NAD 800"
+    ],
+    "sources": [
+      "https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
   }
 }
