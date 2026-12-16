@@ -72,3 +72,12 @@ test('each visitor gap has one draft or one unresolved question',()=>{
     assert.equal(suggestedChecklist(visitor(code)),undefined);
   }
 });
+
+test('Australia offshore guidance is suggested only for the matching visitor service', () => {
+  const row = visitor('AU');
+  const draft = suggestedChecklist(row);
+  assert.match(draft.source_url, /tourist-stream-overseas$/);
+  assert.match(draft.items[0], /offshore/);
+  assert.equal(suggestedChecklist({...row, purpose:'Work'}), undefined);
+  assert.equal(suggestedChecklist({...row, title:'Business visitor'}), undefined);
+});

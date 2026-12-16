@@ -1,6 +1,6 @@
 // Run against the whole generated website, including legacy article and alias pages.
 import { readdir, readFile } from 'node:fs/promises';
-const files = new Set(await readdir('dist', { recursive: true }));
+const files = new Set((await readdir('dist', { recursive: true })).map(path => path.replaceAll('\\', '/')));
 const pages = [...files].filter(path => path.endsWith('.html'));
 if (!pages.length) throw Error('Build the website before auditing links');
 const exceptions = new Set(['wa.me','www.google.com','commons.wikimedia.org','creativecommons.org','www.flickr.com']);

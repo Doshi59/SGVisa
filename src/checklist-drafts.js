@@ -1,8 +1,10 @@
 // Editorial starting points only. Match the full service identity, never country alone.
 import visitorDrafts from './visitor-drafts.json' with { type: 'json' };
+import australia from './au-visitor.json' with { type: 'json' };
 const canada = 'https://www.canada.ca/en/immigration-refugees-citizenship/services/';
 const usa = 'https://travel.state.gov/content/travel/en/us-visas/';
 const drafts = new Map([
+  ['AU|Tourist / Visitor|Visitor visa', {source_url: australia.url, items: australia.items}],
   ['US|Tourist / Visitor|B1/B2 visitor visa', {
     source_url: usa + 'tourism-visit/visitor.html',
     items: ['Check passport validity against the consulate’s instructions for your nationality.',
