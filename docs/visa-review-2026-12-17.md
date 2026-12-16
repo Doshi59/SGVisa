@@ -1,14 +1,20 @@
 # Visa Hub review · 17 December 2026
 
-The live catalogue snapshot contained 145 visible services. 92 had current published checklists. The 53 others are listed below. 51 have proposed text in the owner editor. Bolivia and Chile remain research notes. The country-specific suggestions cover the named route only. Canada’s family and work entries are limited to the study-related circumstances stated in each draft. Australia’s offshore tourist guidance is informational.
+The CRM review covered 145 service entries. Public access checks returned 144 services, including 17 study destinations. Australia’s visitor service is information only and is excluded from public offers. Of the 144 offers, 92 have current published checklists. The other 52 and the Australia information entry are listed below. 51 have proposed text in the owner editor. Bolivia and Chile remain research notes. The country-specific suggestions cover the named route only. Canada’s family and work entries are limited to the study-related circumstances stated in each draft. Australia’s offshore tourist guidance is informational.
 
 The source review used direct pages and indexed official material. No checklist has been signed off by this change. For each draft, confirm applicability to the Indian passport, place of residence, filing office, travel purpose, dates and exceptions before publishing through the owner account. Confirm dynamic upload lists with the authority. Retain the previous version when the conditions cannot be established.
 
 ## Public fees
 
-The proposed release has 62 services with verified catalogue lines, 56 with a separate amount or waiver, 7 with instructions to check the fee and 20 with a specific enquiry question. The counts depend on the dated note permissions and expiry. The new SQL enables only the ten matched, visible services that have no catalogue line. Any existing line, including a hidden one, blocks an editorial price. No checklist state changes are part of that update.
+The public catalogue has 62 services with verified catalogue lines, 56 with a separate amount or waiver, 7 with instructions to check the fee and 19 with a specific enquiry question. The counts depend on the dated note permissions and expiry. The new SQL enables only the ten matched, visible services that have no catalogue line. Any existing line, including a hidden one, blocks an editorial price. No checklist state changes are part of that update.
 
 The two [Peru consular pages](https://www.consulado.pe/es/nuevadelhi/tramite/Paginas/Issuance-of-Tourist-Visa.aspx) and [alternate tourist visa page](https://www.consulado.pe/es/NuevaDelhi/tramite/Paginas/Visas/Issuance-of-Tourist-Visa.aspx) disagree on the cash amount. Confirm directly. The [Cyprus VFS India fee table](https://visa.vfsglobal.com/one-pager/cyprus/india/english/index.html) is labelled separately from any local centre charges. [Fee sources and scope](../src/visitor-fee-guide.json) accompany each dated note.
+
+## Release verification
+
+[Source revision](https://github.com/Doshi59/SGVisa/commit/b606a8d611ef25411a00368b8d3357650fb87d7b) was deployed through [hosting revision](https://github.com/Doshi59/sgvisa-04e4e659/commit/19bc4f5fb115ea5fb8c1e66b89b6a1d0a9399737). The 54 local browser tests passed against the final website modules with simulated application data. The local harness passed 42 database stages and 11 visa checks. All 514 directory entries matched their pages. The public CRM sign-in page loaded. A signed-in production journey remains unverified.
+
+Anonymous database checks confirmed ten new permissions. Fresh rendered page checks found the dated notes for BF, BJ, BO, CD, CI, MR, NG, PA, SR and UY. One browser session still returned earlier enquiry-only content. Confirm the new notes in the destination’s visitor fee section before quoting.
 
 ## Checklist worklist
 
@@ -16,7 +22,7 @@ The two [Peru consular pages](https://www.consulado.pe/es/nuevadelhi/tramite/Pag
 |---|---|---|---|---|
 | AG | Visitor visa | Owner review | Rate or waiver | [Source](https://immigration.gov.ag/visa-services/visa-application-process/) |
 | AL | Visitor visa | Owner review | Targeted enquiry | [Source](https://punetejashtme.gov.al/en/aplikim-per-vize/) |
-| AU | Visitor visa | Owner review | Targeted enquiry | [Source](https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas) |
+| AU | Visitor visa | Information only | Outside the public catalogue | [Source](https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas) |
 | BA | Visitor visa | Owner review | Targeted enquiry | [Source](https://www.mvp.gov.ba/en/org_cmd57sdlc000nn43u2rk8pgsd_639131368292498394) |
 | BD | Visitor visa | Owner review | Rate or waiver | [Source](https://bdhcdelhi.org/Visa%20Check%20List_24.07.2024.pdf#page=1) |
 | BF | Visitor visa | Owner review | Rate or waiver | [Source](https://www.visaburkina.bf/en/entry-visas-to-burkina-faso-the-short-term-visa/) |
