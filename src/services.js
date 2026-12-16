@@ -209,6 +209,43 @@ function countryVisibility(countries) {
     '<button type="submit">Save visibility</button><p class="status" role="status"></p></form></details>';
 }
 
+const researchLinks = {
+  "CL": "https://www.chile.gob.cl/en/nueva-delhi/visas/visas",
+  "NA": "https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf",
+  "MN": "https://immigration.gov.mn/en/k2-visa-permission/",
+  "MM": "https://evisa.moip.gov.mm/",
+  "BA": "https://mvp.gov.ba/en/org_cmd57sdlc000nn43u2rk8pgsd_638884258079851240",
+  "SR": "https://gov.sr/ministeries/ministerie-van-buitenlandse-zaken-internationale-handel-samenwerking/reizen-naar-suriname/",
+  "CM": "https://www.evisacam.cm/ords/dl_portal/r/public_portal/home",
+  "TJ": "https://www.evisa.tj/index.html",
+  "CY": "https://www.gov.cy/mfa-highcomnewdelhi/en/consular-services/visa-information/",
+  "CO": "https://www.cancilleria.gov.co/node/26938"
+};
+
+export function reviewQueue(rows, versions) {
+  const groups = new Map();
+  for (const row of rows) {
+    if (!row.active || !row.public_visible) continue;
+    const history = versions.filter(v => v.service_id === row.id);
+    if (history.some(v => v.state === 'published')) continue;
+    const saved = history.find(v => v.state === 'draft');
+    const suggestion = suggestedChecklist(row);
+    const key = row.country_code;
+    const visitor = row.purpose === 'Tourist / Visitor' && row.title === 'Visitor visa';
+    const question = visitor && Object.hasOwn(reviewQuestions,key) && reviewQuestions[key];
+    const label = saved ? 'Saved drafts' : suggestion ? 'Suggestions to verify' : 'Research needed';
+    const url = safeSource(saved?.source_url || suggestion?.source_url || (question && researchLinks[key]) || row.official_source_url);
+    const name = directory.find(d => d.code === key)?.name || key;
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push('<li><a href="#review-' + e(row.id) + '">' + e(name) + ' · ' + e(row.title) + '</a>' +
+      (question ? '<p>' + e(question) + '</p>' : '') +
+      (url ? ' <a target="_blank" rel="noopener noreferrer" href="' + e(url) + '">Check ' + e(new URL(url).hostname) + '</a>' : '') + '</li>');
+  }
+  if (!groups.size) return '';
+  return '<section aria-label="Checklist review"><h3>Unpublished checklists on this page</h3>' +
+    [...groups].map(([label,items]) => '<details><summary>' + label + ' (' + items.length + ')</summary><ul>' + items.join('') + '</ul></details>').join('') + '</section>';
+}
+
 export function serviceCatalogue(rows, controls, countries, versions = [], country = '') {
   if (!rows) return '';
   return '<section class="panel"><h2>Service catalogue</h2><p>List only the services Shiksha Guide is authorised to offer.</p>' +
@@ -218,9 +255,9 @@ export function serviceCatalogue(rows, controls, countries, versions = [], count
         '>' + e(d.name) + '</option>').join('') + '</select>') +
     '<button type="submit">Filter services</button></form>' +
     (!rows.length ? '<p>No services on this page.</p>' : '') +
-    (countries ? countryVisibility(countries) : '') +
+    (countries ? reviewQueue(rows, versions) + countryVisibility(countries) : '') +
     '<details><summary>Add a service</summary>' + serviceForm({}, controls) + '</details>' +
-    rows.map(row => '<details><summary>' + e(row.title) + ' · ' + e(row.country_code || 'No destination') + ' · ' +
+    rows.map(row => '<details id="review-' + e(row.id) + '"><summary>' + e(row.title) + ' · ' + e(row.country_code || 'No destination') + ' · ' +
       (!serviceDestination(row.country_code) && row.country_code ? 'Travel only' : row.public_visible ? 'Public' : row.active ? 'Internal' : 'Inactive') + '</summary>' + serviceForm(row, controls) + feeEditor(row) + (countries ? checklistVersions(row, versions.filter(version => version.service_id === row.id)) : '') + '</details>').join('') +
     '</section>';
 }

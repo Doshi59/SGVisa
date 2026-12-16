@@ -81,3 +81,15 @@ test('Australia offshore guidance is suggested only for the matching visitor ser
   assert.equal(suggestedChecklist({...row, purpose:'Work'}), undefined);
   assert.equal(suggestedChecklist({...row, title:'Business visitor'}), undefined);
 });
+
+import {reviewQueue} from '../src/services.js';
+test('staff review distinguishes suggestions, saved drafts and holds without exposing them publicly',()=>{
+  const a={...visitor('AU'),id:'a'}, b={...visitor('CL'),id:'b'}, c={...visitor('MN'),id:'c'};
+  const versions=[{service_id:'c',state:'draft',source_url:'javascript:alert(1)'}];
+  const html=reviewQueue([a,b,c],versions);
+  for(const name of ['Suggestions to verify','Saved drafts','Research needed']) assert.ok(html.includes(name+' (1)'));
+  assert.ok(html.includes('www.chile.gob.cl'));
+  assert.ok(!html.includes('javascript:'));
+  assert.equal(reviewQueue([a,{...b,public_visible:false}],[{service_id:'a',state:'published'}]),'');
+  assert.ok(!serviceCards([b],[]).includes(holds.CL));
+});
