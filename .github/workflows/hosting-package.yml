@@ -1,0 +1,51 @@
+name: Build Visa Hub hosting package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/hosting-package.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VITE_SITE_URL: ''
+      VITE_STAGING_DESTINATION_MEDIA: 'true'
+      VITE_SUPABASE_URL: https://jvbjfodfqtyubnuocbsd.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_musY4yoquIK-FIzZlnOu4A_JuvaK-Of
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/test-visa-review.mjs
+      - run: npm run test:database
+      - run: npm run prepare:preview
+      - name: Pack text assets for the existing hosting loader
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {brotliCompressSync} from 'node:zlib';
+          import {createHash} from 'node:crypto';
+          const root='preview-output/preview-'+process.env.GITHUB_SHA.slice(0,12)+'/';
+          const files={};
+          for(const name of fs.readdirSync(root,{recursive:true}).sort()){
+            if(!/^(public|src\/site)\/[a-zA-Z0-9_./-]+\.(html|css|js|txt|json)$/.test(name)||name.includes('..'))continue;
+            files[name]=fs.readFileSync(root+name,'utf8');
+          }
+          if(JSON.parse(files['src/site/staging-build.json']).revision!==process.env.GITHUB_SHA)throw Error('Revision mismatch');
+          const pack=brotliCompressSync(JSON.stringify(files));
+          fs.writeFileSync('visa-site.json.br',pack);
+          console.log(process.env.GITHUB_SHA,Object.keys(files).length,createHash('sha256').update(pack).digest('hex'));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visa-site
+          path: visa-site.json.br
+          if-no-files-found: error
+          retention-days: 7
