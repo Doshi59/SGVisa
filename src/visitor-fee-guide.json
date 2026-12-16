@@ -634,5 +634,76 @@
     ],
     "checked": "2026-12-16",
     "until": "2027-03-15"
+  },
+  "BZ": {
+    "service": "693fc8c9-125c-42d3-8a9a-d8736666828f",
+    "title": "Visitor visa",
+    "conditions": "For Indian nationals who require a visa. If you hold US permanent residence or a US visitor visa, confirm your exemption before paying.",
+    "charges": [
+      "Single entry BZD 750",
+      "Multiple entry BZD 1,000"
+    ],
+    "sources": [
+      "https://immigration.gov.bz/visa/visa-fees/"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "ZM": {
+    "service": "58970d57-4800-4068-a12a-42b8fc20c1d1",
+    "title": "Visitor visa",
+    "conditions": "Standard Zambia visitor visas where required. Confirm your entry count and eligibility first. Multiple entry is handled through the eVisa system.",
+    "charges": [
+      "Single entry USD 25",
+      "Double entry USD 40",
+      "Multiple entry USD 75"
+    ],
+    "sources": [
+      "https://www.zambiaimmigration.gov.zm/for-visitors/"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "PG": {
+    "service": "f5d9c70b-d519-4341-96f1-ea90c5b8b3fa",
+    "title": "Visitor visa",
+    "conditions": "For eligible tourists on an organised tour or their own itinerary. The online processing charge is separate from the application fee. Confirm the permit class before submitting.",
+    "charges": [
+      "Tourist application fee waived",
+      "eVisa charge USD 50"
+    ],
+    "sources": [
+      "https://icsa.gov.pg/visas/visa-fees"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "IL": {
+    "service": "eb47d2d0-e585-4527-9e50-89e720e8b187",
+    "title": "Visitor visa",
+    "conditions": "Standard B2 tourism applications by Indian citizens in Delhi, Bengaluru or Mumbai. Excludes optional expedited service.",
+    "charges": [
+      "Visa fee INR 2,950",
+      "Logistics charge INR 1,985",
+      "Total INR 4,935"
+    ],
+    "sources": [
+      "https://www.israelvisa.in/visa-process/visa-fees"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "AG": {
+    "service": "42e72cd5-6a1c-4576-9f2e-9d077199266f",
+    "title": "Visitor visa",
+    "conditions": "Only for travellers confirmed eligible for a tourist visa on arrival. Check eligibility with immigration before booking. Advance eVisa fees must be checked separately.",
+    "charges": [
+      "Arrival fee USD 100 per passenger, including children"
+    ],
+    "sources": [
+      "https://immigration.gov.ag/visa-services/visa-on-arrival/"
+    ],
+    "checked": "2026-12-16",
+    "until": "2027-03-15"
   }
 }

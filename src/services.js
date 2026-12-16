@@ -1,7 +1,7 @@
 import research from './visitor-research.json' with {type:'json'};
 import reviewQuestions from './visitor-review-questions.json' with { type: 'json' };
 import { routeNotes } from './route-notes.js';
-import { visitorFeeGuide } from './visitor-fee-guide.js';
+import { visitorFeeGuide, feeQuestion } from './visitor-fee-guide.js';
 import {interactiveChecklist} from './checklist-ui.js';
 import { supportsStudy } from './studies.js';
 import { feeEditor, publicFees } from './fees.js';
@@ -129,7 +129,7 @@ export function serviceCards(rows, versions = null, compact = false) {
     const prepare = (row.purpose === 'Student' ? '<p><a class="button" href="/visa-guide/'+row.country_code.toLowerCase()+'/?purpose=Student#study-process">Student visa process, costs and tests</a></p>' : '') + '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
-    const fees = visitorFeeGuide(row, new Date(Date.now()+19800000).toISOString().slice(0,10)) + publicFees(row.hub_fee_lines, link);
+    const fees = feeQuestion(row) + visitorFeeGuide(row, new Date(Date.now()+19800000).toISOString().slice(0,10)) + publicFees(row.hub_fee_lines, link);
     const documents = '<details class="sg-document-panel"><summary>Visa application checklist</summary>' +
       '<div data-document-service="' + e(row.id) + '">' + documentContent(row, versions) + '</div></details>';
     const trip = row.country_code && row.purpose ? '<p><a href="' + e(pathFor('travel', row.country_code) +
