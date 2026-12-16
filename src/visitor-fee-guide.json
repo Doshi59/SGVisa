@@ -543,13 +543,12 @@
     "conditions": "Standard adult Category C filing in India. The INR amount is the local equivalent, not an additional visa charge. Confirm exchange rates and centre fees.",
     "charges": [
       "EUR 90 equivalent listed as INR 9,900",
-      "New Delhi VFS service INR 312 including GST"
+      "VFS India tariff table · INR 633 including GST. Confirm the selected centre’s rate before payment."
     ],
     "sources": [
-      "https://visa.vfsglobal.com/one-pager/cyprus/india/english/index.html",
-      "https://visa.vfsglobal.com/ind/en/cyp/attend-centre/new-delhi"
+      "https://visa.vfsglobal.com/one-pager/cyprus/india/english/index.html"
     ],
-    "checked": "2026-12-16",
+    "checked": "2026-12-17",
     "until": "2027-03-15"
   },
   "CM": {
@@ -704,6 +703,149 @@
       "https://immigration.gov.ag/visa-services/visa-on-arrival/"
     ],
     "checked": "2026-12-16",
+    "until": "2027-03-15"
+  },
+  "BF": {
+    "service": "9be90c9e-4661-4f98-ab0d-956fc772a71d",
+    "title": "Visitor visa",
+    "conditions": "Short-stay tourism only. A hotel reservation is required. Family visits and business trips have different rates.",
+    "charges": [
+      "Single entry · XOF 33,000",
+      "Multiple entries · XOF 55,000"
+    ],
+    "sources": [
+      "https://www.visaburkina.bf/en/entry-visas-to-burkina-faso-the-short-term-visa/"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "BJ": {
+    "service": "f7eb0fef-5a1a-4478-b959-ba5c2a0d0089",
+    "title": "Visitor visa",
+    "conditions": "Benin’s eVisa notice lists these short-stay options. Check the current portal amount before paying.",
+    "charges": [
+      "30 days, single entry · EUR 50",
+      "30 days, multiple entries · EUR 75"
+    ],
+    "sources": [
+      "https://beninembassy.us/wp-content/uploads/bsk-pdf-manager/E-visa_31.pdf#page=1"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "CD": {
+    "service": "9e480efe-7958-4c5f-bea5-35f3caba59b8",
+    "title": "Visitor visa",
+    "conditions": "New Delhi embassy rates. Confirm the duration, entry count and any application centre charges with the processing centre before paying.",
+    "charges": [
+      "One month, single entry · INR 6,100",
+      "Three months, multiple entries · INR 13,250",
+      "Six months, multiple entries · INR 21,200"
+    ],
+    "sources": [
+      "https://www.ambardc-india.com/get-a-visa?lang=fr",
+      "https://www.ambardc-india.com/get-a-visa"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "CI": {
+    "service": "f4a249ab-f8a5-45f1-aeea-9fe4dcac8e27",
+    "title": "Visitor visa",
+    "conditions": "Airport eVisa via SNEDAI only. Confirm passport eligibility, pre-approval and the arrival airport. The embassy application is a separate process.",
+    "charges": [
+      "Application · EUR 70",
+      "Online payment commission · EUR 3",
+      "Total · EUR 73"
+    ],
+    "sources": [
+      "https://snedai.com/faq-visa-biometrique/",
+      "https://snedai.com/E-visa/"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "NG": {
+    "service": "8f5bf489-106d-45e5-a69b-cbcbd7a275e7",
+    "title": "Visitor visa",
+    "conditions": "Nigeria Immigration Service’s 2026 schedule for Indian passports. Check the F5A tourism portal for the final amount and any separate online charges.",
+    "charges": [
+      "Single-entry reference · USD 253"
+    ],
+    "sources": [
+      "https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=85"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "PA": {
+    "service": "11529296-f9ad-443b-907b-35a741b3ec2c",
+    "title": "Visitor visa",
+    "conditions": "Tourist visa application submitted to Panama’s National Migration Service, where a visa is required. Check local consular payment rules. Proof of funds is separate.",
+    "charges": [
+      "Immigration service charge · PAB 50"
+    ],
+    "sources": [
+      "https://www.migracion.gob.pa/wp-content/uploads/2026/03/Solicitud-y-Requesitos-para-Visa-de-Turista-2.pdf#page=1"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "SR": {
+    "service": "95a91859-582a-421d-9aed-58f2a1e224d8",
+    "title": "Visitor visa",
+    "conditions": "Use the tourist visa schedule only if VFS confirms your application category. Check eligibility before payment. An entry-fee voucher alone is insufficient for an ordinary Indian passport.",
+    "charges": [
+      "Three-month multiple-entry visa · USD 60",
+      "One-year multiple-entry visa · USD 210",
+      "VFS service charge per application · USD 18"
+    ],
+    "sources": [
+      "https://suriname.vfsevisa.com/visa-fees.html",
+      "https://gov.sr/ministeries/ministerie-van-buitenlandse-zaken-internationale-handel-samenwerking/reizen-naar-suriname/"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "UY": {
+    "service": "013b59c0-afe1-4e83-8213-4ef9700957ca",
+    "title": "Visitor visa",
+    "conditions": "First check the Indian passport exemption with the consulate. If a visa is required, confirm local payment terms and any exemptions. Uruguay lists the charge only on issue.",
+    "charges": [
+      "Standard consular fee on issue · USD 42"
+    ],
+    "sources": [
+      "https://www.gub.uy/tramites/inicio-solicitud-visas",
+      "https://medios.presidencia.gub.uy/legal/2026/resoluciones/11/mrree_501.pdf"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "MR": {
+    "service": "58424e76-a66a-40cc-bb8a-01e2bd9f5cfd",
+    "title": "Visitor visa",
+    "conditions": "Mauritania’s “Rest of World” schedule. Choose one duration and one accepted currency. Confirm how and where to pay before departure.",
+    "charges": [
+      "30 days · EUR 55 or USD 60",
+      "90 days · EUR 95 or USD 100"
+    ],
+    "sources": [
+      "https://www.diplomatie.gov.mr/fr/node/50"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
+  },
+  "BO": {
+    "service": "6e7a5296-c9bd-4d3a-aba0-0d1fff72a0b0",
+    "title": "Visitor visa",
+    "conditions": "The New Delhi embassy lists this V-2 tourism rate subject to reciprocity. Confirm the passport-specific charge or waiver with the mission before payment.",
+    "charges": [
+      "Conditional V-2 tariff · USD 30"
+    ],
+    "sources": [
+      "https://embajadas.cancilleria.gob.bo/india/arancel-consular/"
+    ],
+    "checked": "2026-12-17",
     "until": "2027-03-15"
   }
 }

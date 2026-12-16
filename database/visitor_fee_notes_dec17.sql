@@ -1,0 +1,10 @@
+update public.hub_services s set allow_visitor_note=true where active and public_visible and purpose='Tourist / Visitor' and title='Visitor visa' and not allow_visitor_note and exists(select from public.hub_country_visibility c where c.country_code=s.country_code and c.visible) and not exists(select from public.hub_fee_lines l where l.service_id=s.id) and (country_code,id) in (('BF','9be90c9e-4661-4f98-ab0d-956fc772a71d'::uuid),
+('BJ','f7eb0fef-5a1a-4478-b959-ba5c2a0d0089'::uuid),
+('CD','9e480efe-7958-4c5f-bea5-35f3caba59b8'::uuid),
+('CI','f4a249ab-f8a5-45f1-aeea-9fe4dcac8e27'::uuid),
+('NG','8f5bf489-106d-45e5-a69b-cbcbd7a275e7'::uuid),
+('PA','11529296-f9ad-443b-907b-35a741b3ec2c'::uuid),
+('SR','95a91859-582a-421d-9aed-58f2a1e224d8'::uuid),
+('UY','013b59c0-afe1-4e83-8213-4ef9700957ca'::uuid),
+('MR','58424e76-a66a-40cc-bb8a-01e2bd9f5cfd'::uuid),
+('BO','6e7a5296-c9bd-4d3a-aba0-0d1fff72a0b0'::uuid)) returning country_code;

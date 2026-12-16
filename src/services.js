@@ -129,7 +129,8 @@ export function serviceCards(rows, versions = null, compact = false) {
     const prepare = (row.purpose === 'Student' ? '<p><a class="button" href="/visa-guide/'+row.country_code.toLowerCase()+'/?purpose=Student#study-process">Student visa process, costs and tests</a></p>' : '') + '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
-    const fees = feeQuestion(row) + visitorFeeGuide(row, new Date(Date.now()+19800000).toISOString().slice(0,10)) + publicFees(row.hub_fee_lines, link);
+    const reference = visitorFeeGuide(row, new Date(Date.now()+19800000).toISOString().slice(0,10));
+    const fees = (reference || feeQuestion(row)) + publicFees(row.hub_fee_lines, link);
     const documents = '<details class="sg-document-panel"><summary>Visa application checklist</summary>' +
       '<div data-document-service="' + e(row.id) + '">' + documentContent(row, versions) + '</div></details>';
     const trip = row.country_code && row.purpose ? '<p><a href="' + e(pathFor('travel', row.country_code) +
@@ -181,7 +182,7 @@ export function researchPanel(row) {
   if(row.purpose !== 'Tourist / Visitor' || row.title !== 'Visitor visa' || !Object.hasOwn(research,row.country_code))return '';
   const evidence = research[row.country_code];
   const source = safeSource(evidence.source_url);
-  return '<aside><strong>Research only · 16 December 2026</strong><p>Check the filing office, passport and route before drafting. These notes do not populate the public checklist.</p><ul>' +
+  return '<aside><strong>Research only · 17 December 2026</strong><p>Check the filing office, passport and route before drafting. These notes do not populate the public checklist.</p><ul>' +
     evidence.items.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul>' +
     (source ? '<a href="'+e(source)+'" target="_blank" rel="noopener noreferrer">Review supporting source</a>' : '')+'</aside>';
 }
@@ -191,6 +192,7 @@ function checklistVersions(row, versions) {
   const expired = current && Date.parse(current.updated_at) < Date.now() - 90 * 86400000;
   const question = row.purpose === 'Tourist / Visitor' && row.title === 'Visitor visa' &&
     Object.hasOwn(reviewQuestions, row.country_code) ? reviewQuestions[row.country_code] : '';
+  const extra = row.purpose === 'Tourist / Visitor' && row.title === 'Visitor visa' && safeSource(researchLinks[row.country_code]);
   const start = current ? { items: current.items, source_url: current.source_url } : suggestedChecklist(row);
   return '<p>' + (expired ? 'Review overdue. This version is hidden from new visitors.' :
     current ? 'Published checklist' : 'No published checklist') + ' · ' +
@@ -199,7 +201,7 @@ function checklistVersions(row, versions) {
     (current ? 'Copied from the published version. Recheck each item against the current source.' :
       start ? 'Editorial suggestions only. Check Indian passport eligibility, local office, exceptions and every required document. Save a draft only after checking the route.' :
       question ? e(question) : 'Use the destination authority’s document list for this purpose. Entry summaries alone do not establish document requirements.') +
-    '</p>' + (current ? '' : researchPanel(row)) + checklistEditor(row, start) + '</details>' +
+    '</p>' + (!current && extra ? '<p><a href="' + e(extra) + '" target="_blank" rel="noopener noreferrer">Additional reference · ' + e(new URL(extra).hostname) + '</a></p>' : '') + (current ? '' : researchPanel(row)) + checklistEditor(row, start) + '</details>' +
     versions.map(version => '<details><summary>Checklist version ' + version.version + ' · ' + e(version.state) + '</summary>' +
       (version.state === 'draft' ? checklistEditor(row, version) : checklistDetails(version, true)) +
       (version.state === 'archived' ? '' : '<form data-task-form="service-checklist-state">' +
@@ -220,16 +222,22 @@ function countryVisibility(countries) {
 }
 
 const researchLinks = {
-  "CL": "https://www.chile.gob.cl/en/nueva-delhi/visas/visas",
-  "NA": "https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf",
-  "MN": "https://immigration.gov.mn/en/k2-visa-permission/",
-  "MM": "https://evisa.moip.gov.mm/",
-  "BA": "https://mvp.gov.ba/en/org_cmd57sdlc000nn43u2rk8pgsd_638884258079851240",
-  "SR": "https://gov.sr/ministeries/ministerie-van-buitenlandse-zaken-internationale-handel-samenwerking/reizen-naar-suriname/",
-  "CM": "https://www.evisacam.cm/ords/dl_portal/r/public_portal/home",
-  "TJ": "https://www.evisa.tj/index.html",
+  "AU": "https://india.highcommission.gov.au/ndli/vm_visitaus.html",
+  "BO": "https://embajadas.cancilleria.gob.bo/india/arancel-consular/",
+  "CD": "https://www.incovisa.co.in/travel_visa",
+  "CL": "https://www.consulado.gob.cl/autorizacion-previa-o-visa",
+  "CM": "https://www.diplocam.cm/e-visa/",
+  "CU": "https://www.cuba.travel/destinos/villaclara/informacionutil/informacionturistica",
   "CY": "https://www.gov.cy/mfa-highcomnewdelhi/en/consular-services/visa-information/",
-  "CO": "https://www.cancilleria.gov.co/node/26938"
+  "KG": "https://www.evisa.e-gov.kg/get_information.php?ing=en",
+  "MN": "https://delhi.embassy.mn/subcategory/845",
+  "MR": "https://www.eoinouakchott.gov.in/pdf/E-visa%20by%20Mauritania_0001_0002.pdf#page=1",
+  "MM": "https://evisa.moip.gov.mm/",
+  "NG": "https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf#page=23",
+  "PE": "https://www.consulado.pe/es/NuevaDelhi/tramite/Paginas/Visas/Issuance-of-Tourist-Visa.aspx",
+  "SR": "https://gov.sr/ministeries/ministerie-van-buitenlandse-zaken-internationale-handel-samenwerking/reizen-naar-suriname/",
+  "TJ": "https://www.mfa.tj/en/ashgabat/masalahoi-konsuli/khizmatrasonihoi-konsuli/standard-visa",
+  "UY": "https://medios.presidencia.gub.uy/legal/2026/resoluciones/11/mrree_501.pdf#page=2"
 };
 
 export function reviewQueue(rows, versions) {
@@ -244,7 +252,7 @@ export function reviewQueue(rows, versions) {
     const visitor = row.purpose === 'Tourist / Visitor' && row.title === 'Visitor visa';
     const question = visitor && Object.hasOwn(reviewQuestions,key) && reviewQuestions[key];
     const label = saved ? 'Saved drafts' : suggestion ? 'Suggestions to verify' : 'Research needed';
-    const url = safeSource(saved?.source_url || suggestion?.source_url || (question && researchLinks[key]) || row.official_source_url);
+    const url = safeSource(saved?.source_url || suggestion?.source_url || (question && (research[key]?.source_url || researchLinks[key])) || row.official_source_url);
     const name = directory.find(d => d.code === key)?.name || key;
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label).push('<li><a href="#review-' + e(row.id) + '">' + e(name) + ' · ' + e(row.title) + '</a>' +

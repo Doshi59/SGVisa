@@ -65,7 +65,7 @@ test('drafts need an exact service match and cannot populate an unpublished chec
 import holds from '../src/visitor-review-questions.json' with {type:'json'};
 test('each visitor gap has one draft or one unresolved question',()=>{
   const expected = 'AG AL BA BD BF BJ BN BO BS BW BZ CD CI CL CM CO CU CY DJ DZ ET GA GN GQ IL KG MD MM MN MR MW MZ NA NG PA PE PG SB SR ST SZ TC TG TJ TM UG UY VE ZM'.split(' ');
-  assert.equal(Object.keys(drafts).length,27);
+  assert.equal(Object.keys(drafts).length,47);
   assert.deepEqual([...Object.keys(drafts),...Object.keys(holds)].sort(),expected);
   for(const code in holds){
     assert.ok(holds[code].length>20);
@@ -105,4 +105,27 @@ test('all research holds have sourced evidence separate from public content and 
     assert.equal(researchPanel({...row,purpose:'Student'}),'');
     assert.ok(!serviceCards([row],[]).includes(r.items[0]));
   }
+});
+
+import { serviceCatalogue } from '../src/services.js';
+test('supplementary evidence stays in the editor and applies to the exact visitor product',()=>{
+  const row={...visitor('UY'),id:'uy'};
+  const render=r=>serviceCatalogue([r],{purposeOptions:()=>'',countryOptions:()=>''},[{country_code:'UY',visible:true}],[]);
+  assert.match(render(row),/medios.presidencia.gub.uy/);
+  assert.doesNotMatch(render({...row,purpose:'Student'}),/Additional reference/);
+  assert.doesNotMatch(serviceCards([{...row,allow_visitor_note:false}],[]),/Additional reference/);
+  assert.deepEqual(Object.keys(holds).sort(),['BO','CL']);
+});
+test('December fee update distinguishes currencies, route conditions and proof of funds',()=>{
+  const date='2026-12-17';
+  for (const code of ['BF','BJ','CD','CI','NG','PA','SR','UY','MR','BO']){
+    const row=visitor(code);
+    assert.ok(visitorFeeGuide(row,date).includes(fees[code].charges[0]));
+    assert.equal(visitorFeeGuide(row,'2026-12-16'),'');
+    assert.equal(visitorFeeGuide({...row,allow_visitor_note:false},date),'');
+    assert.equal(visitorFeeGuide({...row,hub_fee_lines:[{status:'archived'}]},date),'');
+  }
+  assert.doesNotMatch(visitorFeeGuide(visitor('PA'),date),/PAB 500/);
+  assert.match(visitorFeeGuide(visitor('CY'),date),/633/);
+  assert.equal(fees.PE,undefined);
 });

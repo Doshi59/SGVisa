@@ -1,108 +1,4 @@
 {
-  "GQ": {
-    "source_url": "https://www.equatorialguinea-evisa.com/tourist-visa.html",
-    "items": [
-      "Check tourist eVisa eligibility first. Prepare a passport bio page valid six months from entry and a recent white-background portrait.",
-      "Match the named hotel booking and travel insurance to both flights. Include return reservations and copies of visas issued during the previous three months, if any.",
-      "Upload 90 days of named bank statements stamped on each page and every page of the yellow fever certificate. Check other health conditions and originals required at entry."
-    ]
-  },
-  "DJ": {
-    "source_url": "https://www.evisa.gouv.dj/applicant-api/",
-    "items": [
-      "Confirm the crossing accepts this eVisa. Prepare a passport valid at least six months and a transport reservation.",
-      "Provide the accommodation address and an invitation with host or organisation contact details. Ask immigration before relying on a hotel reservation alone.",
-      "Verify your email, submit the application and pay online. Wait for approval and download the PDF before departure."
-    ]
-  },
-  "GN": {
-    "source_url": "https://www.paf.gov.gn/visa/",
-    "items": [
-      "Select the passport issuer before relying on the portal result. For a visitor application prepare the passport data scan and check six months of validity.",
-      "Prepare the return ticket and yellow fever certificate. Confirm whether a repatriation guarantee applies to your itinerary.",
-      "Follow the visitor instructions for approval and entry. Previous visa evidence for extensions and employment documents are separate."
-    ]
-  },
-  "ST": {
-    "source_url": "https://www.smf.st/evisa/",
-    "items": [
-      "Confirm a visa is required for this passport and itinerary. Scan the passport as PDF and check it remains valid three months beyond the authorised stay.",
-      "Include booking details, local host or hotel contact and a round-trip ticket. For a minor include birth registration and the legal guardians’ declaration.",
-      "Retain the application reference and check the decision before travel."
-    ]
-  },
-  "PA": {
-    "source_url": "https://www.migracion.gob.pa/wp-content/uploads/01.REQUISITOS-PARA-SOLICITAR-VISA-TURISTA-1.pdf#page=1",
-    "items": [
-      "For a tourist visa application after ruling out exemptions, prepare the form, original passport and complete copy. Check at least three months of validity.",
-      "Provide onward travel evidence, ID or proof of residence and three photos for consular filing.",
-      "Check the financial evidence threshold and applicable employment or pension documents with the consulate. Review sponsor requirements separately."
-    ]
-  },
-  "CO": {
-    "source_url": "https://cancilleria.gov.co/en/node/26938",
-    "items": [
-      "For a V tourism application, check exemptions and general visa requirements first. Confirm the itinerary and accommodation with the issuing office.",
-      "Prepare six months of bank statements for the applicant or inviter. Check monthly income against ten current Colombian legal minimum monthly wages.",
-      "Obtain comprehensive health coverage in Colombia including repatriation. For a hosted trip verify inviter status, signed invitation, fingerprint, contacts and responsibility for costs."
-    ]
-  },
-  "NA": {
-    "source_url": "https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf",
-    "items": [
-      "Use only after confirming online holiday visa eligibility and collection arrangements. Check the passport has six months of validity and three blank pages.",
-      "Prepare the online form, passport scan, recent photograph and invitation letter if invited. Provide official English translations where needed.",
-      "Confirm approval and payment instructions for the actual port. Complete arrival declarations as directed."
-    ]
-  },
-  "MN": {
-    "source_url": "https://immigration.gov.mn/en/k2-visa-permission/",
-    "items": [
-      "For a K2 tourist application of up to 30 days via a mission, confirm the filing location. Do not assume eligibility for border issuance or eVisa.",
-      "Prepare a passport copy with at least 180 days of validity at travel and an official invitation when travelling with family.",
-      "Check return flight confirmation and other documents requested by the mission. Longer visits have separate requirements."
-    ]
-  },
-  "UY": {
-    "source_url": "https://medios.presidencia.gub.uy/legal/2026/resoluciones/11/mrree_501.pdf#page=2",
-    "items": [
-      "Only for the temporary tourism exemption from 1 November 2026. Check an ordinary Indian chip passport and valid multiple-entry US, Canadian, UK or Schengen visa. Confirm acceptance with the mission before travel.",
-      "For first entry use Carrasco or Laguna del Sauce airport, or the port of Montevideo or Colonia del Sacramento. Check the authorised stay, initially up to 90 days.",
-      "If any condition fails, request consular visa instructions. This exemption does not cover study, work or residence."
-    ]
-  },
-  "CY": {
-    "items": [
-      "India filing for tourism. Prepare signed application, cover letter, employment evidence or explanation, passport, copy and previous passports. Include two recent signed 35 × 45 mm photos.",
-      "Provide both flights, hotel or rental booking and travel medical cover of at least EUR 30,000. Check sponsor, guarantee and invitation forms for private accommodation.",
-      "Include three months of original signed and stamped bank statements and three years of tax declarations. For minors check parental affidavit and both guardian signatures."
-    ],
-    "source_url": "https://visa.vfsglobal.com/one-pager/cyprus/india/english/index.html"
-  },
-  "BJ": {
-    "items": [
-      "Check the eVisa portal for current eligibility and fees before applying. Use an email address you can access and enter the passport number and validity exactly.",
-      "Provide arrival date, accommodation and intended duration. Check the portal for additional supporting evidence before payment.",
-      "Keep the issued eVisa available for border checks and throughout your visit."
-    ],
-    "source_url": "https://beninembassy.us/wp-content/uploads/bsk-pdf-manager/E-visa_31.pdf#page=1"
-  },
-  "SR": {
-    "items": [
-      "Indian passport holders should confirm visa approval before departure. An entry-fee voucher alone does not establish eligibility. Check six months of passport validity.",
-      "Carry tickets, visas for onward destinations and funds for the whole stay. Verify yellow fever requirements against the route.",
-      "Prepare paid hotel evidence covering the entire tourist visit. Check the guarantee or invitation requirements with the mission before booking."
-    ],
-    "source_url": "https://gov.sr/wp-content/uploads/2025/04/Bekendmaking-2023.05.01.pdf#page=1"
-  },
-  "KG": {
-    "items": [
-      "For an organisation-sponsored Sapar J tourism application only, confirm passport eligibility, accepted crossing and permitted dates in the portal.",
-      "Prepare passport, photo and payment card. Request the organisation’s signed invitation identifying the traveller, passport, citizenship, purpose and requested period.",
-      "Confirm the organiser’s accommodation and tour support. Check any further upload requests before payment."
-    ],
-    "source_url": "https://www.evisa.e-gov.kg/images/sapar_turism.pdf#page=2"
-  },
   "CL": {
     "items": [
       "Only for checking the Chilean temporary tourism exemption for Indian citizens. Confirm a valid US visa other than C transit or a qualifying Green Card with at least six months remaining on arrival.",
@@ -111,14 +7,6 @@
     ],
     "source_url": "https://www.chile.gob.cl/en/nueva-delhi/visas/visas"
   },
-  "BA": {
-    "items": [
-      "Confirm any exemption first. For a short-stay C visa submit in person with signed form, 35 × 45 mm colour photo and passport valid three months beyond the requested visa.",
-      "Bring an original invitation or tourist voucher, travel health insurance, funds, return travel and evidence of employment or study.",
-      "Include the fee receipt. Confirm minor consent and any medical certificate required for travel from an epidemic area."
-    ],
-    "source_url": "https://www.mvp.gov.ba/en/org_cmd57sdlc000nn43u2rk8pgsd_639131368292498394"
-  },
   "BO": {
     "items": [
       "For Group II or III tourist applications at Bilbao only. Confirm nationality group and jurisdiction first. Use the sworn application form, six-month passport and recent 4 × 4 cm red-background photo.",
@@ -126,53 +14,5 @@
       "Check yellow fever certificate requirements for high-risk areas and any Group III immigration consultation. Obtain local instructions when filing elsewhere."
     ],
     "source_url": "https://consulados.cancilleria.gob.bo/bilbao/visas/"
-  },
-  "CM": {
-    "items": [
-      "Confirm the short-stay route and request the tourism attachment list from the responsible mission. Prepare a valid passport and separate scans for each supporting document.",
-      "Complete online pre-enrolment and keep the payment receipt. Check the message for a biometric appointment or an authorisation with QR code.",
-      "Follow the assigned mission or entry-point instructions for visa issuance. Payment confirmation is not a visa."
-    ],
-    "source_url": "https://www.diplocam.cm/e-visa/"
-  },
-  "TJ": {
-    "items": [
-      "Only for eligible eVisa applicants. Verify Indian passport eligibility and the crossing at the official eVisa portal. Check separately for GBAO permission.",
-      "Complete the electronic form, attach the documents requested for this passport and pay by accepted card. Keep the issued visa download.",
-      "Check dates and permitted entries. The 90-day validity window is distinct from the maximum 60-day stay."
-    ],
-    "source_url": "https://mfa.tj/en/korea/consular-issues/consular-services/standard-visa"
-  },
-  "MM": {
-    "source_url": "https://tourism.gov.mm/mm/e-visa",
-    "items": [
-      "For tourist eVisa only. Check current Indian travel advisories and permitted entry points before booking. Prepare a passport with six months of validity and upload the identity page.",
-      "Upload a 4.6 × 3.8 cm colour photo taken within three months, return travel evidence and registered lodging or boat confirmation. Check land crossing requirements separately.",
-      "Check the approval letter and travel dates. The 90-day window to enter is separate from the 28-day stay after arrival."
-    ]
-  },
-  "CD": {
-    "source_url": "https://www.ambardc-india.com/get-a-visa",
-    "items": [
-      "India submissions only. Confirm the current INCO tourist list before filing. Check six months of passport validity beyond the visit and two unused pages. Prepare recent white-background photos, passport copies and ID.",
-      "Supply return flight details. Check the notarised host invitation, guarantee and validity with the New Delhi mission. Confirm the arrangements for hotel-only visits separately.",
-      "Check the required financial and insurance evidence, previous visa copies and notarised parenthood or custody records for minors. Obtain the visa before departure."
-    ]
-  },
-  "CU": {
-    "source_url": "https://www.cuba.travel/destinos/villaclara/informacionutil/informacionturistica",
-    "items": [
-      "For the electronic tourism route, confirm with the consulate which office handles your residence and whether your airline already arranged the visa.",
-      "Use the issued electronic visa code in the D’Viajeros declaration. Check that travel details match the passport and retain the QR code for immigration.",
-      "Check current declaration timing, insurance and carrier requirements before departure. Do not rely on old paper tourist card instructions."
-    ]
-  },
-  "MR": {
-    "source_url": "https://www.eoinouakchott.gov.in/pdf/E-visa%20by%20Mauritania_0001_0002.pdf#page=1",
-    "items": [
-      "Pre-boarding review for Indian nationals only. The Embassy of India reported withdrawal of visa on arrival from 5 January 2025. Verify any later changes with ANRPTS.",
-      "Apply through the Mauritanian ANRPTS portal. Obtain the current passport-specific upload list, entry-point instructions and payment terms there.",
-      "Obtain the electronic visa before boarding. Check the issued document against your passport and itinerary. A submission receipt alone is insufficient."
-    ]
   }
 }
