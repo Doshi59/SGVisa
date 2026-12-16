@@ -79,7 +79,8 @@ await restoreApprovedSite({ origin, stagingMedia });
 await publishScope();
 
 // Establish consent synchronously before deferred scripts, including on deep links.
-for (const file of await readdir('dist', { recursive: true })) {
+for (const entry of await readdir('dist', { recursive: true })) {
+  const file = entry.replaceAll('\\', '/');
   if (!file.endsWith('.html')) continue;
   const path = 'dist/' + file;
   let html = (await readFile(path, 'utf8')).replace(/<head\b[^>]*>/i,
