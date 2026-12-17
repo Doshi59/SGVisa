@@ -847,5 +847,20 @@
     ],
     "checked": "2026-12-17",
     "until": "2027-03-15"
+  },
+  "CL": {
+    "service": "390edc94-5989-4575-a0ce-f0a50ab39c0c",
+    "title": "Visitor visa",
+    "conditions": "Select India in Chile’s consular fee table. These rates apply when a tourist visa is required. Check the exemption for a qualifying US visa (excluding C transit) or Green Card valid for at least six months on arrival.",
+    "charges": [
+      "Single entry · USD 42",
+      "Multiple entries · USD 76"
+    ],
+    "sources": [
+      "https://www.consulado.gob.cl/informacion-sobre-visas-para-ingresar-a-chile",
+      "https://www.chile.gob.cl/en/nueva-delhi/visas/visas"
+    ],
+    "checked": "2026-12-17",
+    "until": "2027-03-15"
   }
 }

@@ -377,5 +377,28 @@
       "Prepare the application form, a passport valid for at least six months after arrival, a passport photo and a travel reservation.",
       "Include a hotel reservation or invitation and evidence of available funds. Confirm post-specific documents and payment instructions with the consulate."
     ]
+  },
+  "BO": {
+    "source_url": "https://migracion.gob.bo/sites/default/files/2021-06/REGLAMENTACI%C3%93N%20DE%20LA%20LEY%20N%C2%B0370%20DE%20MIGRACI%C3%93N%20DE%2012%20DE%20MARZO%20DE%202014.pdf#page=8",
+    "items": [
+      "For tourism, ask the Bolivian mission responsible for your residence to confirm the current Indian passport group, filing route and local requirements. Check before travel.",
+      "Complete the sworn visa application. Prepare a passport valid for at least six months and a recent photo in the format the mission requests.",
+      "Provide your itinerary, a lodging reservation or an invitation from a legal resident of Bolivia. Check how the invitation must be registered.",
+      "Prepare a sworn statement of sufficient funds and documents supporting the amount available for the trip.",
+      "Check health requirements for your itinerary, including yellow fever certification where applicable.",
+      "Confirm any reciprocity waiver with the mission. Keep proof of payment if a fee applies."
+    ]
+  },
+  "CL": {
+    "source_url": "https://www.consulado.gob.cl/autorizacion-previa-o-visa",
+    "items": [
+      "Indian tourists with a US visa other than C transit or a Green Card should check the exemption first. The qualifying document must have at least six months left on arrival. Carry proof of funds for a visit of up to 90 days.",
+      "If you need a visa, check the consulate for your residence. Gujarat residents use Mumbai. Apply online through Chile’s consular system and explain your purpose, stay length and any need for multiple entries.",
+      "Upload the identity page of a valid passport and a 5 × 5 cm colour photo on white, facing forward without accessories.",
+      "If applying outside your country of nationality, document your residence or lawful status, or explain why you are there and show evidence of entry.",
+      "Prepare the last three payslips and three months of bank activity. For eligible family support, check the legalisation or apostille requirements for proof of relationship and support.",
+      "For a minor, include evidence of parentage or legal guardianship. Check travel permissions separately.",
+      "Be ready to provide a legalised police certificate if requested and bring originals if called for an interview."
+    ]
   }
 }

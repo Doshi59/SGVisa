@@ -182,7 +182,7 @@ function research(data, owner, controls) {
 
 function releasePanel(report) {
   if (!report?.gaps) return '<p>Catalogue totals unavailable. Check the release controls migration.</p>';
-  return '<section class="panel"><h2>Publication readiness</h2>' +
+  return '<section class="panel"><h2>Publication readiness</h2><p><a href="/workspace/?checklists=1">Review missing checklists together</a></p>' +
     '<p>Across ' + e(report.total) + ' visible services · ' + e(report.current) + ' current checklists · ' +
     e(report.missing) + ' missing · ' + e(report.overdue) + ' overdue</p>' +
     '<p><a href="/workspace/?reviewStatus=review#review">' + e(report.pending) +

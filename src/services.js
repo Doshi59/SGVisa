@@ -221,11 +221,11 @@ function countryVisibility(countries) {
     '<button type="submit">Save visibility</button><p class="status" role="status"></p></form></details>';
 }
 
-const researchLinks = {
+export const researchLinks = {
   "AU": "https://india.highcommission.gov.au/ndli/vm_visitaus.html",
   "BO": "https://embajadas.cancilleria.gob.bo/india/arancel-consular/",
   "CD": "https://www.incovisa.co.in/travel_visa",
-  "CL": "https://www.consulado.gob.cl/autorizacion-previa-o-visa",
+  "CL": "https://www.chile.gob.cl/en/nueva-delhi/visas/visas",
   "CM": "https://www.diplocam.cm/e-visa/",
   "CU": "https://www.cuba.travel/destinos/villaclara/informacionutil/informacionturistica",
   "CY": "https://www.gov.cy/mfa-highcomnewdelhi/en/consular-services/visa-information/",

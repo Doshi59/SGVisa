@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 import {visitorFeeGuide} from '../src/visitor-fee-guide.js';
 const data=JSON.parse(readFileSync('src/visitor-fee-guide.json'));
 test('route notes respect scope, validity and catalogue priority',()=>{
-  expect(Object.keys(data)).toHaveLength(63);
+  expect(Object.keys(data)).toHaveLength(64);
+  expect(data.CL.charges).toEqual(["Single entry · USD 42","Multiple entries · USD 76"]);
   for (const [code,r] of Object.entries(data)){
     const row={id:r.service,country_code:code,title:r.title,purpose:'Tourist / Visitor',active:true,public_visible:true,allow_visitor_note:true,hub_fee_lines:[]};
     const render=(change={},date=r.checked)=>visitorFeeGuide({...row,...change},date);

@@ -41,6 +41,8 @@ try {
   await run("crm_handover_preflight");
   await run("crm_handover");
   await run("test_crm_handover");
+  await run("checked_lists");
+  await run("test_checked_lists");
 } catch (error) {
   console.error(step, error.message, error.detail, error.where, error.position);
   process.exitCode = 1;

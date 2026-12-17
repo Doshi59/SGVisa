@@ -1,3 +1,4 @@
+import { mountReview } from './checklist-review.js';
 import countryColours from './country-colours.json';
 import {interactiveChecklist} from './checklist-ui.js';
 import auGuide from './au-visitor.json';
@@ -28,6 +29,7 @@ const app = document.querySelector('#app');
 import { studyGuide, supportsStudy } from './studies.js';
 const page = pageFor(location.pathname);
 const params = new URLSearchParams(location.search);
+const reviewOnly = page.pathname === '/workspace/' && params.get('checklists') === '1';
 let purpose = purposes.includes(params.get('purpose')) ? params.get('purpose') : 'Tourist / Visitor';
 if (purpose === 'Student' && page.destination && !supportsStudy(page.destination.code)) purpose = 'Tourist / Visitor';
 let finderCatalogue;
@@ -145,7 +147,10 @@ function render() {
   else if (['/contact/', '/enquire/'].includes(page.pathname)) body = contact();
   else if (page.pathname === '/ask.html/') body = askPage();
   else if (page.pathname === '/account/') body = accountPage();
-  else if (page.pathname === '/workspace/') body = !account ? accountPage() : workspace(role, workspaceState, { countryOptions, purposeOptions });
+  else if (page.pathname === '/workspace/') body = !account
+    ? (reviewOnly ? '<p>Owner checklist review</p>' : '') + accountPage()
+    : reviewOnly ? '<button type="button" data-signout>Sign out</button><p class="status"></p><section id="list-review">Checking access…</section>'
+    : workspace(role, workspaceState, { countryOptions, purposeOptions });
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
   else if (page.pathname === '/about/') body = '<h1>About Shiksha Guide</h1><p>Shiksha Guide was founded by Chirag Doshi in Surat, Gujarat. The Global Visa &amp; Travel Hub helps Indian passport holders research destinations and prepare for international travel.</p>' + button('Explore visa guidance', '/visa-guide/');
   else body = '<h1>Service catalogue</h1><div id="services-catalogue" aria-live="polite"><p>Check with Shiksha Guide for current availability.</p></div>' + button('Contact us', '/contact.html');
@@ -376,6 +381,7 @@ async function userChanged(session) {
     return;
   }
   render();
+  if (reviewOnly && account) return mountReview(document.getElementById('list-review'), db, role);
   if (page.pathname === '/workspace/' && role !== 'visitor') await refreshWorkspace();
 }
 

@@ -52,7 +52,7 @@ async function mockProject(page, role, extra) {
     const method = route.request().method();
     const reply = json => route.fulfill({ json });
     if (path.endsWith('/rpc/hub_account_access')) return reply([{account_email:'returning@example.test',account_role:'visitor',last_login:'2026-12-14T07:00:00Z'}]);
-    if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_followup_inbox', 'hub_read_reminder', 'hub_client_cases', 'hub_client_tracking', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
+    if (extra && (method === 'HEAD' || ['hub_release_summary', 'hub_followup_inbox', 'hub_read_reminder', 'hub_client_cases', 'hub_client_tracking', 'hub_client_updates', 'hub_link_verified_client', 'enquiries', 'visa_cases', 'hub_log_enquiry', 'hub_case_tasks', 'hub_case_notes', 'hub_case_activity', 'hub_application_details', 'hub_save_application', 'hub_document_checklist', 'hub_services', 'hub_country_visibility', 'hub_service_checklist_versions', 'hub_save_service_checklist', 'hub_set_service_checklist', 'hub_publish_checked_lists', 'hub_families', 'hub_customers', 'hub_case_applicants', 'hub_link_applicant', 'hub_case_appointments', 'hub_case_quotes', 'hub_issue_case_invoice']
       .includes(path.split('/').at(-1)))) return extra(route, path, method);
     if (path === '/auth/v1/otp') return reply({});
     if (path === '/auth/v1/token') return reply(sessionResponse);
@@ -962,4 +962,54 @@ test('staff reminder acknowledgement leaves the assigned follow-up open', async 
   await expect(page.getByRole('link',{name:task.title})).toBeVisible();
   await expect(page.getByText('Owner operations',{exact:true})).toHaveCount(0);
   await expect(page.locator('[name="assignee"],[name="queue_kind"]')).toHaveCount(0);
+});
+
+for (const role of ['super_admin', 'staff']) test('isolated checklist review on mobile for ' + role, async ({page}) => {
+  await page.setViewportSize({width: 375, height: 812});
+  const calls = [], posted = [];
+  const rows = ['BO','CL','AU','DZ','MN'].map(country_code => ({
+    country_code, title: 'Visitor visa', purpose: 'Tourist / Visitor', id: country_code,
+    active: true, public_visible: true, hub_fee_lines: []
+  }));
+  const email = await mockProject(page, role, (route,path) => {
+    const name = path.split('/').at(-1);
+    calls.push(name);
+    const reply = json => route.fulfill({json});
+    if (name === 'hub_country_visibility') return reply(rows.map(r=>({country_code:r.country_code,visible:true})));
+    if (name === 'hub_services') return reply(rows);
+    if (name === 'hub_service_checklist_versions') return reply([
+      {state:'draft',service_id:'DZ'}, {state:'published',service_id:'MN'},
+      ...posted.map(x=>({state:'published',service_id:x.id}))
+    ]);
+    if (name === 'hub_publish_checked_lists') {
+      posted.push(...route.request().postDataJSON().p_lists);
+      return reply(posted.length);
+    }
+    return reply([]);
+  });
+  await page.goto('/workspace/?checklists=1');
+  await expect(page.getByText('Owner checklist review')).toBeVisible();
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password',{exact:true}).fill('sample-only-password');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  if (role === 'staff') {
+    await expect(page.getByText(/Only the verified owner/)).toBeVisible();
+    expect(calls).toEqual([]);
+    return;
+  }
+  const root = page.locator('#list-review');
+  await expect(root.locator('details')).toHaveCount(2);
+  await root.getByText('Chile · Visitor visa',{exact:true}).click();
+  await root.getByRole('checkbox').check();
+  await root.getByRole('searchbox').fill('Bolivia');
+  await expect(root.getByText('1 shown · 1 selected')).toBeVisible();
+  await root.getByRole('button',{name:/Review selection/}).click();
+  expect(posted.length).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await root.getByRole('button',{name:/Confirm and publish 1/}).click();
+  await expect(root.getByText(/Published 1/)).toBeVisible();
+  await expect(root.locator('details')).toHaveCount(1);
+  expect(posted.map(row=>row.id)).toEqual(['CL']);
+  expect(posted[0].items.length).toBeGreaterThan(3);
+  expect(calls.every(name=>['hub_country_visibility','hub_services','hub_service_checklist_versions','hub_publish_checked_lists'].includes(name))).toBe(true);
 });

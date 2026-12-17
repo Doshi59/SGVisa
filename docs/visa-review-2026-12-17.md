@@ -1,16 +1,20 @@
 # Visa Hub review · 17 December 2026
 
-The CRM review covered 145 service entries. Public access checks returned 144 services, including 17 study destinations. Australia’s visitor service is information only and is excluded from public offers. Of the 144 offers, 92 have current published checklists. The other 52 and the Australia information entry are listed below. 51 have proposed text in the owner editor. Bolivia and Chile remain research notes. The country-specific suggestions cover the named route only. Canada’s family and work entries are limited to the study-related circumstances stated in each draft. Australia’s offshore tourist guidance is informational.
+The CRM review covered 145 service entries. Public access checks returned 144 services, including 17 study destinations. Australia’s visitor service is information only and is excluded from public offers. Of the 144 offers, 92 have current published checklists. The other 52 and the Australia information entry are listed below. All 52 public gaps have proposals in the [owner review page](https://sgvisa.lovable.app/workspace/?checklists=1). The separate Australian suggestion stays in the catalogue editor. The country-specific suggestions cover the named route only. Canada’s family and work entries are limited to the study-related circumstances stated in each draft. Australia’s offshore tourist guidance is informational.
 
 The source review used direct pages and indexed official material. No checklist has been signed off by this change. For each draft, confirm applicability to the Indian passport, place of residence, filing office, travel purpose, dates and exceptions before publishing through the owner account. Confirm dynamic upload lists with the authority. Retain the previous version when the conditions cannot be established.
 
 ## Public fees
 
-The public catalogue has 62 services with verified catalogue lines, 56 with a separate amount or waiver, 7 with instructions to check the fee and 19 with a specific enquiry question. The counts depend on the dated note permissions and expiry. The new SQL enables only the ten matched, visible services that have no catalogue line. Any existing line, including a hidden one, blocks an editorial price. No checklist state changes are part of that update.
+The public catalogue has 62 services with verified catalogue lines, 57 with a separate amount or waiver, 7 with instructions to check the fee and 18 with a specific enquiry question. The counts depend on the dated note permissions and expiry. The Chile update enables one additional exact service match. [Select India in the consular fee table](https://www.consulado.gob.cl/informacion-sobre-visas-para-ingresar-a-chile) and check the [India exemption and jurisdiction notice](https://www.chile.gob.cl/en/nueva-delhi/visas/visas) before quoting. Any existing line, including a hidden one, blocks an editorial price. No checklist state changes are part of that update.
 
 The two [Peru consular pages](https://www.consulado.pe/es/nuevadelhi/tramite/Paginas/Issuance-of-Tourist-Visa.aspx) and [alternate tourist visa page](https://www.consulado.pe/es/NuevaDelhi/tramite/Paginas/Visas/Issuance-of-Tourist-Visa.aspx) disagree on the cash amount. Confirm directly. The [Cyprus VFS India fee table](https://visa.vfsglobal.com/one-pager/cyprus/india/english/index.html) is labelled separately from any local centre charges. [Fee sources and scope](../src/visitor-fee-guide.json) accompany each dated note.
 
-## Release verification
+## Combined owner review
+
+Open a proposal, follow its references and select it only if you verified its contents. Review the selection at the bottom of the page, including any selections outside the current filter. Confirmation publishes all selected lists in one transaction. A change in service identity, visibility or an existing draft or publication stops the transaction. Use the original catalogue editor for corrections and existing versions. This view requests catalogue data without loading client cases.
+
+## Earlier release verification
 
 [Source revision](https://github.com/Doshi59/SGVisa/commit/b606a8d611ef25411a00368b8d3357650fb87d7b) was deployed through [hosting revision](https://github.com/Doshi59/sgvisa-04e4e659/commit/19bc4f5fb115ea5fb8c1e66b89b6a1d0a9399737). The 54 local browser tests passed against the final website modules with simulated application data. The local harness passed 42 database stages and 11 visa checks. All 514 directory entries matched their pages. The public CRM sign-in page loaded. A signed-in production journey remains unverified.
 
@@ -28,7 +32,7 @@ Anonymous database checks confirmed ten new permissions. Fresh rendered page che
 | BF | Visitor visa | Owner review | Rate or waiver | [Source](https://www.visaburkina.bf/en/entry-visas-to-burkina-faso-the-short-term-visa/) |
 | BJ | Visitor visa | Owner review | Rate or waiver | [Source](https://beninembassy.us/wp-content/uploads/bsk-pdf-manager/E-visa_31.pdf#page=1) |
 | BN | Visitor visa | Owner review | Rate or waiver | [Source](https://www.mfa.gov.bn/india-newdelhi/SitePages/consularservices.aspx) |
-| BO | Visitor visa | Bilbao and Granada provide a Group II/III baseline. Confirm India’s current group, New Delhi filing instructions and any reciprocity waiver before using it. | Rate or waiver | [Source](https://consulados.cancilleria.gob.bo/bilbao/visas/) |
+| BO | Visitor visa | National tourism baseline. Confirm passport group and local requirements with the mission. | Conditional rate | [Source](https://migracion.gob.bo/sites/default/files/2021-06/REGLAMENTACI%C3%93N%20DE%20LA%20LEY%20N%C2%B0370%20DE%20MIGRACI%C3%93N%20DE%2012%20DE%20MARZO%20DE%202014.pdf#page=8) |
 | BS | Visitor visa | Owner review | Targeted enquiry | [Source](https://mofa.gov.bs/wp-content/uploads/2020/06/Self-Sponsored-Visitor-Visa.pdf#page=1) |
 | BW | Visitor visa | Owner review | Rate or waiver | [Source](https://www.gov.bw/visa-applications/visa-application-tourism-visa?page=0) |
 | BZ | Visitor visa | Owner review | Rate or waiver | [Source](https://immigration.gov.bz/visa/visa-requirements/) |
@@ -37,7 +41,7 @@ Anonymous database checks confirmed ten new permissions. Fresh rendered page che
 | CA | Dependent visa | Owner review | Targeted enquiry | [Source](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/guide-5269-applying-study-permit-outside-canada.html) |
 | CD | Visitor visa | Owner review | Rate or waiver | [Source](https://www.ambardc-india.com/get-a-visa) |
 | CI | Visitor visa | Owner review | Rate or waiver | [Source](https://inde.diplomatie.gouv.ci/visa.php?lang=&num=1) |
-| CL | Visitor visa | The New Delhi exemption notice covers qualifying US documents. Check the handling post for Gujarat and obtain the non-exempt tourism application list. | Targeted enquiry | [Source](https://www.chile.gob.cl/en/nueva-delhi/visas/visas) |
+| CL | Visitor visa | Check exemption and consular jurisdiction before using the national application list. | Rate or waiver | [Source](https://www.consulado.gob.cl/autorizacion-previa-o-visa) |
 | CM | Visitor visa | Owner review | Rate or waiver | [Source](https://www.prc.cm/files/72/a4/53/eb6c71e9b6882b9439f1525141b22821.pdf#page=9) |
 | CO | Visitor visa | Owner review | Targeted enquiry | [Source](https://cancilleria.gov.co/en/node/26938) |
 | CU | Visitor visa | Owner review | Targeted enquiry | [Source](https://evisacuba.cu/en/inicio) |
