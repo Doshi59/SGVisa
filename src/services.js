@@ -143,12 +143,12 @@ function sgServiceCharge(row) {
   const title = row.title.trim().toLowerCase();
   const canada = row.country_code === 'CA';
   let rate = 'Service charge applicable';
-  if (canada && /^(post-graduation work permit|pgwp)$/.test(title)) {
+  if (canada && /^(post-graduation work permit|pgwp|study permit extension)$/.test(title)) {
     rate = '₹15,000 per applicant per application';
-  } else if (canada && /^(spouse|spousal) dependent( visa)?$/.test(title)) {
+  } else if (canada && /^(spousal open work permit|(spouse|spousal) dependent( visa)?)$/.test(title)) {
     rate = '₹30,000';
-  } else if ((canada && title === 'visitor visa') ||
-             (row.country_code === 'US' && ['b1/b2 visitor visa','visitor visa'].includes(title))) {
+  } else if ((canada && ['visitor visa','entry visa renewal — trv','visitor visa renewal','entry visa renewal','trv renewal'].includes(title)) ||
+             (row.country_code === 'US' && ['b1/b2 visitor visa','visitor visa','visitor visa renewal','b1/b2 visitor visa renewal'].includes(title))) {
     rate = '₹7,500 per applicant per application';
   } else if ((canada || row.country_code === 'US') && /^(f-1 )?student visa$|^study permit$/.test(title)) {
     rate = 'Service charge applicable. Request a personalised quote.';
