@@ -96,7 +96,7 @@ test('previous dark preferences cannot affect public pages or hide card text', a
   for (const width of [375,768,1440]) {
     await page.setViewportSize({width,height:900});
     await expect(card.getByRole('heading')).toHaveText('Canada');
-    await expect(card.getByRole('link',{name:'View visa details'})).toBeVisible();
+    await expect(card.getByRole('link',{name:/Canada/})).toBeVisible();
     await expect(card).toHaveCSS('background-color','rgb(255, 255, 255)');
     await expect(card.getByRole('heading')).toHaveCSS('color','rgb(25, 43, 67)');
     await expect(page.locator('header summary,.sx-feature-link')).toHaveCount(0);
@@ -307,4 +307,56 @@ test('landing heroes keep their headings legible and their imagery relevant',asy
       if(path==='/contact.html')await expect(hero.locator('a')).toHaveAttribute('href','https://wa.me/919924619959');
     }
   }
+});
+
+test('choose one service, load only its published list and return to the same destination',async({page})=>{
+  const calls=[];
+  const canada=[
+    {...records[2],title:'Visitor visa',id:'visit'},
+    {...records[2],title:'Student visa',id:'study',purpose:'Student'}
+  ];
+  await page.route('**/rest/v1/hub_services?*',r=>r.fulfill({json:[...canada,records[0]]}));
+  await page.route('**/rest/v1/hub_service_checklist_versions?*',r=>{
+    calls.push(new URL(r.request().url()).searchParams.get('service_id'));
+    return r.fulfill({json:[{service_id:'visit',state:'published',items:['Passport'],source_url:'https://www.canada.ca/'}]});
+  });
+  await page.setViewportSize({width:375,height:812});
+  await page.goto('/service-catalogue/');
+  await page.getByRole('searchbox').fill('Canada');
+  await page.locator('[data-sx-country="CA"]').click();
+  await expect(page.locator('.sg-goals a')).toHaveCount(2);
+  expect(calls).toEqual([]);
+  await page.getByRole('link',{name:/Visit family/}).click();
+  await expect(page.locator('.sg-selected')).toHaveCount(1);
+  await page.getByText('Visa application checklist',{exact:true}).click();
+  await expect(page.locator('.sg-documents')).toContainText('Passport');
+  expect(calls).toEqual(['in.(visit)']);
+  await expect(page.getByRole('link',{name:'Personalise this checklist'})).toHaveAttribute('href','/SG_Visa_Document_Guide.html?service=ca-visitor');
+  await page.goBack();
+  await expect(page.locator('.sg-goals a')).toHaveCount(2);
+  await page.goBack();
+  await expect(page.getByRole('searchbox')).toHaveValue('Canada');
+  await page.goto('/services.html?country=US');
+  await expect(page.locator('.sg-selected')).toContainText('US visitor visa');
+  await expect(page.locator('.hero-services')).toBeHidden();
+  await page.goto('/service-catalogue/?country=CA&service=unknown');
+  await expect(page.locator('.sg-selected')).toHaveCount(0);
+  await expect(page.locator('.sg-question')).toContainText('unavailable');
+});
+
+test('original guide opens directly on the personalised Canada checklist and downloads a PDF',async({page})=>{
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('/SG_Visa_Document_Guide.html?service=ca-visitor');
+  await expect(page.locator('input[data-document]')).toHaveCount(29);
+  await page.locator('[data-filter=purpose]').evaluate(el=>{
+    el.value='tourism';
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  await expect(page.locator('input[data-document]')).not.toHaveCount(29);
+  const download=page.waitForEvent('download');
+  await page.locator('[data-action=pdf]').first().click();
+  const file=await download;
+  expect((await readFile(await file.path())).subarray(0,5).toString()).toBe('%PDF-');
+  expect(errors).toEqual([]);
 });

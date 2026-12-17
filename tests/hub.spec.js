@@ -536,8 +536,7 @@ test('approved Lovable pages retain their content, artwork and original navigati
   await expect(page.getByRole('link', { name: 'Enquire about F-1 student visa' })).toHaveAttribute('href', /country=US/);
   await expect(page.locator('iframe[title="Search Shiksha Guide visa services"]')).toHaveCount(0);
   await page.goto('/services/');
-  await catalogue.getByRole('button', { name: 'By country' }).click();
-  await catalogue.getByLabel('Region').selectOption('Asia');
+  await catalogue.getByRole('button', { name: 'Asia',exact:true }).click();
   await catalogue.getByRole('searchbox').fill('Dubai');
   await expect(catalogue.locator('.sx-country-grid a')).toHaveCount(1);
   await catalogue.locator('.sx-country-grid a').click();
@@ -632,7 +631,7 @@ test('Explore footer stacks the heading and links on desktop and mobile', async 
 test('Finder flags open country results and legacy country pages filter services inline', async ({ page }) => {
   await mockOffers(page);
   await page.goto('/visa-finder/');
-  await page.getByRole('button', { name: 'Study', exact: true }).click();
+  await page.getByLabel('Purpose of travel').selectOption('Student');
   const match = page.locator('#finder-results .finder-card-heading');
   await expect(match).toHaveCount(1);
   await expect(match).toHaveAccessibleName(/United States/);
@@ -705,7 +704,7 @@ test('public header stays consistent and Services lists the available visa types
   const overview = page.locator('#visa-service-list');
   const card=overview.locator('.sg-service-card').filter({hasText:'United States'});
   await expect(card).toContainText('Study');
-  await expect(card.getByText('View visa details')).toHaveAttribute('href','/visa-guide/us/');
+  await expect(card.getByRole('link')).toHaveAttribute('href','/services.html?country=US');
 
 });
 

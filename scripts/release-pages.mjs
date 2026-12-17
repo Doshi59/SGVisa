@@ -55,6 +55,16 @@ export function preparePages(pages, routes, site='') {
       const description=html.match(/name="description" content="([^"]+)"/)[1];
       html=html.replace('</head>','<meta property="og:title" content="'+title+'"><meta property="og:description" content="'+description+'"><script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description})+'</script></head>');
     }
+    if(path==='/SG_Visa_Document_Guide.html'){
+      // The site header replaces the standalone guide's logo and help controls.
+      const logo=html.indexOf("$('#brand-logo').src=");
+      const contact=html.indexOf("$('#contact-email').href=",logo);
+      if(logo>=0 && contact>logo) html=html.slice(0,logo)+html.slice(contact);
+      html=html.replaceAll("$('#help-link').href=", "if($('#help-link')) $('#help-link').href=")
+        .replace('render({focus:false});document.getElementById',`const startService=DATA.services.find(s=>s.id===new URLSearchParams(location.search).get('service'));
+if(startService){state.country=startService.country;state.serviceId=startService.id;state.screen='result'}
+render({focus:false});document.getElementById`);
+    }
     const code=path.match(/^\/visa-guide\/([a-z]{2})\/$/)?.[1].toUpperCase();
     const [note,source,checked]=routes[code]||[];
     const eligible=code && countries.includes(code) && note?.length>=150 && notes.indexOf(note)===notes.lastIndexOf(note) && /^https:\/\//.test(source);

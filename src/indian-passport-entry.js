@@ -129,20 +129,20 @@ export function entryResults(query = '', route = '') {
   if (route === 'conditional') groups.push(['conditional','Entry with a qualifying visa or residence permit',conditional]);
   if (!route) groups.push(['review','Special cases and routes requiring confirmation',exceptions]);
   const warning = route === 'conditional' ? '<p role="note">These destinations may consider a visa or residence permit from another country. Check the issuer, document type, prior use, remaining validity and entry point with the authority. A listing alone does not confirm eligibility.</p>' : '';
-  return warning + groups.filter(([key]) => !route || route === key).map(([key, heading, data]) => {
+  const content = groups.filter(([key]) => !route || route === key).map(([key, heading, data]) => {
     const rows = rowsFor(data, term, date);
-    return '<section class="panel entry-options" aria-labelledby="entry-' + key + '"><h2 id="entry-' + key + '">' + heading +
-      '</h2>' + (rows.length ? '<div class="table-scroll"><table><thead><tr><th scope="col">Destination</th><th scope="col">Entry conditions</th>' +
-      '<th scope="col">Preparation</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' :
-      '<p>No destinations match this search.</p>') + '</section>';
+    if (!rows.length) return '';
+    return '<details class="panel entry-options"'+(term || route?' open':'')+'><summary id="entry-' + key + '">' + heading +
+      '</summary><div class="table-scroll"><table><thead><tr><th scope="col">Destination</th><th scope="col">Entry conditions</th>' +
+      '<th scope="col">Preparation</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></details>';
   }).join('');
+  return warning + (content || '<p>No destinations match this search.</p>');
 }
 
 export function entryPage() {
-  return '<h1>Worldwide visitor entry for Indian passports</h1>' +
-    '<p>For short visits on an ordinary Indian passport. Some entries require advance registration, a permit, or an eligible third-country visa. Check transit, purpose and entry-point rules with the destination before booking.</p>' +
-    '<p>Directory reviewed 8–14 December 2026. Routes can overlap. An option listed here may require another visa, prior approval or a specific crossing. All entry types also shows special cases where a standard visitor category cannot be confirmed. ' +
-    'For arrival visas, check eligible entry points, registration deadlines and payment methods. Keep your stay address and onward travel details ready.</p>' +
+  return '<h1>Entry rules for Indian passports</h1>' +
+    '<p>Find entry options for short visits with an ordinary Indian passport. Check the conditions with the destination before booking.</p>' +
+    '<details><summary>What to check before travelling</summary><p>Directory reviewed 8–14 December 2026. Routes can overlap. Check transit rules, permitted stay, prior approvals and eligible entry points. Some routes require a visa or residence permit from another country. For arrival visas, confirm registration deadlines and payment methods. Keep your stay address and onward travel details ready.</p></details>' +
     '<div class="row entry-filters"><label class="field">Search destination<input id="entry-search" type="search" autocomplete="off"></label>' +
     '<label class="field">Entry type<select id="entry-type"><option value="">All entry types</option>' +
     '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Electronic travel authorisation (ETA)</option><option value="evisa">eVisa</option><option value="regular">Regular visa or advance permission</option><option value="conditional">Conditional entry with another visa or residence permit</option></select></label></div>' +

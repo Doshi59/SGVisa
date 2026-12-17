@@ -37,16 +37,14 @@ function cards(items, purpose, offered) {
 export function finderPage(purpose) {
   return '<div class="finder-intro sx-finder-hero">' +
     '<div class="eyebrow">Visa Guide &amp; Checklist</div><h1>Which documents <em>do you need?</em></h1>' +
-    '<p>Choose your destination and reason for travel to find the right document checklist and application steps.</p><a class="intro-action" href="#finder-search">Choose a country →</a></div>' +
+    '<p>Choose where you’re going and why to see your visa checklist.</p></div>' +
     '<section class="panel" aria-label="Filter destinations"><div class="finder-filters">' +
     '<label class="field">Search destination<input id="finder-search" type="search" autocomplete="off" placeholder="Type a country or territory"></label>' +
     '<label class="field">Region<select id="finder-region"><option value="">All regions</option>' +
     regionNames.map(name => '<option value="' + e(name) + '">' + e(name) + '</option>').join('') + '</select></label>' +
-    '<label class="field">Purpose of travel<select id="finder-purpose">' +
-    purposes.map(name => '<option value="' + e(name) + '"' + (name === purpose ? ' selected' : '') + '>' + e(name) + '</option>').join('') +
-    '</select></label></div><div class="finder-purpose-chips" role="group" aria-label="Quick purpose filters">' +
-    Object.entries(purposeLabels).map(([value, label]) => '<button type="button" data-finder-purpose="' + e(value) + '" aria-pressed="' + String(value === purpose) + '">' + e(label) + '</button>').join('') + '</div></section>' +
-    '<label id="priority-control" hidden><input type="checkbox" id="priority-only" checked> Show featured visitor destinations first, grouped by continent</label>' +
+    '<label class="field sg-purpose-select">Purpose of travel<select id="finder-purpose">' +
+    purposes.map(name => '<option value="' + e(name) + '"' + (name === purpose ? ' selected' : '') + '>' + e(purposeLabels[name] || name) + '</option>').join('') +
+    '</select></label></div></section>' +
     '<p id="finder-count" role="status">Checking available destinations…</p>' +
     '<div class="grid finder-grid" id="finder-results"></div>' + '<details class="finder-profile"><summary>Personalise guidance for your application</summary>' + journeyFields() + '</details>' + visaEntryResources();
 }
@@ -59,14 +57,10 @@ export function refreshFinder(purpose, catalogue) {
   if (!search || !region || !results || !count || !catalogue) return;
   const offered = new Map();
   for (const row of catalogue) if (row.purpose === purpose) offered.set(row.country_code, (offered.get(row.country_code) || 0) + 1);
-  document.querySelectorAll('[data-finder-purpose]').forEach(button =>
-    button.setAttribute('aria-pressed', String(button.dataset.finderPurpose === purpose)));
   const term = search.value.trim();
-  const toggle=document.querySelector('#priority-only');
   const visitor=purpose==='Tourist / Visitor';
   const featured=visitor && priority.some(c=>offered.has(c)) && offered.size>10;
-  document.querySelector('#priority-control').hidden=!featured;
-  const grouped=featured && toggle.checked && !term;
+  const grouped=featured && !region.value && !term;
   if(featured)offered.set('AU',0);
   const items = directory.filter(item => offered.has(item.code) && (!region.value || item.region === region.value) &&
     matchesDestination(item, term));
@@ -83,7 +77,36 @@ export function refreshFinder(purpose, catalogue) {
       return rows.length?'<h2 class="priority-region">'+e(region)+'</h2>'+cards(rows,purpose,offered):'';
     }).join('')+(rest.length?'<h2 class="priority-region">More destinations</h2>'+cards(rest,purpose,offered):'');
   } else results.innerHTML = cards(items, purpose, offered);
+  limitDestinations(results);
   count.textContent = items.length
     ? ''
     : 'No matching destinations. Try another country or service type.';
+}
+
+// Keep the full filtered list searchable and reveal it in manageable groups.
+export function limitDestinations(list) {
+  if(!list) return;
+  list.parentElement.querySelector('[data-expand="'+list.id+'"]')?.remove();
+  const cards = [...list.querySelectorAll('.tile')];
+  if (cards.length<=8) return;
+  const more=document.createElement('button');
+  more.type='button';
+  more.className='sg-more';
+  more.dataset.expand=list.id;
+  more.setAttribute('aria-controls',list.id);
+  more.textContent='Show more destinations';
+  list.after(more);
+  let limit=8;
+  function reveal(){
+    cards.forEach((card,index)=>card.hidden=index>=limit);
+    list.querySelectorAll('.priority-region').forEach(h=>h.hidden=Boolean(h.nextElementSibling?.hidden));
+    more.hidden=limit>=cards.length;
+  }
+  more.onclick=()=>{
+    const next=cards[limit];
+    limit+=16;
+    reveal();
+    (next?.querySelector('a') || next)?.focus();
+  };
+  reveal();
 }

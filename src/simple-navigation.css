@@ -1,0 +1,132 @@
+/* Keep the same chooser in the static services shell and the catalogue. */
+#services-experience .hero-services, #services-experience .sx-global-intro,
+#main .sx-finder-hero, #main .sg-directory-hero {
+  min-height:0!important; padding-block:clamp(20px,3vw,36px)!important;
+}
+#services-experience .sx-global-intro {padding-block:0!important}
+#services-experience .hero-services h1, #main :is(.sx-finder-hero,.sg-directory-hero) h1 {
+  font-size:clamp(32px,4vw,52px)!important;line-height:1.08!important;margin:0!important
+}
+#services-experience .hero-services p,#main :is(.sx-finder-hero,.sg-directory-hero) p {
+  margin:.6rem 0 0!important;max-width:58ch;font-size:1rem!important;line-height:1.48
+}
+#services-experience .hero-services .eyebrow,#main :is(.sx-finder-hero,.sg-directory-hero) .intro-action {display:none}
+#main [hidden],.sg-picker [hidden],button.sg-more[hidden]{display:none!important}
+.sg-picker {max-width:1010px;margin:0 auto 32px;scroll-margin-top:96px;color:#192b43;line-height:1.5}
+.sg-picker .sg-question {display:flex;align-items:center;gap:12px;color:#192b43;font:600 clamp(32px,4vw,48px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:0 0 16px;outline:none}
+#services-experience .sg-picker .sg-question{font-size:clamp(28px,3vw,39px)}
+.sg-picker .sg-lead {font-size:1.06rem;color:#44556b;max-width:66ch;margin:0 0 22px}
+.sg-picker .sg-search {display:flex;align-items:center;gap:12px}
+.sg-picker input#sx-query {background:white;color:#192b43;border-radius:14px;height:52px;border:1px solid #b3bfcc;min-width:0;flex:1;font:inherit;font-size:16px;padding:0 16px}
+.sg-picker .sg-chips {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.sg-picker :is(.sg-chips,.sg-search) button,button.sg-more {
+  padding:8px 15px;font-size:14px;font-weight:600;cursor:pointer;background:#fff;border-radius:24px;border:1px solid #d5dce3;box-shadow:none;color:#233a55;min-height:40px
+}
+.sg-picker .sg-search button {min-height:48px;border-radius:12px}
+.sg-picker .sg-chips button[aria-pressed=true],button.sg-more:hover,.sg-picker .sg-search button:hover {background:#192b43;color:white}
+.sg-picker .sx-country-grid,.sg-picker .sg-goals {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:6px 0;margin:0
+}
+.sg-picker .sx-country-grid .sg-service-card,.sg-picker .sg-goals a {
+  display:block;margin:0;padding:0;overflow:hidden;border-radius:16px;background:#fff;color:#192b43;
+  border:1px solid #dce1e5;box-shadow:0 3px 12px #192b4308;transition:border-color .15s,box-shadow .15s
+}
+.sg-picker .sg-service-card a {display:flex;flex-direction:column;justify-content:center;text-decoration:none;height:100%;color:inherit;padding:0}
+.sg-picker .sg-landscape {width:100%;height:clamp(88px,9vw,122px);background-position:50% 47%;background-size:cover}
+.sg-picker .sg-choice,.sg-picker .sg-place {display:flex;align-items:center;gap:12px;padding:14px}
+.sg-picker .sg-place{font-weight:bold;padding:0 0 12px}
+.sg-picker .sg-choice h3 {font:600 1.13rem/1.2 Georgia,serif;margin:0;color:#192b43}
+.sg-picker :is(.sg-service-card,.sg-goals) small {display:block;color:#53637a;font:500 13px/1.35 system-ui;margin-top:5px}
+.sg-picker img.finder-flag-image {flex:none;width:32px;height:22px;object-fit:cover;border-radius:3px}
+.sg-picker .finder-flag{font-size:26px;width:32px;display:inline-flex;align-items:center}
+.sg-picker .sg-choice:after,.sg-picker .sg-goals a:after {content:'→';font-size:20px;margin-left:auto;color:#92621c}
+.sg-picker .sg-service-card:is(:hover,:focus-within),.sg-picker .sg-goals a:is(:hover,:focus-visible) {
+  border-color:#97641c;box-shadow:0 4px 16px #192b4315
+}
+.sg-picker .sg-goals {grid-template-columns:repeat(2,minmax(0,1fr))}
+.sg-picker .sg-goals a {position:relative;padding:21px 44px 21px 20px;text-decoration:none}
+.sg-picker .sg-goals a:after {position:absolute;right:18px;top:50%;transform:translateY(-50%)}
+.sg-picker .sg-step-nav {display:flex;justify-content:space-between;gap:12px;font-size:.93rem;margin-bottom:22px;flex-wrap:wrap}
+.sg-picker:has(.sg-step-nav) {max-width:800px}
+.sg-picker .sx-offers .grid {grid-template-columns:minmax(0,1fr)!important}
+.sg-picker .sx-offers article.sg-selected {padding:clamp(16px,3vw,32px);border:1px solid #dce1e5;border-radius:18px;background:#fff;display:block;overflow-wrap:anywhere}
+.sg-picker .sg-selected h2 {margin:0 0 10px;font:600 clamp(23px,3vw,30px)/1.15 Georgia,serif;color:#192b43}
+.sg-picker .sg-selected>p {color:#44556b;line-height:1.55;margin:0 0 16px}
+.sg-picker a.sg-enquire {display:inline-block;border-radius:12px;padding:12px 17px;background:#192b43;color:#fff;text-decoration:none;font-weight:bold;margin-top:14px}
+.sg-picker .sg-step-nav a,.sg-picker p>a:not(.sg-enquire),a.sg-personal {color:#154e78;text-decoration:underline;text-underline-offset:3px}
+.sg-picker .sg-selected>details,.country-guide .sx-offers article>details,details.entry-options {margin:9px 0;background:#f6f8fa;border:1px solid #e0e6eb;padding:0 16px;border-radius:12px}
+.sg-picker .sg-selected>.sg-document-panel,.country-guide .sx-offers article>.sg-document-panel {background:#fff9ed;border-color:#e3c88f}
+.sg-picker .sg-selected>details>summary,.country-guide .sx-offers article>details>summary,details.entry-options>summary {
+  color:#192b43;cursor:pointer;padding:14px 0;font-weight:700
+}
+.sg-picker .sg-selected>details[open],details.entry-options[open] {padding-bottom:16px}
+button.sg-more {display:block;margin:20px auto;min-height:46px;padding-inline:24px}
+.sg-sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.country-guide .sx-offers .grid:has(>article:only-child){grid-template-columns:minmax(0,1fr)}
+.country-guide .sx-country-title,.country-guide .sx-status:empty {display:none}
+.country-guide .sx-country-experience {padding:0;background:transparent;border:none}
+@media(max-width:800px){
+ .sg-picker .sx-country-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sg-picker .sg-choice {padding:12px;gap:8px}
+ .sg-picker .sg-choice:after {display:none}
+ .sg-picker .sg-goals {grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media(max-width:565px){
+ .sg-picker .sg-choice {display:block;padding:10px 11px}
+ .sg-picker .sg-choice h3 {font-size:1.04rem}
+ .sg-picker .sg-choice :is(.finder-flag,.finder-flag-image) {display:none}
+ .sg-picker .sg-search {gap:6px}
+ .sg-picker .sg-search button{padding-inline:10px;font-size:13px}
+ .sg-picker input#sx-query {padding-inline:10px;height:48px}
+ .sg-picker .sg-service-card small{font-size:12px}
+ .sg-picker .sg-landscape{height:79px}
+ .sg-picker .sg-chips {gap:5px;margin:9px 0}
+ .sg-picker .sg-chips button{font-size:13px;padding:6px 10px;min-height:36px}
+ .sg-picker .sg-question{margin-bottom:12px}
+ .sg-picker .sg-lead{font-size:1rem;margin-bottom:16px}
+ .sg-picker .sg-selected>details {padding-inline:10px}
+ .sg-picker .sg-choice {flex:1}
+}
+
+
+#sx-service-overview .sg-service-card>a[data-step] {width:100%;color:#192b43;text-decoration:none}
+#sx-service-overview .sg-service-card h3 {color:#192b43;line-height:1.18}
+.sg-picker .sg-service-card a[data-sx-country="CA"] .sg-landscape {background-position:50% 18%}
+.sg-picker .sg-service-card a[data-sx-country="US"] .sg-landscape {background-position:50% 25%}
+.sg-picker .sg-service-card a[data-sx-country="GB"] .sg-landscape {background-position:50% 31%}
+.sg-picker .tile:hover,.country-guide article.tile:hover,.finder-grid article.tile:hover {text-decoration:none}
+#main .sg-picker .sg-selected summary,.country-guide .sg-document-panel summary {text-decoration:none}
+.sg-picker .sg-selected p>a.button {color:#fff;text-decoration:none}
+#services-experience .sx-body {padding-block:0 28px!important}
+#services-experience #visa-service-list {padding:0!important;margin:0!important}
+#services-experience #find-services {padding-block:20px 0!important;margin-block:0 24px!important}
+html body #services-experience .sx-hero.hero-services[hidden]{display:none!important}
+html body #services-experience .sx-hero.hero-services {margin:0 auto!important}
+html body #services-experience .hero-services .eyebrow {display:none!important}
+#main .finder-filters {align-items:end}
+#main .country-guide .sx-offer-type {display:none}
+#main .country-guide .country-purpose select {width:100%}
+#main .country-guide .country-purpose .field {flex:1}
+#main .country-guide .country-sections a {font-size:14px;padding:8px 12px}
+#main .entry-filters {margin-block:20px}
+@media(max-width:850px) {
+ html body #services-experience .hero-services::after,html body #main :is(.finder-intro.sx-finder-hero,.sg-scene.sg-directory-hero)::after {
+   height:clamp(100px,27vw,145px)!important;background-position:50% 45%!important;margin-bottom:10px!important
+ }
+ html body #services-experience .hero-services,html body #main :is(.finder-intro.sx-finder-hero,.sg-scene.sg-directory-hero) {
+   padding-block:0 14px!important;margin-bottom:12px!important
+ }
+ html body #services-experience .hero-services h1 em,html body #main :is(.finder-intro,.sg-directory-hero) h1 em {display:inline!important}
+ #main .finder-filters {display:grid;grid-template-columns:1fr 1.12fr;gap:10px}
+ #main .finder-filters label:first-child {grid-column:1/-1}
+ #main .finder-filters :is(select,label) {width:100%;min-width:0}
+ #main .finder-filters label {font-size:14px}
+ #main .finder-filters select {font-size:16px}
+ #main .country-guide .country-sections {display:grid;grid-template-columns:1.2fr 1fr;gap:6px}
+ #main .country-guide .country-sections a {border-radius:10px;justify-content:center;padding:9px 4px;font-size:13px}
+}
+
+@media(max-width:850px){
+  html body #main .finder-intro.sx-finder-hero::after,
+  html body #main .sg-scene.sg-directory-hero::after {background-position:50% 22%!important}
+}

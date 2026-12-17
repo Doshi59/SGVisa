@@ -105,7 +105,12 @@ function documentContent(row, versions) {
   const country = directory.find(item => item.code === row.country_code)?.name;
   if (checklist) {
     const notes = routeNotes(row);
-    return interactiveChecklist(checklist, [country, row.title].filter(Boolean).join(' · '), notes);
+    const guide = ({
+      'CA|Visitor visa':'ca-visitor','CA|Student visa':'ca-student','CA|Study permit extension':'ca-extension',
+      'US|F-1 student visa':'us-student','US|B1/B2 visitor visa':'us-visitor'
+    })[row.country_code+'|'+row.title];
+    const personal = guide ? '<p><a class="sg-personal" href="/SG_Visa_Document_Guide.html?service='+guide+'">Personalise this checklist</a> · Answer questions about your circumstances.</p>' : '';
+    return personal + interactiveChecklist(checklist, [country, row.title].filter(Boolean).join(' · '), notes);
   }
   const query = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
   const source = safeSource(row.official_source_url);
@@ -122,6 +127,18 @@ export function fillDocuments(container, rows, versions) {
   });
 }
 
+function serviceDescription(row) {
+  // Keep destination-specific conditions and any custom wording from the CRM.
+  if (row.included !== 'Shiksha Guide can help with application preparation and document guidance for this service.') return row.included;
+  if (row.title==='Study permit extension') return 'We help you prepare your extension application and organise your current permit and study records.';
+  return ({
+    'Tourist / Visitor':'We help you prepare your visitor application and organise evidence of your trip, funding and invitation, if applicable.',
+    Student:'We help you prepare your student application and organise your admission and funding documents.',
+    'Family / Dependent':'We help you prepare your application and organise proof of your relationship and supporting documents.',
+    Work:'We help you prepare your work permit application and organise supporting documents.'
+  })[row.purpose] || row.included;
+}
+
 export function serviceCards(rows, versions = null, compact = false) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
@@ -130,19 +147,29 @@ export function serviceCards(rows, versions = null, compact = false) {
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
     const reference = visitorFeeGuide(row, new Date(Date.now()+19800000).toISOString().slice(0,10));
-    const fees = (reference || feeQuestion(row)) + publicFees(row.hub_fee_lines, link);
+    const informationOnly = row.country_code==='CA' && row.title==='Post-graduation work permit';
+    const fees = (reference || feeQuestion(row)) + publicFees(row.hub_fee_lines, informationOnly ? null : link);
     const documents = '<details class="sg-document-panel"><summary>Visa application checklist</summary>' +
       '<div data-document-service="' + e(row.id) + '">' + documentContent(row, versions) + '</div></details>';
     const trip = row.country_code && row.purpose ? '<p><a href="' + e(pathFor('travel', row.country_code) +
       '?purpose=' + encodeURIComponent(row.purpose)) + '">Travel preparation checklist</a></p>' : '';
+    if (informationOnly) {
+      return '<article class="tile sg-selected"><h2>'+e(row.title)+'</h2><p>Information only. Shiksha Guide does not provide this application service.</p>'+documents+
+        '<details><summary>Visa fees and charges</summary>'+fees+'</details>'+prepare+'</article>';
+    }
+    if (compact === 'guided') return '<article class="tile sg-selected"><h2>' + e(row.title) + '</h2>' +
+      '<p>' + e(serviceDescription(row) || 'Check your documents and fees before you apply.') + '</p>' +
+      (row.excluded ? '<p><strong>Outside this service</strong> ' + e(row.excluded) + '</p>' : '') +
+      documents + '<details' + (!row.purpose ? ' open' : '') + '><summary>Visa fees and charges</summary>' + fees + '</details>' +
+      prepare + '<p><a class="sg-enquire" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p>'+trip+'</article>';
     if (compact) return '<article class="tile"><p class="sx-offer-type">' + e(row.purpose) + '</p><h2>' + e(row.title) + '</h2>' +
-      documents + '<details><summary>What’s included and fees</summary><p>' + e(row.included) + '</p>' +
+      documents + '<details><summary>What’s included and fees</summary><p>' + e(serviceDescription(row)) + '</p>' +
       (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
       prepare + trip +
       '<p><a class="sx-primary" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p></article>';
     return '<article class="tile"><h2>' + e(row.title) + '</h2>' +
       ([country, row.purpose].some(Boolean) ? '<p>' + [country, row.purpose].filter(Boolean).map(e).join(' · ') + '</p>' : '') +
-      '<p class="prose">' + e(row.included) + '</p>' +
+      '<p class="prose">' + e(serviceDescription(row)) + '</p>' +
       (row.excluded ? '<p class="prose"><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') +
       fees +
       prepare +

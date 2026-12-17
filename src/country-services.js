@@ -40,14 +40,16 @@ export async function mountCountryServices(panel, catalogue) {
     [['', 'All services'], ...types.map(type => [type, typeNames[type] || type])].map(([key, label]) =>
       '<button type="button" data-country-purpose="' + e(key) + '">' + e(label) + '</button>').join('') +
     '</div><p class="sx-status" role="status"></p><div class="sx-offers"></div>' +
-    '<p class="sx-country-links"><a href="/visa-finder/">Find visa requirements</a></p>';
+    (document.querySelector('#purpose') ? '' : '<p class="sx-country-links"><a href="/visa-finder/">Find visa requirements</a></p>');
   const cards = outlet.querySelector('.sx-offers');
   const status = outlet.querySelector('.sx-status');
   let versions = null;
   function update() {
     outlet.querySelectorAll('[data-country-purpose]').forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.countryPurpose === current)));
+    // The guide already has a purpose selector. Only offer shortcuts to recover from an unavailable selection.
     const matched = offers.filter(offer => !current || offer.purpose === current);
+    outlet.querySelector('.sx-types').hidden = Boolean(document.querySelector('#purpose') && matched.length);
     if (code === 'AU' && current === 'Tourist / Visitor') {
       status.textContent = 'Visitor information only. Use the Australia visitor documents below to prepare for your trip.';
       cards.replaceChildren();

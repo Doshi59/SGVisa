@@ -1,3 +1,5 @@
+import { mountPicker } from './visa-picker.js';
+import { limitDestinations } from './finder.js';
 import {exportTools} from './document-export.js';
 import { checkNewPassword } from './password-check.js';
 import { mountReview } from './checklist-review.js';
@@ -22,7 +24,7 @@ import { db, result, knowledgeFields } from './client.js';
 import { directory, matchesDestination, purposes, pathFor, pageFor, pageTitle, publicHeader, publicFooter, publicNavigationSection, moduleNames, checklistGroups, checklistExtras, escape as e, safeSource } from './shared.js';
 import { workspace, handleWorkspace } from './workspace.js';
 import { downloadCaseFile } from './case-files.js';
-import { checklistDetails, loadCatalogue, catalogueFilters, fillDocuments, loadServiceChecklists, serviceCards } from './services.js';
+import { checklistDetails, loadCatalogue } from './services.js';
 import { entryPage, entryResults, visaEntryResources } from './indian-passport-entry.js';
 
 bindPublicEnquiry();
@@ -74,7 +76,7 @@ function directoryPage() {
   if (page.module === 'visa') return '<h1>' + e(page.heading) + '</h1><p>Find visa services by destination or purpose of travel.</p>' +
     button('Find visa requirements', '/visa-finder/') + visaEntryResources();
   const regions = [...new Set(directory.map(item => item.region))].sort();
-  return '<div class="sg-scene sg-directory-hero"><div class="eyebrow">Travel Essentials</div><h1>Ready for <em>takeoff?</em></h1><p>Check your travel documents, baggage and arrival preparations before you leave for the airport.</p><a class="intro-action" href="#search">Build my travel checklist →</a></div><h2>Search destinations</h2>' +
+  return '<div class="sg-scene sg-directory-hero"><div class="eyebrow">Travel Essentials</div><h1>Prepare for <em>your trip</em></h1><p>Choose a destination for a checklist covering travel documents, baggage and arrival.</p></div>' +
     '<div class="row no-print"><label class="field">Search destinations<input id="search" type="search" autocomplete="off"></label>' +
     '<label class="field">Region<select id="region"><option value="">All regions</option>' +
     regions.map(item => '<option>' + e(item) + '</option>').join('') + '</select></label></div>' +
@@ -156,7 +158,7 @@ function render() {
     : workspace(role, workspaceState, { countryOptions, purposeOptions });
   else if (page.pathname === '/insights/') body = '<h1>Insights</h1><p>' + e(page.description) + '</p><div id="guidance" aria-live="polite">Checking for reviewed guidance…</div>';
   else if (page.pathname === '/about/') body = '<h1>About Shiksha Guide</h1><p>Shiksha Guide was founded by Chirag Doshi in Surat, Gujarat. The Global Visa &amp; Travel Hub helps Indian passport holders research destinations and prepare for international travel.</p>' + button('Explore visa guidance', '/visa-guide/');
-  else body = '<h1>Service catalogue</h1><div id="services-catalogue" aria-live="polite"><p>Check with Shiksha Guide for current availability.</p></div>' + button('Contact us', '/contact.html');
+  else body = '<div id="services-catalogue"><h1>Visa application help</h1><p>Finding available destinations…</p></div>';
   const teamEntry = !account && (page.pathname === '/workspace/' ||
     (page.pathname === '/account/' && params.get('next') === '/workspace/'));
   app.innerHTML = page.pathname === '/service-catalogue/' && params.has('embed')
@@ -178,37 +180,18 @@ function render() {
   }
   if (page.pathname === '/service-catalogue/') refreshServices();
   refreshJourney(page.destination?.code,purpose);
-  if (page.module && !page.destination) return;
+  if (page.module && !page.destination) {
+    limitDestinations(document.querySelector('#destinations'));
+    return;
+  }
   if (page.destination || page.pathname === '/insights/') loadGuidance();
   if (page.destination) loadChecklist();
   if (page.destination) mountCountryServices(document.querySelector('[data-country-catalogue]'), loadCatalogue(db));
   if (account && page.pathname === '/account/' && !params.has('reset')) { loadCases(); loadSavedTrips(); }
 }
 
-async function refreshServices() {
-  const outlet = document.querySelector('#services-catalogue');
-  const country = directory.find(item => item.code === params.get('country'))?.code || '';
-  const type = purposes.includes(params.get('type')) ? params.get('type') : '';
-  try {
-    const rows = await loadCatalogue(db);
-    if (!outlet.isConnected) return;
-    if (!rows) throw new Error('Catalogue unavailable');
-    const priority = code => code === 'CA' ? 0 : code === 'US' ? 1 : 2;
-    const matches = rows.filter(row => (!country || row.country_code === country) && (!type || row.purpose === type));
-    const names = new Map(directory.map(item => [item.code, item.name]));
-    matches.sort((a, b) => priority(a.country_code) - priority(b.country_code) ||
-      (names.get(a.country_code) || '').localeCompare(names.get(b.country_code) || '') || a.title.localeCompare(b.title));
-    const filters = catalogueFilters(rows, country, type, params.has('embed'), params.get('embed') === 'country');
-    outlet.innerHTML = filters + '<div data-offers>' + serviceCards(matches) + '</div>';
-    try {
-      const versions = await loadServiceChecklists(db, matches.map(row => row.id), true);
-      if (outlet.isConnected) fillDocuments(outlet, matches, versions);
-    } catch {
-      fillDocuments(outlet, matches, false);
-    }
-  } catch {
-    outlet.textContent = 'The service catalogue is temporarily unavailable. Contact Shiksha Guide to check availability.';
-  }
+function refreshServices() {
+  mountPicker(document.querySelector('#services-catalogue'),db);
 }
 
 function guidanceCards(items) {
@@ -432,6 +415,7 @@ app.addEventListener('input', ({ target }) => {
   const items = directory.filter(item => (!region || item.region === region) &&
     matchesDestination(item, query));
   document.querySelector('#destinations').innerHTML = directoryCards(page.module, items);
+  limitDestinations(document.querySelector('#destinations'));
   document.querySelector('#directory-count').textContent = items.length ? '' : 'No matching destinations.';
 });
 app.addEventListener('change', ({ target }) => {
@@ -442,7 +426,7 @@ app.addEventListener('change', ({ target }) => {
     if (page.destination) loadChecklist();
     return;
   }
-  if (target.id === 'finder-region' || target.id === 'priority-only') refreshFinder(purpose, finderCatalogue);
+  if (target.id === 'finder-region') refreshFinder(purpose, finderCatalogue);
   if (target.id === 'finder-purpose') {
     purpose = target.value;
     refreshJourney(page.destination?.code,purpose);
@@ -496,13 +480,6 @@ app.addEventListener('click', async ({ target }) => {
         (index ? '<button' + mode + ' data-logins="' + (index-1) + '">Previous</button>' : '') +
         (rows.length > 25 ? '<button' + mode + ' data-logins="' + (index+1) + '">Next</button>' : '');
     } catch { if (version !== outlet.dataset.version) return; outlet.textContent = 'Sign-ins are unavailable. Try again from your owner account.'; }
-    return;
-  }
-  const filter = target.closest('[data-finder-purpose]');
-  if (filter) {
-    const dropdown = document.querySelector('#finder-purpose');
-    dropdown.value = filter.dataset.finderPurpose;
-    dropdown.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
   if (target.closest('[data-print]')) window.print();

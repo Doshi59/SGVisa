@@ -21,7 +21,7 @@ export function publicFees(lines, link) {
   return (list ? '<dl class="fee-lines">'+list+'</dl><p>Check which charges apply before paying. Options are priced separately.</p>' : '') +
     (!visible.some(row=>row.kind==='government') || !visible.some(row=>['centre','courier','other'].includes(row.kind))
       ? '<p>Contact us for the latest visa fees and applicable charges.</p>' : '') +
-    '<p><a class="sx-primary button" data-enquiry-link href="'+link+'&amp;topic=fees">Enquire About Visa Fees</a></p>';
+    (link===null ? '' : '<p><a class="sx-primary button" data-enquiry-link href="'+link+'&amp;topic=fees">Enquire About Visa Fees</a></p>');
 }
 
 const options = (items,value) => Object.entries(items).map(([k,v]) =>

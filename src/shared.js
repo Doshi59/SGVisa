@@ -15,7 +15,8 @@ export function publicNavLinks(current = '') {
 }
 
 export function publicNavigationSection({ pathname, module }) {
-  if (module === 'visa' || ['/services/', '/service-catalogue/', '/visa-finder/', '/indian-passport-entry/'].includes(pathname)) return '/visa-finder/';
+  if (['/services/', '/service-catalogue/'].includes(pathname)) return '/services.html';
+  if (module === 'visa' || ['/visa-finder/', '/indian-passport-entry/'].includes(pathname)) return '/visa-finder/';
   if (module === 'travel') return '/travel-essentials/';
   if (['/enquire/', '/contact/'].includes(pathname)) return '/contact.html';
   if (pathname === '/ask.html/') return '/guides.html';
