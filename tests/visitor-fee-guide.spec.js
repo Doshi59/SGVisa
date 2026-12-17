@@ -12,6 +12,6 @@ test('route notes respect scope, validity and catalogue priority',()=>{
     for (const override of [{allow_visitor_note:false},{allow_visitor_note:undefined},{purpose:'Student'},{public_visible:false},{active:false},{id:'different'},{hub_fee_lines:[{}]},{hub_fee_lines:null}])
       expect(render(override)).toBe('');
     expect(render({},'2027-03-16')).toBe('');
-    if(['MX','MY','CN'].includes(code))expect(render({},'2027-01-01')).toBe('');
+    if(['MX','MY'].includes(code))expect(render({},'2027-01-01')).toBe('');
   }
 });

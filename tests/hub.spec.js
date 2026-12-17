@@ -593,7 +593,9 @@ test('Indian passport entry lists separate exemptions, arrival visas and advance
   await page.clock.setFixedTime(new Date('2027-01-01T02:00:00+05:30'));
   await page.getByLabel('Entry type').selectOption('free');
   await search.fill('Malaysia');
-  await expect(page.getByRole('row', { name: /Malaysia/ })).toContainText('published entry window has ended');
+  await expect(page.getByRole('row', { name: /Malaysia/ })).toHaveCount(0);
+  await page.getByLabel('Entry type').selectOption('regular');
+  await expect(page.getByRole('row', { name: /Malaysia/ })).toContainText('1 January 2027');
   await page.clock.setFixedTime(new Date('2027-03-10T10:00:00+05:30'));
   await search.fill('Thailand');
   await expect(page.locator('#entry-results')).toContainText('due for a fresh source check');

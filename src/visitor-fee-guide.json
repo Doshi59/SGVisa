@@ -68,15 +68,15 @@
   "CN": {
     "service": "29e8d96f-3c13-4d72-9f97-5adf00050af2",
     "title": "Visitor visa",
-    "conditions": "Regular single-entry visa for Indian passport holders applying in India. Centre, express and delivery charges are separate.",
+    "conditions": "Regular single entry for an Indian passport holder applying in India. The embassy extended its reduced tariff through 31 December 2027. Check centre, delivery and express charges separately.",
     "charges": [
       "Single entry · INR 2,900"
     ],
     "sources": [
-      "https://in.china-embassy.gov.cn/eng/lsfw/qz/202610/t20261021_12044639.htm"
+      "https://in.china-embassy.gov.cn/eng/embassy_news/202612/t20261216_12080956.htm"
     ],
-    "checked": "2026-12-15",
-    "until": "2026-12-31"
+    "checked": "2026-12-18",
+    "until": "2027-03-14"
   },
   "EG": {
     "service": "54e30c5a-1556-4ae3-9f92-60fb0caf401e",
@@ -228,6 +228,7 @@
     "conditions": "Check the standard or expedited tariff on the official Accès Maroc portal after confirming eligibility.",
     "charges": [],
     "sources": [
+      "https://www.acces-maroc.ma/",
       "https://www.acces-maroc.ma/assets/docs/Conditions%20utilisation%20eVisa%20-%20An.pdf"
     ],
     "checked": "2026-12-15",
@@ -271,7 +272,7 @@
       "https://embamex.sre.gob.mx/india/en/consulares/visas",
       "https://consulmex.sre.gob.mx/mumbai/index.php/en/visas"
     ],
-    "checked": "2026-12-16",
+    "checked": "2026-12-18",
     "until": "2026-12-31"
   },
   "MY": {
@@ -285,7 +286,7 @@
       "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/",
       "https://www.kln.gov.my/web/ind_new-delhi/requirement_foreigner"
     ],
-    "checked": "2026-12-16",
+    "checked": "2026-12-18",
     "until": "2026-12-31"
   },
   "NP": {

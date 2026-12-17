@@ -12,7 +12,7 @@ const visitor = code => ({
   id:fees[code]?.service, title:fees[code]?.title || 'Visitor visa', country_code:code,
   purpose:'Tourist / Visitor', active:true, public_visible:true, allow_visitor_note:true, hub_fee_lines:[]
 });
-const day = '2026-12-16';
+const day = '2026-12-18';
 test('product and post determine the amount and expiry', () => {
   const bh = visitorFeeGuide(visitor('BH'),day);
   assert.match(bh,/BHD 44/);
@@ -21,7 +21,8 @@ test('product and post determine the amount and expiry', () => {
   const mx = visitorFeeGuide(visitor('MX'),day);
   assert.match(mx,/New Delhi · INR 5,257/);
   assert.match(mx,/Mumbai · INR 5,245/);
-  for(const code of ['MX','MY','CN']) assert.equal(visitorFeeGuide(visitor(code),'2027-01-01'),'');
+  assert.match(visitorFeeGuide(visitor('CN'),'2027-01-01'),/INR 2,900/);
+  for(const code of ['MX','MY']) assert.equal(visitorFeeGuide(visitor(code),'2027-01-01'),'');
   assert.match(visitorFeeGuide(visitor('SA'),day),/package/);
   assert.deepEqual(Object.keys(fees).filter(k=>!fees[k].charges.length).sort(),['BR','KR','MA','RU','SA','TR','ZA']);
 });
@@ -138,4 +139,11 @@ test('Chile separates exemption and filing, Bolivia uses national rules',()=>{
   assert.match(html,/USD 42/);
   assert.match(html,/USD 76/);
   assert.match(html,/exemption/);
+});
+
+import {checkNewPassword} from '../src/password-check.js';
+test('new password form rejects obvious patterns without contacting an outside service',()=>{
+  for(const value of ['123456789012','Password12345!','welcome123456','hellohellohello','abc','example-user-39284'])
+    assert.throws(()=>checkNewPassword(value,'example-user@example.invalid'));
+  assert.doesNotThrow(()=>checkNewPassword('Clock forest atlas 49!','example-user@example.invalid'));
 });

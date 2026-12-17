@@ -35,7 +35,7 @@ const routes = [...top, '/ask.html', '/account/', '/workspace/', '/enquire/', '/
 
 for (const pathname of routes) {
   const page = pageFor(pathname);
-  const noindex = !origin || page.private || page.destination;
+  const noindex = !origin || page.private; // Final index eligibility is determined in preparePages.
   const heading = pathname === '/' ? 'Explore. Prepare. Travel with Confidence.' : page.heading;
   const title = pageTitle(page);
   const metadata = pageMetadata({title, description: page.description, origin, path: pathname, privatePage: page.private});
@@ -60,19 +60,6 @@ for (const pathname of routes) {
   if (pathname.endsWith('.html')) { await writeFile(output, html); continue; }
   await mkdir(output, { recursive: true });
   await writeFile(output + 'index.html', html);
-}
-
-const robots = origin
-  ? 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n'
-  : 'User-agent: *\nDisallow: /\n';
-await writeFile('dist/robots.txt', robots);
-if (origin) {
-  const canonicalRoutes = [...top.filter(path => !['/about/', '/services/', '/contact/'].includes(path)),
-    '/about.html', '/services.html', '/guides.html', '/faqs.html', '/contact.html', '/study.html',
-    '/checklist.html', '/service-catalogue/', '/indian-passport-entry/', '/ask.html'];
-  const urls = canonicalRoutes.map(path => '<url><loc>' + escape(origin + path) + '</loc></url>').join('\n');
-  await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n');
 }
 
 await restoreApprovedSite({ origin, stagingMedia });
@@ -107,3 +94,15 @@ for (const entry of await readdir('dist', { recursive: true })) {
   await writeFile(path, scopePage(file,html));
 }
 await import('./photo-credits.mjs');
+
+import {preparePages} from './release-pages.mjs';
+const built = {};
+for(const path of await readdir('dist',{recursive:true})){
+  if(!path.endsWith('.html'))continue;
+  const key=('/'+path.replaceAll('\\','/')).replace(/\/index\.html$/,'/');
+  built[key]=await readFile('dist/'+path,'utf8');
+}
+const {robots,sitemap}=preparePages(built,JSON.parse(await readFile('src/visitor-routes.json','utf8')),origin);
+for(const [path,html] of Object.entries(built))await writeFile('dist'+path+(path.endsWith('/')?'index.html':''),html);
+await writeFile('dist/robots.txt',robots);
+if(sitemap)await writeFile('dist/sitemap.xml',sitemap);

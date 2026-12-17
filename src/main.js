@@ -1,3 +1,4 @@
+import { checkNewPassword } from './password-check.js';
 import { mountReview } from './checklist-review.js';
 import countryColours from './country-colours.json';
 import {interactiveChecklist} from './checklist-ui.js';
@@ -26,6 +27,7 @@ import { entryPage, entryResults, visaEntryResources } from './indian-passport-e
 bindPublicEnquiry();
 
 const app = document.querySelector('#app');
+const routeSummary = app.querySelector('[data-route-summary]')?.outerHTML || '';
 import { studyGuide, supportsStudy } from './studies.js';
 const page = pageFor(location.pathname);
 const params = new URLSearchParams(location.search);
@@ -33,7 +35,7 @@ const reviewOnly = page.pathname === '/workspace/' && params.get('checklists') =
 let purpose = purposes.includes(params.get('purpose')) ? params.get('purpose') : 'Tourist / Visitor';
 if (purpose === 'Student' && page.destination && !supportsStudy(page.destination.code)) purpose = 'Tourist / Visitor';
 let finderCatalogue;
-const invite = /^[a-f0-9-]{36}$/i.test(params.get('invite') || '') ? params.get('invite') : null;
+const invite = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(params.get('invite') || '') ? params.get('invite') : null;
 let account = null;
 let role = 'visitor';
 let authReady = !db;
@@ -95,7 +97,7 @@ function destinationPage() {
     '<section id="country-services">'+countryServicesMarkup(code)+'</section>'+
     (code==='AU'?'<div id="au-information">'+australiaGuide(code,purpose)+'</div>':'')+
     (supportsStudy(code)?'<div id="study-process">'+(purpose==='Student'?studyGuide(code):'')+'</div>':'')+
-    '<section class="panel" id="country-rules"><h2>'+e(name)+' entry guidance</h2><div id="guidance" aria-live="polite">Loading guidance…</div></section>'+
+    '<section class="panel" id="country-rules"><h2>'+e(name)+' entry guidance</h2>'+routeSummary+'<div id="guidance" aria-live="polite">Loading guidance…</div></section>'+
     '<div id="checklist" class="country-checklist"></div>'+
     '<section id="country-profile">'+journeyFields()+'</section></div>';
 }
@@ -122,7 +124,7 @@ function accountPage() {
     invite ? 'Use the email address on your invitation. After verification you can set your team password.' :
     'Use the same email each time. New here? Choose Email me a sign-in link to create your account.';
   return '<h1>' + (teamLogin ? 'Team sign in' : invite ? 'Accept your team invitation' : 'Sign in') + '</h1><p>' + help +
-    '</p><form class="stack panel" id="login"><label class="field">Email address<input name="email" type="email" autocomplete="username" required maxlength="254"></label>' +
+    '</p><p><a href="/privacy.html" target="_blank" rel="noopener">How we use your information</a></p><form class="stack panel" id="login"><label class="field">Email address<input name="email" type="email" autocomplete="username" required maxlength="254"></label>' +
     '<label class="field">Password<input name="password" type="password" autocomplete="current-password" maxlength="128"></label>' +
     '<div class="row"><button class="primary" value="password">Sign in</button>' +
     (teamLogin ? '' : '<button value="link">Email me a sign-in link</button>') +
@@ -565,7 +567,10 @@ app.addEventListener('submit', async event => {
         await result(db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/account/?reset=1'}));
         status.textContent = 'If this email is registered, check your inbox for a password reset link.';
       } else if (action === 'link' && page.pathname === '/account/' && params.get('next') !== '/workspace/') {
-        await result(db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/account/'+location.search}}));
+        const back = new URL('/account/', location.origin);
+        if (invite) back.searchParams.set('invite',invite);
+        else if (params.get('next') === '/student-plan.html') back.searchParams.set('next','/student-plan.html');
+        await result(db.auth.signInWithOtp({email,options:{emailRedirectTo:back.href}}));
         status.textContent = 'Open the confirmation or sign-in link in your inbox. No code is required.';
       } else {
         const password = String(data.get('password') || '');
@@ -573,7 +578,9 @@ app.addEventListener('submit', async event => {
         await result(db.auth.signInWithPassword({email,password}));
       }
     } else if (form.id === 'set-password' && account) {
-      await result(db.auth.updateUser({password:String(data.get('password'))}));
+      const password=String(data.get('password'));
+      checkNewPassword(password,account.email);
+      await result(db.auth.updateUser({password}));
       location.replace(role === 'visitor' ? '/account/' : '/workspace/');
     } else {
       await handleWorkspace.submit(db, form.dataset.taskForm, data);

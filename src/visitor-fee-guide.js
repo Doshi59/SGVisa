@@ -171,9 +171,29 @@ const questions = {
 };
 
 export function feeQuestion(row) {
+  const ref=references[row.country_code];
+  const currentDate=new Date(Date.now()+19800000).toISOString().slice(0,10);
+  if(ref && ref.service===row.id && ref.title===row.title && row.allow_visitor_note===true &&
+     row.purpose==='Tourist / Visitor' && row.active && row.public_visible &&
+     Array.isArray(row.hub_fee_lines) && !row.hub_fee_lines.length && currentDate>ref.until){
+    const message = row.country_code==='MX' ? 'Confirm the current monthly amount with your filing office in New Delhi or Mumbai before paying.' :
+      row.country_code==='MY' ? 'Check the visa required for your arrival date. The previous waiver ended on 31 December 2026.' :
+      'Please confirm the current fee for your travel dates and filing office before payment.';
+    return '<p><strong>Fee review due</strong> · '+e(message)+'</p>';
+  }
   const q=questions[row.id];
   if(!q || !row.public_visible || !row.active || row.country_code!==q[0] || row.title!==q[1] ||
      row.purpose!==(q[0]==='CA'?'Family / Dependent':'Tourist / Visitor') ||
      !Array.isArray(row.hub_fee_lines) || row.hub_fee_lines.length) return '';
-  return '<p><strong>For a fee check</strong> · '+e(q[2])+'</p>';
+  return '<p><strong>For a fee check</strong> · '+e(q[2])+' Please omit document numbers and copies.</p>';
+}
+
+// Use the same reviewed prompt when a visitor follows a fee enquiry link.
+export function filingPrompt(code, purpose, title) {
+  if (purpose !== 'Tourist / Visitor' || !code || !title) return '';
+  const ref=references[code];
+  if(ref?.title===title && ref.charges.length===0 && new Date(Date.now()+19800000).toISOString().slice(0,10)<=ref.until)
+    return ref.conditions;
+  const q=Object.values(questions).find(([c,t])=>code===c && t===title);
+  return q?.[2] || '';
 }

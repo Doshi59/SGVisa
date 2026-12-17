@@ -1,3 +1,4 @@
+import { filingPrompt } from './visitor-fee-guide.js';
 import './enquiry.css';
 import { supportsStudy } from './studies.js';
 import { journeySummary } from './journey.js';
@@ -14,6 +15,7 @@ export function enquiryForm(query, email = '', fixed = false) {
   const unsupported = country && !supportsStudy(country.code) && query.get('purpose') === 'Student';
   const purpose = !unsupported && purposes.includes(query.get('purpose')) ? query.get('purpose') : '';
   const service = unsupported ? '' : (query.get('service') || '').trim().slice(0, 120);
+  const prompt=query.get('topic')==='fees' ? filingPrompt(country?.code,purpose,service) : '';
   const scope = [country?.name, service || purpose].filter(Boolean).map(e).join(' · ');
   return (scope ? '<p class="enquiry-context">' + scope + '</p>' : '') +
     '<form class="enquiry-form" data-public-enquiry data-service="' + e(service) + '">' +
@@ -25,8 +27,9 @@ export function enquiryForm(query, email = '', fixed = false) {
       '<label>Visa type <small>(optional)</small><select name="purpose"><option value="">Undecided</option>' +
       options(purposes.filter(x=>x!=='Student'||!country||supportsStudy(country.code)).map(value => [value, value]), purpose) + '</select></label></div>') +
     (journeySummary() ? '<label class="enquiry-consent"><input type="checkbox" name="shareRoute"><span>Include these optional details with my enquiry<br>' + e(journeySummary()).replaceAll('\n','<br>') + '</span></label>' : '') +
+    (prompt ? '<p class="enquiry-context" data-fee-prompt>'+e(prompt)+'</p>' : '') +
     '<label>How can we help? <small>(optional)</small><textarea name="message" maxlength="2400" rows="3" aria-describedby="enquiry-note">' + (query.get('topic') === 'fees' ? 'Please confirm the latest visa fees and applicable charges.' : '') + '</textarea></label>' +
-    '<small id="enquiry-note">Please leave out passport numbers, documents and payment details.</small>' +
+    '<small id="enquiry-note">Please leave out passport numbers, documents and payment details. <a href="/privacy.html" target="_blank" rel="noopener">How we use your information</a></small>' +
     '<label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
     '<label class="enquiry-consent"><input name="consent" type="checkbox" required><span>Shiksha Guide may contact me about this enquiry.</span></label>' +
     '<button class="enquiry-send" type="submit">Send enquiry</button><p class="enquiry-status" role="status"></p></form>';
@@ -34,6 +37,7 @@ export function enquiryForm(query, email = '', fixed = false) {
 
 document.addEventListener('change',event=>{
   const select=event.target;
+  if(select.matches('[data-public-enquiry] select')) select.form.querySelector('[data-fee-prompt]')?.remove();
   if (!select.matches('[data-public-enquiry] select[name="country"]')) return;
   const type=select.form.elements.purpose;
   type.innerHTML='<option value="">Undecided</option>'+options(purposes.filter(x=>x!=='Student'||!select.value||supportsStudy(select.value)).map(x=>[x,x]),type.value);

@@ -29,7 +29,7 @@ test('17 country study routes and retired destinations', async ({page})=>{
 test('worldwide routes cover the directory without assigning exceptions to ordinary categories',async({page})=>{
   await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
   await page.goto('/indian-passport-entry/');
-  await expect(page.locator('#entry-type option')).toHaveCount(6);
+  await expect(page.locator('#entry-type option')).toHaveCount(7);
   const codes=await page.locator('#entry-results tbody th').allTextContents();
   expect(new Set(codes).size).toBe(249);
   for(const [type,name] of Object.entries({free:'Malaysia',arrival:'Maldives',other:'Kenya',evisa:'Vietnam',regular:'Canada'})){

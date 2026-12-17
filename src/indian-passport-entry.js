@@ -18,7 +18,7 @@ const free = [
   ['JM', 'Jamaica’s immigration authority lists India as visa-exempt. Confirm the length of stay granted on entry.', 'https://www.pica.gov.jm/immigration/entry-visa-requirements/'],
   ['KZ', 'Up to 14 days per visit, with no extension under this exemption.'],
   ['KG', 'Up to seven days via Manas airport only with a qualifying long-term US, UK or Schengen multiple-entry visa in the current passport. Re-entry limits apply.'],
-  ['MY', 'Up to 30 days for tourism, business, social visits or transit through 31 December 2026. Visa applications for travel from 1 January 2027 are open.', 'https://www.kln.gov.my/web/ind_new-delhi/post/-9', '2026-12-31'],
+  ['MY', 'Up to 30 days for tourism, business, social visits or transit through 31 December 2026. Visa applications for travel from 1 January 2027 are open.', 'https://www.kln.gov.my/web/ind_new-delhi/requirement_foreigner', '2026-12-31'],
   ['MO', 'Up to 30 days under the Macao exemption for Indian passport holders.', 'https://www.gov.mo/en/services/ps-1474/ps-1474b/'],
   ['MS', 'Up to 180 days according to the MEA. Check transit permission separately.'],
   ['NP', 'Indian nationals may enter without a visa. Check the accepted identity documents for your route.', 'https://immigration.gov.np/doi-notice-file/Notices-202605080057247933.pdf#page=51'],
@@ -85,6 +85,12 @@ arrival.push(...routes('LR PN'));
 other.push(...routes('KE SC SO ZA'));
 const electronic = routes('AM AZ CG DJ EG ET GE GN GQ IQ JP KG KH LA MA MM MR MW RU TJ TR TW TZ UG UZ VN SZ MZ NA SH TD SR');
 const advance = routes('AT AU BD BE BG BN BO BR BZ CA CH CN CR CY CZ DE DK DZ EE ES FI FR GB GH GR HR HU IE IL IR IS IT KR LI LT LU LV MT MX NL NO NZ PL PT RO SE SG SI SK US AI AL AS AW AX BA BF BJ BL BQ BS BW CI CM CO CW FK FO GF GG GI GL GP GT GU GY HN IM JE KW KY LB LS MC MD MF MK ML MP MQ NC NE NG PA PF PG PM PR PY RS SB SX TC TK TM TN UY VE VG VI WF YT GM NR SM VA ZM TG EC BM');
+// A supporting document can affect the route. This filter is not a decision on eligibility.
+const conditional = [
+  ...free.filter(([iso]) => ['BY','DO','KG','PH','UZ','AR','CL','PE','ME'].includes(iso)),
+  ...arrival.filter(([iso]) => ['AG','AM','BH','EG','OM','SA','AE'].includes(iso)),
+  ...routes('AL AS BA BS BZ CO CY GL GT MX PA RS VG')
+];
 const covered = new Set([...free,...arrival,...other,...electronic,...advance].map(([code])=>code));
 const exceptions = Object.keys(notes).filter(c=>!covered.has(c)).map(c=>[c,...notes[c].slice(0,2)]);
 
@@ -116,8 +122,14 @@ export function entryResults(query = '', route = '') {
   }
   const term = normalize(query.trim());
   const groups = [['free', 'Visa-free entry and permits', free], ['arrival', 'Visa on arrival', arrival], ['other','Electronic travel authorisation (ETA)',other], ['evisa','eVisa',electronic], ['regular','Regular visa or advance permission',advance]];
+  if (date > '2026-12-31') {
+    groups[0][2] = free.filter(([code]) => code !== 'MY');
+    groups[4][2] = [...advance, ...routes('MY')];
+  }
+  if (route === 'conditional') groups.push(['conditional','Entry with a qualifying visa or residence permit',conditional]);
   if (!route) groups.push(['review','Special cases and routes requiring confirmation',exceptions]);
-  return groups.filter(([key]) => !route || route === key).map(([key, heading, data]) => {
+  const warning = route === 'conditional' ? '<p role="note">These destinations may consider a visa or residence permit from another country. Check the issuer, document type, prior use, remaining validity and entry point with the authority. A listing alone does not confirm eligibility.</p>' : '';
+  return warning + groups.filter(([key]) => !route || route === key).map(([key, heading, data]) => {
     const rows = rowsFor(data, term, date);
     return '<section class="panel entry-options" aria-labelledby="entry-' + key + '"><h2 id="entry-' + key + '">' + heading +
       '</h2>' + (rows.length ? '<div class="table-scroll"><table><thead><tr><th scope="col">Destination</th><th scope="col">Entry conditions</th>' +
@@ -133,6 +145,6 @@ export function entryPage() {
     'For arrival visas, check eligible entry points, registration deadlines and payment methods. Keep your stay address and onward travel details ready.</p>' +
     '<div class="row entry-filters"><label class="field">Search destination<input id="entry-search" type="search" autocomplete="off"></label>' +
     '<label class="field">Entry type<select id="entry-type"><option value="">All entry types</option>' +
-    '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Electronic travel authorisation (ETA)</option><option value="evisa">eVisa</option><option value="regular">Regular visa or advance permission</option></select></label></div>' +
+    '<option value="free">Visa-free entry and permits</option><option value="arrival">Visa on arrival</option><option value="other">Electronic travel authorisation (ETA)</option><option value="evisa">eVisa</option><option value="regular">Regular visa or advance permission</option><option value="conditional">Conditional entry with another visa or residence permit</option></select></label></div>' +
     '<div id="entry-results" aria-live="polite">' + entryResults() + '</div>';
 }

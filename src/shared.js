@@ -140,7 +140,7 @@ export function publicFooter() {
       <p>Visa guidance and global education pathways.</p>
       <p>Shiksha Guide is independent of government and immigration authorities.</p>
     </div>
-    <div><b>Explore</b><a href="/services.html">Our services</a><a href="/guides.html">Travel guides</a><a href="/blogs.html">Blogs</a><a href="/faqs.html">FAQs</a><a href="/photo-credits.html">Photo credits</a><a href="/student-plan.html">My study plan</a></div>
+    <div><b>Explore</b><a href="/services.html">Our services</a><a href="/guides.html">Travel guides</a><a href="/blogs.html">Blogs</a><a href="/faqs.html">FAQs</a><a href="/privacy.html">Privacy and data use</a><a href="/student-plan.html">My study plan</a></div>
     <div><b>Online tools</b><a href="/visa-finder/">Find visa requirements</a><a href="/service-catalogue/">Available services and fees</a><a href="/ask.html">Ask Shiksha Guide</a><a href="/account/">Client account</a></div>
     <div><b><a href="/contact.html">Contact Shiksha Guide</a></b>
       <a href="tel:+919924619959">+91 99246 19959</a><a href="mailto:chirag@shikshaguide.in">chirag@shikshaguide.in</a>
@@ -149,6 +149,6 @@ export function publicFooter() {
       <a class="sg-map" href="https://www.google.com/maps/search/?api=1&amp;query=Shiksha%20Guide%20C6%201812%20The%20Junomoneta%20Tower%20Pal%20Gam%20Surat%20395009" target="_blank" rel="noopener noreferrer">Get directions ↗</a>
     </div>
   </div>
-  <div class="sg-legal">© 2026 Shiksha Guide. Visa rules, fees and processing times can change. Confirm current requirements before applying.</div>
+  <div class="sg-legal">© 2026 Shiksha Guide. Visa rules, fees and processing times can change. Confirm current requirements before applying. <a href="/photo-credits.html" style="color:inherit">Image sources and licences</a></div>
 </footer>`;
 }

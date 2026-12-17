@@ -43,6 +43,8 @@ try {
   await run("test_crm_handover");
   await run("checked_lists");
   await run("test_checked_lists");
+  await db.exec("begin; select set_config('request.jwt.claim.sub',(select id::text from auth.users where email='chirag@shikshaguide.in'),true);set local role authenticated;select public.hub_claim_access();commit;");
+  await run("test_hosted_rollback");
 } catch (error) {
   console.error(step, error.message, error.detail, error.where, error.position);
   process.exitCode = 1;
