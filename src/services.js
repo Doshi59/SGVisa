@@ -123,7 +123,11 @@ export function fillDocuments(container, rows, versions) {
   const services = new Map(rows.map(row => [row.id, row]));
   container.querySelectorAll('[data-document-service]').forEach(el => {
     const row = services.get(el.dataset.documentService);
-    if (row) el.innerHTML = documentContent(row, versions);
+    if (!row) return;
+    el.innerHTML = documentContent(row, versions);
+    const slot = el.closest('article.sg-selected')?.querySelector('[data-service-actions]');
+    const actions = el.querySelector('.sg-export');
+    if (slot) slot.replaceChildren(...(actions ? [actions] : []));
   });
 }
 
@@ -161,7 +165,7 @@ export function serviceCards(rows, versions = null, compact = false) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
     const country = directory.find(item => item.code === row.country_code)?.name;
-    const prepare = (row.purpose === 'Student' ? '<p><a class="button" href="/visa-guide/'+row.country_code.toLowerCase()+'/?purpose=Student#study-process">Student visa process, costs and tests</a></p>' : '') + '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
+    const prepare = (row.purpose === 'Student' ? '<p><a class="sg-study-link" style="display:block;padding:14px 16px;border-radius:10px;background:#edf3fa;color:#172c43!important;font-weight:700;text-decoration:underline" href="/visa-guide/'+row.country_code.toLowerCase()+'/?purpose=Student#study-process">Student visa process, costs and tests</a></p>' : '') + '<details><summary>What to prepare</summary><p>' + e(preparation(row.country_code, row.purpose, row.title)) + '</p><small>Planning notes only. Your personal document list may differ.</small></details>';
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
     const reference = visitorFeeGuide(row, new Date(Date.now()+19800000).toISOString().slice(0,10));
@@ -174,7 +178,7 @@ export function serviceCards(rows, versions = null, compact = false) {
       '<p>' + e(serviceDescription(row) || 'Check your documents and fees before you apply.') + '</p>' +
       (row.excluded ? '<p><strong>Outside this service</strong> ' + e(row.excluded) + '</p>' : '') +
       documents + '<details' + (!row.purpose ? ' open' : '') + '><summary>Visa fees and charges</summary>' + fees + '</details>' +
-      prepare + '<p><a class="sg-enquire" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p>'+trip+'</article>';
+      prepare + '<div data-service-actions></div><p><a class="sg-enquire" data-enquiry-link href="' + link + '">Enquire about ' + e(row.title) + '</a></p>'+trip+'</article>';
     if (compact) return '<article class="tile"><p class="sx-offer-type">' + e(row.purpose) + '</p><h2>' + e(row.title) + '</h2>' +
       documents + '<details><summary>What’s included and fees</summary><p>' + e(serviceDescription(row)) + '</p>' +
       (row.excluded ? '<p><strong>Exclusions</strong> ' + e(row.excluded) + '</p>' : '') + fees + '</details>' +
