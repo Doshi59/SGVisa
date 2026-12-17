@@ -301,6 +301,11 @@ test('owner can filter enquiries, log an offline lead and track an assigned case
   await details.getByRole('button', { name: 'Save review status' }).click();
   await expect(page.getByText('Changes saved.')).toBeVisible();
   expect(documentRequirement).toMatchObject({ case_id: caseId, status: 'verified', source_version: '2026-12-03' });
+  const casePDF=details.locator("[data-doc-action=mail]").first();
+  const report=page.waitForEvent("download");
+  await casePDF.click();
+  await report;
+  await expect(details.locator("[data-export-result] a").first()).toHaveAttribute("href",/^mailto:\?subject=/);
   await details.getByLabel('Task', { exact: true }).fill('Check documents');
   await details.getByLabel('Due date').fill('2026-12-31');
   await details.getByRole('button', { name: 'Add task' }).click();
@@ -750,6 +755,7 @@ test('client case tracker stays on the verified visitor account', async ({page})
   await expect(page.locator('#account-cases')).not.toContainText('PRIVATE');
   await expect(page.locator('#account-cases')).toContainText('consultation');
   await expect(page.locator('#account-cases')).not.toContainText('Private case files');
+  await expect(page.locator("#account-cases [data-doc-action=save]")).toBeVisible();
   await page.getByRole('button',{name:'Sign out'}).click();
   await expect(page.locator('#account-cases')).toHaveCount(0);
 });

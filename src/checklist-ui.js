@@ -1,3 +1,4 @@
+import {exportTools} from './document-export.js';
 import {escape as e,safeSource} from './shared.js';
 
 export function interactiveChecklist(version,heading,notes) {
@@ -12,7 +13,8 @@ export function interactiveChecklist(version,heading,notes) {
     '<progress value="0" max="'+version.items.length+'" aria-label="Checklist items reviewed"></progress>'+
     version.items.map(item=>'<label><input type="checkbox"><span>'+e(item)+'</span></label>').join('')+
     (source?'<a href="'+e(source)+'" target="_blank" rel="noopener noreferrer">Official checklist source ↗</a>':'')+
-    '<p><button type="button" data-print-list>Print or save PDF</button></p></div>';
+    exportTools(heading,version.items,source)+
+    '<p><button type="button" data-print-list>Print checklist</button></p></div>';
 }
 
 if(typeof document!=='undefined'){
@@ -28,7 +30,7 @@ if(typeof document!=='undefined'){
     if(!button)return;
     const copy=button.closest('.sg-documents').cloneNode(true);
     copy.classList.add('sg-paper');
-    copy.querySelectorAll('button,small,progress').forEach(x=>x.remove());
+    copy.querySelectorAll('button,small,progress,.sg-export').forEach(x=>x.remove());
     copy.querySelectorAll('input').forEach(x=>x.replaceWith(x.checked?'[x] ':'[  ] '));
     copy.querySelectorAll('a').forEach(link=>{link.textContent=link.href});
     copy.prepend('Shiksha Guide · Indian passport holders');

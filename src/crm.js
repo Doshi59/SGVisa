@@ -1,3 +1,4 @@
+import {exportTools} from './document-export.js';
 import { result } from './client.js';
 import { escape as e } from './shared.js';
 import { caseWorkflow, loadWorkflow } from './case-workflow.js';
@@ -103,8 +104,8 @@ async function caseChecklistVersions(db, row, lead) {
   return { versions: versions.map(version => ({ ...version, title: services.find(service => service.id === version.service_id)?.title })) };
 }
 
-function caseChecklistPanel(data, caseId) {
-  if (data?.current) return '<h3>Case checklist · Version ' + data.current.version + '</h3>' + checklistDetails(data.current, true);
+function caseChecklistPanel(data, caseId, heading) {
+  if (data?.current) return '<h3>Case checklist · Version ' + data.current.version + '</h3>' + checklistDetails(data.current, true) + exportTools(heading+' · Version '+data.current.version,data.current.items,data.current.source_url,true);
   if (!data?.versions?.length) return '';
   return '<h3>Attach a reviewed document checklist</h3>' + caseForm('case-checklist-pin', caseId,
     '<label class="field">Published checklist<select name="version" required><option value="">Choose the service and version</option>' + data.versions.map(version =>
@@ -258,6 +259,11 @@ export function caseWorkspace(data, filters, stages, destination) {
   if (!filters.caseId) return '';
   const row = data.selected;
   const lead = data.caseLeads.find(item => item.id === row?.enquiry_id);
+  const heading = (destination(lead?.country_code)||'Visa')+' · '+(lead?.purpose||'Document guide');
+  const requirements = data.checklist?.error ? [] : (data.checklist?.data||[]).filter(item=>item.status!=='not_applicable');
+  const caseExport=exportTools(heading,requirements.map(item=>({
+    label:item.title, note:[item.requirement,item.status].map(x=>x.replaceAll('_',' ')).join(' · ')
+  })),'',true);
   const body = !row ? '<p>This case is unavailable to your account.</p>' :
     '<h3>' + e(lead?.name || 'Case ' + row.id.slice(0, 8)) + '</h3><p>' +
     e(destination(lead?.country_code)) + ' · ' + e(lead?.purpose || 'Purpose unavailable') + ' · ' + e(stages[row.stage]) +
@@ -271,8 +277,8 @@ export function caseWorkspace(data, filters, stages, destination) {
       applicantPanel(data, row.id) +
       (data.application && !data.application.error ? caseForm('application-save', row.id,
         applicationFields(data.application.data, row.client_id), 'Save application details') : '') +
-      caseChecklistPanel(data.serviceChecklist, row.id) +
-      (data.checklist && !data.checklist.error ? documentChecklist(data.checklist.data, caseForm, row.id) : '') +
+      caseChecklistPanel(data.serviceChecklist, row.id, heading) +
+      (data.checklist && !data.checklist.error ? documentChecklist(data.checklist.data, caseForm, row.id) + caseExport : '') +
       caseFiles(data.files, caseForm, row.id, data.owner) +
       schedulePanel(data.schedule, caseForm, row.id) +
       caseWorkflow(data.workflow, caseForm, row.id) +

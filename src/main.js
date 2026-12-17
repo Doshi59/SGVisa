@@ -1,3 +1,4 @@
+import {exportTools} from './document-export.js';
 import { checkNewPassword } from './password-check.js';
 import { mountReview } from './checklist-review.js';
 import countryColours from './country-colours.json';
@@ -321,13 +322,13 @@ async function loadSavedTrips() {
   } catch { target.textContent = 'Saved checklists are temporarily unavailable.'; }
 }
 
-function clientDetails(update) {
+function clientDetails(update, destination) {
   if (!update) return '';
   const date = value => new Date(value).toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short'
   });
   return (update.checklist ? '<h4>Document checklist · Version ' + e(update.checklist.version) +
-    '</h4>' + checklistDetails(update.checklist) : '') +
+    '</h4>' + checklistDetails(update.checklist) + exportTools((destination || "Visa")+" · Document guide · Version "+update.checklist.version, update.checklist.items) : '') +
     (update.appointments?.length ? '<h4>Upcoming appointments (India time)</h4><ul>' +
       update.appointments.map(a => '<li>' + e(a.kind.replaceAll('_',' ')) + ' · ' +
         e(date(a.starts_at)) + ' to ' + e(date(a.ends_at)) + '</li>').join('') + '</ul>' : '');
@@ -347,7 +348,7 @@ async function loadCases() {
       '<p>Opened ' + e(row.created_at?.slice(0,10)) + ' · <strong>' + e(stages[row.stage] || row.stage) + '</strong></p>' +
       '<ol class="case-tracker" aria-label="Case progress">' + Object.entries(stages).map(([stage,label]) =>
         '<li' + (row.stage === stage ? ' aria-current="step"' : '') + '>' + label + '</li>').join('') +
-      '</ol>' + clientTracking(cards.get(row.id)) + clientDetails(summaries.get(row.id)) + '</article>').join('') +
+      '</ol>' + clientTracking(cards.get(row.id)) + clientDetails(summaries.get(row.id),cards.get(row.id)?.destination) + '</article>').join('') +
       (tracking.error ? '<p>Application tracking is temporarily unavailable.</p>' : '') +
       (updates.error ? '<p>Appointment and checklist updates are temporarily unavailable.</p>' : '') + '<p>This shows the stage recorded by our team. Please contact us for the official outcome.</p>' :
       'No cases are linked to this account. For an enquiry sent as a guest, contact our team for an update.';
