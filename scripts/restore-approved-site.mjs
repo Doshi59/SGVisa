@@ -55,6 +55,20 @@ export async function restoreApprovedSite({ origin, stagingMedia }) {
         continue;
       }
       let html = await readFile(from,'utf8');
+      // The archived pages embed their own prices in screen, share and PDF templates.
+      html = html.replace(/function feeText\(id\)\{return [^{}]*?\}/g, () =>
+        `function feeText(id){
+          if (['ca-visitor','us-visitor','us-renewal','ca-renewal'].includes(id)) return '₹7,500 per applicant per application';
+          if (['ca-extension','ca-pgwp'].includes(id)) return '₹15,000 per applicant per application';
+          if (id==='ca-spouse') return '₹30,000 per applicant';
+          if (['ca-student','us-student'].includes(id)) return 'Service charge applicable. Request a personalised quote';
+          return 'Service charge applicable';
+        }`);
+      if (name === 'SG_Visa_Document_Guide.html') {
+        html = html.replace(/("id":"(?:ca|us)-student"[^{}]*?"fee":)25000/g, (_,prefix)=>prefix+'null')
+          .replace(/s\.fee===null\?'(?:Ask|Contact) Shiksha Guide'/g,
+            "s.fee===null?(s.id.includes('student')?'Service charge applicable. Request a personalised quote':'Service charge applicable')");
+      }
       if (name === 'index.html') {
         // Render the same static hero before scripts load and when navigating home.
         const template = await readFile(join(source,'home-revision.js'),'utf8');
