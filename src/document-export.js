@@ -143,7 +143,7 @@ function createPDF(model){
 
 function collect(root){
   const model=JSON.parse(root.dataset.export);
-  const list=root.closest('.sg-documents');
+  const list=root.closest('.sg-documents') || root.closest('article.sg-selected')?.querySelector('.sg-documents');
   const article=list?.closest('article');
   const ticks=list?.querySelectorAll('input[type=checkbox]');
   model.items.forEach((row,i)=>row.checked=Boolean(ticks?.[i]?.checked));
