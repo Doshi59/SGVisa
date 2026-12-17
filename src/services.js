@@ -139,6 +139,24 @@ function serviceDescription(row) {
   })[row.purpose] || row.included;
 }
 
+function sgServiceCharge(row) {
+  const title = row.title.trim().toLowerCase();
+  const canada = row.country_code === 'CA';
+  let rate = 'Service charge applicable';
+  if (canada && /^(post-graduation work permit|pgwp)$/.test(title)) {
+    rate = '₹15,000 per applicant per application';
+  } else if (canada && /^(spouse|spousal) dependent( visa)?$/.test(title)) {
+    rate = '₹30,000';
+  } else if ((canada && title === 'visitor visa') ||
+             (row.country_code === 'US' && ['b1/b2 visitor visa','visitor visa'].includes(title))) {
+    rate = '₹7,500 per applicant per application';
+  } else if ((canada || row.country_code === 'US') && /^(f-1 )?student visa$|^study permit$/.test(title)) {
+    rate = 'Service charge applicable. Request a personalised quote.';
+  }
+  return '<dl class="fee-lines"><dt>Shiksha Guide service charge</dt><dd><strong>' + rate +
+    '</strong> · Government and third-party fees are separate.</dd></dl>';
+}
+
 export function serviceCards(rows, versions = null, compact = false) {
   if (!rows.length) return '<p>Contact Shiksha Guide to check which services are available for your trip.</p>';
   return '<div class="grid">' + rows.map(row => {
@@ -147,16 +165,11 @@ export function serviceCards(rows, versions = null, compact = false) {
     const enquiry = new URLSearchParams({ country: row.country_code, purpose: row.purpose || '', service: row.title });
     const link = '/enquire/?' + e(enquiry.toString());
     const reference = visitorFeeGuide(row, new Date(Date.now()+19800000).toISOString().slice(0,10));
-    const informationOnly = row.country_code==='CA' && row.title==='Post-graduation work permit';
-    const fees = (reference || feeQuestion(row)) + publicFees(row.hub_fee_lines, informationOnly ? null : link);
+    const fees = (reference || feeQuestion(row)) + sgServiceCharge(row) + publicFees(row.hub_fee_lines, link);
     const documents = '<details class="sg-document-panel"><summary>Visa application checklist</summary>' +
       '<div data-document-service="' + e(row.id) + '">' + documentContent(row, versions) + '</div></details>';
     const trip = row.country_code && row.purpose ? '<p><a href="' + e(pathFor('travel', row.country_code) +
       '?purpose=' + encodeURIComponent(row.purpose)) + '">Travel preparation checklist</a></p>' : '';
-    if (informationOnly) {
-      return '<article class="tile sg-selected"><h2>'+e(row.title)+'</h2><p>Information only. Shiksha Guide does not provide this application service.</p>'+documents+
-        '<details><summary>Visa fees and charges</summary>'+fees+'</details>'+prepare+'</article>';
-    }
     if (compact === 'guided') return '<article class="tile sg-selected"><h2>' + e(row.title) + '</h2>' +
       '<p>' + e(serviceDescription(row) || 'Check your documents and fees before you apply.') + '</p>' +
       (row.excluded ? '<p><strong>Outside this service</strong> ' + e(row.excluded) + '</p>' : '') +
