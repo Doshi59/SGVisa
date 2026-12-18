@@ -51,9 +51,9 @@ Deno.serve(async req=>{
  for(const word of safe.split(/\s+/)){if(f.widthOfTextAtSize(line+word,size)>509)draw();for(const ch of word){if(f.widthOfTextAtSize(line+ch,size)>509)draw();line+=ch}line+=" "}if(line.trim())draw();y-=6}
  next();paragraph(title,17,true);paragraph(progress,12,true);
  if(p.applicants){
- const group=familyPlan(p.applicants,s.country_code==="CA"&&/^Visitor visa( renewal)?$/i.test(s.title));
+ const group=familyPlan(p.applicants,s.country_code,s.title);
  paragraph("Applicant plan",14,true);
- for(const t of group.summary)paragraph(t);
+ for(const t of group.summary)paragraph(t);if(group.source)paragraph(group.source,9);
  if(group.fees.length){
  if(y<178)next();
  for(const [i,[label,amount]] of [["Charge / provider","Amount"],...group.fees].entries()){
@@ -79,7 +79,8 @@ Deno.serve(async req=>{
  return res(attachments.length?"sent with checklist":"sent");
  }catch{await log().delete().eq("owner_id",uid).eq("event_key",key);return res("Could not send",502)}
 });
-function familyPlan(raw,ca){
+function familyPlan(raw,code,service){
+ const ca=code==='CA'&&/^(Visitor visa( renewal)?|Tourist \/ Visitor)$/i.test(service);
  const fields=[
  ['Relationship to you','Choose relationship','Self','Parent','Parent-in-law','Spouse','Child','Sibling','Other'],
  ['Age group','Adult','Minor'],
@@ -89,9 +90,9 @@ function familyPlan(raw,ca){
  const pick=(v,i)=>fields[i].slice(1).includes(v)?v:fields[i][1];
  const rows=(Array.isArray(raw)&&raw.length?raw:[[]]).slice(0,20).map(r=>fields.map((_,i)=>pick(r?.[i],i)));
  const count=rows.length,m=rows.filter(r=>r[1]=='Minor').length,a=count-m;
- const summary=[count+' applicant(s) | Adults '+a+' | Minors '+m],docs=[],fees=[];
+ const summary=[count+(count===1?' applicant':' applicants')+' | Adults '+a+' | Minors '+m],docs=[],fees=[];
  rows.forEach(([rel,age,job,pay,withWho,place],i)=>{
- let who='Applicant '+(i+1)+' - '+rel+' / '+age;
+ let who='Applicant '+(i+1)+(rel.startsWith('Choose')?'':' - '+rel)+' / '+age;
  summary.push([who,job,pay,place,...(age=='Minor'?[withWho]:[])].filter(x=>!x.startsWith('Choose ')).join(' / '));
  const add=t=>docs.push('A'+(i+1)+' - '+t);
  if(/Parent/.test(rel))add('For a family visit, prepare proof of relationship, the invitation and host contact and status details.');
@@ -110,5 +111,29 @@ function familyPlan(raw,ca){
  fees.push(['IRCC visitor applications | CAD 100 x '+count,'CAD '+100*count],['Biometrics if required | per person','CAD 85'],['SG support | INR 7,500 x '+count,'INR '+(7500*count).toLocaleString('en-IN')]);
  summary.push('Before family caps: eligible families applying together may qualify for CAD 500 maximum for applications (5+) and CAD 170 for biometrics (2+). Confirm eligibility and any external charges separately.');
  }
- return {fields,rows,summary,docs,fees,steps:['Confirm the route, filing location and who pays for each traveller.','Collect individual evidence and shared sponsor documents. Check the official list before filing.','Submit each required application, pay applicable fees and follow any biometric or passport instructions.']};
+ const visitor=/visitor|tourist|short visit|travel documents for nepal/i.test(service);
+ const cleanNum=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:null;
+ const spec=raw?.[0]?.[6];
+ const costs=[365,1000000,1000000,100000000].map((max,i)=>cleanNum(spec?.[i],max));
+ const [days,adult,minor,extra]=costs;
+ let source='';
+ if(visitor){
+ rows[0].push(costs);
+ if(days&&(!a||adult!==null)&&(!m||minor!==null)){
+ const total=days*(a*adult+m*minor)+(extra||0);
+ summary.push('Your trip budget for '+days+' days: INR '+total.toLocaleString('en-IN')+' (daily INR '+(adult||0)+' per adult, '+(minor||0)+' per minor, plus INR '+(extra||0)+' shared costs). Personal estimate only. Confirm proof of funds separately.');
+ }
+ const rule={
+ GB:['UK: Show how you will cover the visit, return journey and costs for dependants. Include evidence of any sponsor support.','https://www.gov.uk/government/publications/visit-guidance/visit-caseworker-guidance-accessible--2'],
+ US:['USA: Prepare evidence of how all trip costs will be paid, including any support from another person.','https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html'],
+ AU:['Australia: Prepare a trip budget and recent financial records showing how you or your sponsor can cover the stay.','https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas'],
+ NZ:['New Zealand: For self-funded visitors allow NZD 1,000 per person per month or NZD 400 if accommodation is prepaid. Group per month: NZD '+count*1000+' or NZD '+count*400+' respectively. Provide separate onward travel evidence.','https://www.immigration.govt.nz/assets/inz/documents/forms-and-guides/inz1018.pdf'],
+ NL:['Netherlands: EUR 55 per person per day for self-funded visits.'+(days?' For this group over '+days+' days: EUR '+55*days*count+'.':'')+' Check sponsorship rules if another person pays.','https://www.netherlandsworldwide.nl/visa-the-netherlands/sponsor-invite-short-stay'],
+ FR:['France entry reference per traveller: EUR 65 per hotel-booked day and EUR 120 per uncovered day.'+(days?' For '+days+' days per person: EUR '+65*days+' fully hotel-booked or EUR '+120*days+' without hotel bookings.':'')+' For private hosting check the separate accommodation certificate rules.','https://france-visas.gouv.fr/en/votre-arrivee-en-france'],
+ CA:['','https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eligibility.html']
+ }[code];
+ if(rule){if(rule[0])summary.push(rule[0]);source=rule[1]}
+ else summary.push('Plan for accommodation, daily expenses and onward travel. Verify financial evidence and sponsor rules with the destination authority. No official minimum calculated.');
+ }
+ return {visitor,source,costs,fields,rows,summary,docs,fees,steps:['Confirm the route, filing location and who pays for each traveller.','Collect individual evidence and shared sponsor documents. Check the official list before filing.','Submit each required application, pay applicable fees and follow any biometric or passport instructions.']};
 }
