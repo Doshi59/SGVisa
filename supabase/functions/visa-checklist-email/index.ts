@@ -25,7 +25,7 @@ Deno.serve(async req=>{
  if(error)return error.code==="23505"?res("already sent"):res("Try later",503);
  try{
  const base="https://sgvisa.lovable.app";
- let q=admin.from("visa_progress").select("service_id,version_id,checked").eq("owner_id",uid).order("saved_at",{ascending:false}).limit(1);
+ let q=admin.from("visa_progress").select("service_id,version_id,checked,applicants").eq("owner_id",uid).order("saved_at",{ascending:false}).limit(1);
  if(sid)q=q.eq("service_id",sid);
  const {data:p,error:pe}=await q.maybeSingle();
  if(pe||(!p&&sid))throw Error();
@@ -50,6 +50,24 @@ Deno.serve(async req=>{
  function draw(){if(y<63)next();page.drawText(line,{x:40,y,font:f,size,color:rgb(.09,.16,.26)});line="";y-=size+6}
  for(const word of safe.split(/\s+/)){if(f.widthOfTextAtSize(line+word,size)>509)draw();for(const ch of word){if(f.widthOfTextAtSize(line+ch,size)>509)draw();line+=ch}line+=" "}if(line.trim())draw();y-=6}
  next();paragraph(title,17,true);paragraph(progress,12,true);
+ if(p.applicants){
+ const group=familyPlan(p.applicants,s.country_code==="CA"&&/^Visitor visa( renewal)?$/i.test(s.title));
+ paragraph("Applicant plan",14,true);
+ for(const t of group.summary)paragraph(t);
+ if(group.fees.length){
+ if(y<178)next();
+ for(const [i,[label,amount]] of [["Charge / provider","Amount"],...group.fees].entries()){
+ page.drawRectangle({x:40,y:y-8,width:515,height:24,color:i?rgb(.94,.96,.98):rgb(.09,.16,.26)});
+ const color=i?rgb(.09,.16,.26):rgb(1,.86,.6);
+ page.drawText(label,{x:48,y,font:bold,size:10,color});page.drawText(amount,{x:430,y,font:bold,size:10,color});y-=25;
+ }y-=12;
+ }
+ if(group.docs.length)paragraph("Additional evidence to consider",13,true);
+ for(const t of group.docs)paragraph(t);
+ paragraph("Your next steps",13,true);
+ group.steps.forEach((t,i)=>paragraph((i+1)+". "+t));
+ paragraph("Document checklist",13,true);
+ }
  v.items.forEach((item:string,i:number)=>paragraph((p.checked.includes(i)?"[x]  ":"[ ]  ")+item));
  paragraph("Confirm current requirements with the official authority before applying.",10,true);
  if(v.source_url?.startsWith("https://"))paragraph(v.source_url,9);
@@ -61,3 +79,36 @@ Deno.serve(async req=>{
  return res(attachments.length?"sent with checklist":"sent");
  }catch{await log().delete().eq("owner_id",uid).eq("event_key",key);return res("Could not send",502)}
 });
+function familyPlan(raw,ca){
+ const fields=[
+ ['Relationship to you','Choose relationship','Self','Parent','Parent-in-law','Spouse','Child','Sibling','Other'],
+ ['Age group','Adult','Minor'],
+ ['Occupation','Choose occupation','Employed','Self-employed','Retired','Homemaker','Student','Other'],
+ ['Financial support','Choose funding','Own funds','Dependent on spouse','Host / child abroad','Parent or guardian','Other sponsor'],
+ ['Travelling with','Choose companion','Both parents','One parent','Another adult','Alone'],['Applying from','Choose location','In India','In destination country','Another country']];
+ const pick=(v,i)=>fields[i].slice(1).includes(v)?v:fields[i][1];
+ const rows=(Array.isArray(raw)&&raw.length?raw:[[]]).slice(0,20).map(r=>fields.map((_,i)=>pick(r?.[i],i)));
+ const count=rows.length,m=rows.filter(r=>r[1]=='Minor').length,a=count-m;
+ const summary=[count+' applicant(s) | Adults '+a+' | Minors '+m],docs=[],fees=[];
+ rows.forEach(([rel,age,job,pay,withWho,place],i)=>{
+ let who='Applicant '+(i+1)+' - '+rel+' / '+age;
+ summary.push([who,job,pay,place,...(age=='Minor'?[withWho]:[])].filter(x=>!x.startsWith('Choose ')).join(' / '));
+ const add=t=>docs.push('A'+(i+1)+' - '+t);
+ if(/Parent/.test(rel))add('For a family visit, prepare proof of relationship, the invitation and host contact and status details.');
+ let jobDocs={'Employed':'Employer letter, approved leave and recent pay slips.','Self-employed':'Business registration, income evidence and continuing business commitments.','Retired':'Pension or retirement records, savings and ties at home.','Homemaker':'Household ties and evidence of how the trip will be funded.','Student':'Enrolment letter and school leave or term dates.'}[job];
+ if(jobDocs)add(jobDocs);
+ if(pay=='Dependent on spouse')add('Marriage certificate, spouse support letter, spouse income and bank evidence. Explain shared travel costs.');
+ else if(pay=='Own funds')add('Personal bank statements and evidence of the source of funds.');
+ else if(!pay.startsWith('Choose'))add(pay+' - support letter, relationship evidence, sponsor income and bank statements. Specify which costs are covered.');
+ if(age=='Minor'){
+ add('Birth certificate and passport. Check custody or guardianship documents where applicable.');
+ if(withWho!='Both parents')add((withWho=='One parent'?'Check consent from the non-travelling parent':'Check authorisation from parents or guardians')+' and copies of their identification where applicable.');
+ }
+ });
+ if(ca){
+ summary.push('SG planning estimate: INR '+(7*a+3*m)+' to '+(8*a+4*m)+' lakh for the group. Adults 7-8 lakh each, minors 3-4 lakh each. Not a fee or an IRCC minimum. Actual funds depend on stay length and accommodation.');
+ fees.push(['IRCC visitor applications | CAD 100 x '+count,'CAD '+100*count],['Biometrics if required | per person','CAD 85'],['SG support | INR 7,500 x '+count,'INR '+(7500*count).toLocaleString('en-IN')]);
+ summary.push('Before family caps: eligible families applying together may qualify for CAD 500 maximum for applications (5+) and CAD 170 for biometrics (2+). Confirm eligibility and any external charges separately.');
+ }
+ return {fields,rows,summary,docs,fees,steps:['Confirm the route, filing location and who pays for each traveller.','Collect individual evidence and shared sponsor documents. Check the official list before filing.','Submit each required application, pay applicable fees and follow any biometric or passport instructions.']};
+}
