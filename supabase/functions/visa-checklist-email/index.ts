@@ -64,6 +64,7 @@ Deno.serve(async req=>{
  }
  if(group.docs.length)paragraph("Additional evidence to consider",13,true);
  for(const t of group.docs)paragraph(t);
+ if(y<202)next();
  paragraph("Your next steps",13,true);
  group.steps.forEach((t,i)=>paragraph((i+1)+". "+t));
  paragraph("Document checklist",13,true);
